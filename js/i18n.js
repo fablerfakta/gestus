@@ -38,7 +38,8 @@ export const TEXT = {
     blender2: 'Ansikte: ladda ner tillägget nedan och installera det under Edit → Preferences → Add-ons → Install.',
     blender3: 'Markera din figur (den behöver shape keys med ARKit-namn, t.ex. eyeBlinkLeft, jawOpen) och välj File → Import → Gestus Face CSV.',
     downloadBlender: 'Ladda ner Blender-tillägget',
-    saved: 'Sparad', soon: 'Kommer snart: tidslinje, timing, nyckelrutor och låsning av händer och fötter.',
+    keepTake: 'Vill du behålla tagningen?', save: 'Spara', discard: 'Släng',
+    saved: 'Sparad', soon: '',
   },
   en: {
     tagline: 'Expressive motion capture in your pocket',
@@ -78,7 +79,8 @@ export const TEXT = {
     blender2: 'Face: download the add-on below and install it under Edit → Preferences → Add-ons → Install.',
     blender3: 'Select your character (it needs shape keys with ARKit names, e.g. eyeBlinkLeft, jawOpen) and choose File → Import → Gestus Face CSV.',
     downloadBlender: 'Download the Blender add-on',
-    saved: 'Saved', soon: 'Coming soon: timeline, timing, keyframes and hand/foot locking.',
+    keepTake: 'Keep this take?', save: 'Save', discard: 'Discard',
+    saved: 'Saved', soon: '',
   },
 };
 

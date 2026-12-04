@@ -183,8 +183,8 @@ export class FaceViewer {
     const f = Math.max(0, Math.min(this.frame | 0, take.frameCount - 1));
     const V = (name) => take.values[f * NF + FACE_INDEX[name]];
     const [yaw, , roll] = headAngles(Array.from(take.head.subarray(f * 4, f * 4 + 4)));
-    const W = c.width, H = c.height, s = Math.min(W, H * 0.62) / 2.2;
-    const cx = W / 2 + Math.sin(yaw * Math.PI / 180) * s * 0.35, cy = H * 0.36;
+    const W = c.width, H = c.height, s = Math.min(W, H) / 2.6;
+    const cx = W / 2 + Math.sin(yaw * Math.PI / 180) * s * 0.35, cy = H * 0.5;
 
     ctx.save();
     ctx.translate(cx, cy); ctx.rotate(roll * Math.PI / 180);
@@ -241,18 +241,6 @@ export class FaceViewer {
     }
     ctx.restore();
 
-    // strongest channels as bars
-    const top = FACE_NAMES.map((n, i) => [n, take.values[f * NF + i]]).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    const bx = W * 0.1, bw = W * 0.8, rowH = Math.max(16, H * 0.042);
-    let y = H * 0.72;
-    ctx.font = `${Math.round(rowH * 0.62)}px system-ui, sans-serif`;
-    ctx.textBaseline = 'middle';
-    for (const [n, val] of top) {
-      ctx.fillStyle = 'rgba(239,232,220,0.12)'; ctx.fillRect(bx, y, bw, rowH * 0.7);
-      ctx.fillStyle = '#f2b84b'; ctx.fillRect(bx, y, bw * val, rowH * 0.7);
-      ctx.fillStyle = '#efe8dc'; ctx.fillText(n, bx + 6 * this.dpr, y + rowH * 0.36);
-      y += rowH;
-    }
   }
 }
 

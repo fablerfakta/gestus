@@ -3,10 +3,10 @@ import { t, apply, setLang, getLang } from './i18n.js';
 import { processRaw, frameExtras } from './process.js';
 import { solveTake, toBVH, toGestusJSON } from './solver.js';
 import { Viewer, drawOverlay } from './viewer.js';
-import { makeSampleRaw } from './sample.js';
+import { makeThrowRaw, makeUpperRaw, makeHandSignsRaw, makeFaceShowRaw } from './samples.js';
 import { saveTake, getTake, deleteTake, listTakes } from './store.js';
-import { readHands, newHandsRaw, pushHands, drawHandsOverlay, makeHandsSampleRaw } from './hands.js';
-import { readFaceResult, newFaceRaw, pushFaceSample, packFaceRaw, processFace, toFaceJSON, toFaceCSV, makeFaceSampleRaw, FaceViewer, drawFaceOverlay } from './face.js';
+import { readHands, newHandsRaw, pushHands, drawHandsOverlay } from './hands.js';
+import { readFaceResult, newFaceRaw, pushFaceSample, packFaceRaw, processFace, toFaceJSON, toFaceCSV, FaceViewer, drawFaceOverlay } from './face.js';
 
 const MP_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODELS = {
@@ -25,7 +25,7 @@ const el = {
   sampleBtn: $('#sampleBtn'), quality: $('#quality'), countSel: $('#countSel'),
   progress: $('#progress'), progressBar: $('#progressBar'), progressLabel: $('#progressLabel'), cancelBtn: $('#cancelBtn'),
   transport: $('#transport'), playBtn: $('#playBtn'), scrub: $('#scrub'), timeLabel: $('#timeLabel'), resetViewBtn: $('#resetViewBtn'), pointsBtn: $('#pointsBtn'),
-  takePanel: $('#takePanel'), takeName: $('#takeName'), smooth: $('#smooth'), smoothVal: $('#smoothVal'), fpsSel: $('#fpsSel'),
+  takePanel: $('#takePanel'), saveBar: $('#saveBar'), saveBtn: $('#saveBtn'), discardBtn: $('#discardBtn'), takeName: $('#takeName'), smooth: $('#smooth'), smoothVal: $('#smoothVal'), fpsSel: $('#fpsSel'),
   rootXZ: $('#rootXZ'), rootY: $('#rootY'), plant: $('#plant'), swapLR: $('#swapLR'), bodyOpts: $('#bodyOpts'), faceOpts: $('#faceOpts'),
   expUnity: $('#expUnity'), expBvh: $('#expBvh'), expCsv: $('#expCsv'), delBtn: $('#delBtn'),
   library: $('#library'), langBtn: $('#langBtn'), toast: $('#toast'),
@@ -360,14 +360,14 @@ async function createTake(raw, name) {
     kind,
     name: name || `${t({ face: 'faceTake', hands: 'handsTake', upper: 'upperTake', body: 'take' }[kind])} ${n}`,
     created: Date.now(), raw, smoothing: face ? 0.3 : 0.5, fps: 30, rootXZ: true, rootY: true, swapLR: false,
+    unsaved: true, // only stored when the user taps Save
   };
-  await saveTake(take);
   await openTake(take);
-  renderLibrary();
 }
 
 async function openTake(take) {
   state.current = take;
+  el.saveBar.hidden = !take.unsaved;
   el.takeName.value = take.name;
   el.smooth.value = Math.round(take.smoothing * 100);
   el.smoothVal.textContent = el.smooth.value;
@@ -408,7 +408,7 @@ let saveTimer;
 function persist() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
-    const c = state.current; if (!c) return;
+    const c = state.current; if (!c || c.unsaved) return;
     const { _take, ...data } = c;
     await saveTake(data); renderLibrary();
   }, 400);
@@ -463,13 +463,13 @@ el.cancelBtn.onclick = () => { state.cancelImport = true; el.progress.hidden = t
 el.sampleBtn.onclick = async () => {
   if (state.running) stopCamera();
   const sv = getLang() === 'sv';
-  if (state.mode === 'face') await createTake(makeFaceSampleRaw(), sv ? 'Exempel – blinka, le, förvånad' : 'Example – blink, smile, surprise');
-  else if (state.mode === 'hands') await createTake(makeHandsSampleRaw(), sv ? 'Exempel – räkna och knyt näven' : 'Example – count and make a fist');
-  else if (state.mode === 'upper') {
-    const b = makeSampleRaw(), h = makeHandsSampleRaw(4.5);
-    await createTake({ ...b, kind: 'upper', hands: h.hands.slice(0, b.times.length * 126), handsPresent: h.handsPresent.slice(0, b.times.length * 2) },
-      sv ? 'Exempel – överkropp med fingrar' : 'Example – upper body with fingers');
-  } else await createTake(makeSampleRaw(), sv ? 'Exempel – vinka och sitta' : 'Example – wave and squat');
+  const ex = {
+    body: [makeThrowRaw, sv ? 'Exempel – kast' : 'Example – throw'],
+    upper: [makeUpperRaw, sv ? 'Exempel – klappa, vinka, tummen upp' : 'Example – clap, wave, thumbs up'],
+    hands: [makeHandSignsRaw, sv ? 'Exempel – handtecken' : 'Example – hand signs'],
+    face: [makeFaceShowRaw, sv ? 'Exempel – blinka, le, förvånad, arg, skratta' : 'Example – wink, smile, surprise, anger, laugh'],
+  }[state.mode];
+  await createTake(ex[0](), ex[1]);
 };
 el.quality.onchange = () => { try { localStorage.setItem('gestus.quality', el.quality.value); } catch {} if (state.running) getLandmarker(); };
 el.countSel.onchange = () => { try { localStorage.setItem('gestus.countdown', el.countSel.value); } catch {} };
@@ -514,14 +514,29 @@ el.expCsv.onclick = () => {
   const c = state.current; if (!c?._take || c.kind !== 'face') return;
   download(`${safeName(c.name)}.csv`, toFaceCSV(c._take), 'text/csv');
 };
-el.delBtn.onclick = async () => {
-  const c = state.current; if (!c || !confirm(t('confirmDelete'))) return;
-  await deleteTake(c.id);
+function closeTake() {
   state.current = null; state.solved = null; stopPlayback();
-  el.takePanel.hidden = true;
+  el.takePanel.hidden = true; el.saveBar.hidden = true;
   show('intro');
   renderLibrary();
+}
+el.delBtn.onclick = async () => {
+  const c = state.current; if (!c) return;
+  if (c.unsaved) { closeTake(); return; }
+  if (!confirm(t('confirmDelete'))) return;
+  await deleteTake(c.id);
+  closeTake();
 };
+el.saveBtn.onclick = async () => {
+  const c = state.current; if (!c) return;
+  delete c.unsaved;
+  const { _take, ...data } = c;
+  await saveTake(data);
+  el.saveBar.hidden = true;
+  toast(t('saved'));
+  renderLibrary();
+};
+el.discardBtn.onclick = () => closeTake();
 el.langBtn.onclick = () => { setLang(getLang() === 'sv' ? 'en' : 'sv'); el.langBtn.textContent = getLang() === 'sv' ? 'EN' : 'SV'; renderLibrary(); };
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'visible' && state.running && !state.wakeLock) {

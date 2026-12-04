@@ -1,0 +1,246 @@
+// Gestus – example takes, one per mode.
+// Body motions are authored as keyframed joint angles on the skeleton, then turned into
+// tracker-style landmarks, so they run through exactly the same pipeline as a real recording.
+import { BONES, BONE_INDEX, q, v, restOffsets, END_SITES, synthLandmarks } from './solver.js';
+import { makeHand, rotateHand, newHandsRaw, pushHands } from './hands.js';
+import { FACE_INDEX, FACE_NAMES, newFaceRaw, pushFaceSample, packFaceRaw } from './face.js';
+
+const D = Math.PI / 180;
+const STD = { hipHalf: 0.1, shoulderHalf: 0.19, torso: 0.5, neck: 0.1, head: 0.12, upperArm: 0.29, foreArm: 0.26, hand: 0.09, thigh: 0.44, shin: 0.42, ankle: 0.07, foot: 0.2 };
+const ease = (x) => x * x * (3 - 2 * x);
+
+// keys: [{ t, pose: { Bone: [x, y, z] degrees }, root: [x, y, z] meters, hands: { L: curls, R: curls } }]
+function sampleKeys(keys, t) {
+  let i = 0;
+  while (i < keys.length - 2 && keys[i + 1].t <= t) i++;
+  const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)];
+  const u = b.t > a.t ? ease(Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t)))) : 0;
+  const pose = {};
+  for (const [name] of BONES) {
+    const pa = a.pose[name] || [0, 0, 0], pb = b.pose[name] || [0, 0, 0];
+    pose[name] = [0, 1, 2].map((k) => pa[k] + (pb[k] - pa[k]) * u);
+  }
+  const ra = a.root || [0, 0, 0], rb = b.root || [0, 0, 0];
+  const root = [0, 1, 2].map((k) => ra[k] + (rb[k] - ra[k]) * u);
+  const hands = {};
+  for (const s of ['L', 'R']) {
+    const ha = a.hands?.[s] || [0.15, 0.1, 0.1, 0.12, 0.15], hb = b.hands?.[s] || [0.15, 0.1, 0.1, 0.12, 0.15];
+    hands[s] = ha.map((c, k) => c + (hb[k] - c) * u);
+  }
+  return { pose, root, hands };
+}
+
+const euler = ([x, y, z]) => q.mul(q.mul(q.axisAngle([0, 1, 0], y * D), q.axisAngle([1, 0, 0], x * D)), q.axisAngle([0, 0, 1], z * D));
+
+function worldFromLocal(pose, facing) {
+  const W = new Array(BONES.length);
+  BONES.forEach(([name, parent], i) => {
+    const local = euler(pose[name]);
+    W[i] = parent ? q.mul(W[BONE_INDEX[parent]], local) : q.mul(facing, local);
+  });
+  return W;
+}
+
+// Build a raw recording from keyframes. extra(t, frame) can add per-frame offsets (e.g. waving).
+function buildBodyRaw(keys, { seconds, fps = 30, facingDeg = 0, kind = 'body', withHands = false, extra } = {}) {
+  const n = Math.round(seconds * fps);
+  const offsets = restOffsets(STD), ends = END_SITES(STD);
+  const facing = q.axisAngle([0, 1, 0], facingDeg * D);
+  const S = { measures: STD, offsets, ends, world: [], roots: [] };
+  const handFrames = [];
+  for (let i = 0; i < n; i++) {
+    const t = i / fps;
+    const k = sampleKeys(keys, t);
+    if (extra) extra(t, k);
+    const W = worldFromLocal(k.pose, facing);
+    S.world.push(W);
+    S.roots.push(v.add(offsets.Hips, q.rotate(facing, k.root)));
+    if (withHands) {
+      // fingers follow the skeleton's hand bones
+      handFrames.push({
+        L: rotateHand(makeHand('L', k.hands.L, 0.2), W[BONE_INDEX.LeftHand]),
+        R: rotateHand(makeHand('R', k.hands.R, 0.2), W[BONE_INDEX.RightHand]),
+      });
+    }
+  }
+  const syn = synthLandmarks(S);
+  const aspect = 9 / 16, s = 2.2;
+  let seed = 11;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+  const raw = { kind, times: [], world: new Float32Array(n * 99), vis: new Float32Array(n * 33).fill(1), hip: new Float32Array(n * 2), scale: new Float32Array(n).fill(s), aspect };
+  for (let i = 0; i < n; i++) {
+    raw.times.push((i / fps) * 1000);
+    for (let c = 0; c < 99; c++) raw.world[i * 99 + c] = syn.landmarks[i * 99 + c] + rnd() * 0.004;
+    raw.hip[i * 2] = 0.5 + syn.root[i * 3] / (aspect * s);
+    raw.hip[i * 2 + 1] = 0.55 + syn.root[i * 3 + 1] / s;
+  }
+  if (withHands) {
+    const h = newHandsRaw();
+    for (const fr of handFrames) pushHands(h, fr);
+    raw.hands = Float32Array.from(h.hands);
+    raw.handsPresent = Float32Array.from(h.handsPresent);
+  }
+  return raw;
+}
+
+// ---------- Body Mode: an overhand throw, filmed from the side ----------
+const STANCE = {
+  LeftUpLeg: [0, 0, 7], RightUpLeg: [0, 0, -7], LeftFoot: [0, 0, -7], RightFoot: [0, 0, 7],
+  LeftLeg: [6, 0, 0], RightLeg: [6, 0, 0], LeftArm: [0, 0, -72], RightArm: [0, 0, 72],
+  LeftForeArm: [0, -15, 0], RightForeArm: [0, 15, 0],
+};
+const P = (o) => ({ ...STANCE, ...o });
+
+export function makeThrowRaw() {
+  const keys = [
+    { t: 0, pose: P({}), root: [0, 0, 0] },
+    { t: 0.5, pose: P({}), root: [0, 0, 0] },
+    // wind-up: turn away, lift front knee, ball hand goes back
+    { t: 1.1, root: [0, 0, -0.05], pose: P({
+      Hips: [0, -40, 0], Spine: [-5, -10, 0], Spine1: [-5, -15, 0], Neck: [0, 25, 0], Head: [0, 35, 0],
+      LeftUpLeg: [-65, 10, 5], LeftLeg: [85, 0, 0], LeftFoot: [15, 0, 0], RightUpLeg: [0, 0, -5], RightLeg: [15, 0, 0],
+      LeftArm: [0, -55, -20], LeftForeArm: [0, -40, 0],
+      RightArm: [0, 30, 20], RightForeArm: [0, 25, 0],
+    }) },
+    // stride and cock the arm
+    { t: 1.45, root: [0, -0.06, 0.28], pose: P({
+      Hips: [0, -45, 0], Spine: [0, -10, 0], Spine1: [0, -15, 0], Neck: [0, 30, 0], Head: [0, 35, 0],
+      LeftUpLeg: [-40, 0, 5], LeftLeg: [30, 0, 0], LeftFoot: [10, 0, 0],
+      RightUpLeg: [25, 0, -5], RightLeg: [30, 0, 0], RightFoot: [-15, 0, 0],
+      LeftArm: [0, -75, -5], LeftForeArm: [0, -15, 0],
+      RightArm: [0, 10, -20], RightForeArm: [0, 0, -105],
+    }) },
+    // release: hips and chest whip round, arm comes over the top
+    { t: 1.68, root: [0, -0.08, 0.32], pose: P({
+      Hips: [10, 25, 0], Spine: [15, 15, 0], Spine1: [15, 25, 0], Neck: [0, -15, 0], Head: [0, -25, 0],
+      LeftUpLeg: [-35, 0, 5], LeftLeg: [20, 0, 0], LeftFoot: [15, 0, 0],
+      RightUpLeg: [30, 0, -5], RightLeg: [55, 0, 0], RightFoot: [-35, 0, 0],
+      LeftArm: [0, 35, -60], LeftForeArm: [0, -70, 0],
+      RightArm: [0, -75, -45], RightForeArm: [0, -10, -25],
+    }) },
+    // follow-through: arm sweeps down across the body, back leg comes through
+    { t: 2.05, root: [0, -0.06, 0.45], pose: P({
+      Hips: [20, 50, 0], Spine: [20, 15, 0], Spine1: [15, 20, 0], Neck: [-10, -20, 0], Head: [-10, -30, 0],
+      LeftUpLeg: [-30, 0, 5], LeftLeg: [25, 0, 0], LeftFoot: [10, 0, 0],
+      RightUpLeg: [-15, 0, -5], RightLeg: [75, 0, 0], RightFoot: [-20, 0, 0],
+      LeftArm: [0, 45, -70], LeftForeArm: [0, -55, 0],
+      RightArm: [0, -60, 55], RightForeArm: [0, 40, 0],
+    }) },
+    // recover
+    { t: 2.8, root: [0, 0, 0.75], pose: P({ Hips: [0, 10, 0], Spine1: [0, 5, 0] }) },
+    { t: 3.4, root: [0, 0, 0.75], pose: P({}) },
+  ];
+  // throw towards image right: the thrower stands side-on to the camera
+  return buildBodyRaw(keys, { seconds: 3.6, facingDeg: 90 });
+}
+
+// ---------- Upper Body Mode: clap, wave, thumbs up (seated, facing the camera) ----------
+const OPEN = [0.05, 0, 0, 0, 0], RELAX = [0.2, 0.15, 0.15, 0.2, 0.25], THUMB = [0, 1, 1, 1, 1];
+export function makeUpperRaw() {
+  const rest = { LeftArm: [0, -20, -70], RightArm: [0, 20, 70], LeftForeArm: [0, -55, 0], RightForeArm: [0, 55, 0] };
+  const clapOpen = { LeftArm: [0, -50, -45], RightArm: [0, 50, 45], LeftForeArm: [0, -45, 0], RightForeArm: [0, 45, 0], LeftHand: [-80, -20, 0], RightHand: [-80, 20, 0] };
+  const clapShut = { LeftArm: [0, -62, -45], RightArm: [0, 62, 45], LeftForeArm: [0, -62, 0], RightForeArm: [0, 62, 0], LeftHand: [-80, -25, 0], RightHand: [-80, 25, 0] };
+  const wave = { LeftArm: [0, -20, -70], LeftForeArm: [0, -55, 0], RightArm: [0, 10, -50], RightForeArm: [0, 0, -55], RightHand: [-90, 0, 0] };
+  const thumbs = { LeftArm: [0, -40, -60], RightArm: [0, 40, 60], LeftForeArm: [0, -70, 0], RightForeArm: [0, 70, 0], LeftHand: [-90, 0, -10], RightHand: [-90, 0, 10] };
+  const keys = [
+    { t: 0, pose: rest },
+    { t: 0.4, pose: clapOpen, hands: { L: OPEN, R: OPEN } },
+    { t: 0.6, pose: clapShut, hands: { L: OPEN, R: OPEN } },
+    { t: 0.8, pose: clapOpen, hands: { L: OPEN, R: OPEN } },
+    { t: 1.0, pose: clapShut, hands: { L: OPEN, R: OPEN } },
+    { t: 1.2, pose: clapOpen, hands: { L: OPEN, R: OPEN } },
+    { t: 1.7, pose: wave, hands: { L: RELAX, R: OPEN } },
+    { t: 3.1, pose: wave, hands: { L: RELAX, R: OPEN } },
+    { t: 3.6, pose: thumbs, hands: { L: THUMB, R: THUMB } },
+    { t: 4.4, pose: thumbs, hands: { L: THUMB, R: THUMB } },
+    { t: 5.0, pose: rest },
+  ];
+  return buildBodyRaw(keys, {
+    seconds: 5.2, kind: 'upper', withHands: true,
+    extra: (t, k) => {
+      // the wave itself, and a little head nod
+      const w = Math.max(0, Math.min(1, (t - 1.7) / 0.3)) * Math.max(0, Math.min(1, (3.1 - t) / 0.3));
+      k.pose.RightForeArm[1] += 28 * Math.sin(t * 2 * Math.PI * 1.6) * w;
+      k.pose.Head = [8 * Math.sin(t * 2.2), 10 * Math.sin(t * 0.9), 0];
+    },
+  });
+}
+
+// ---------- Hand Mode: hand signs ----------
+const SIGNS = [
+  ['open', [0, 0, 0, 0, 0]],
+  ['peace', [0.9, 0, 0, 1, 1]],
+  ['thumbs', [0, 1, 1, 1, 1]],
+  ['ok', [0.55, 0.62, 0.05, 0, 0]],
+  ['rock', [0.85, 0, 1, 1, 0]],
+  ['point', [0.8, 0, 1, 1, 1]],
+  ['fist', [0.75, 1, 1, 1, 1]],
+  ['open', [0, 0, 0, 0, 0]],
+];
+export function makeHandSignsRaw(fps = 30) {
+  const hold = 0.8, trans = 0.25;
+  const seconds = SIGNS.length * hold;
+  const n = Math.round(seconds * fps);
+  const raw = { kind: 'hands', times: [], ...newHandsRaw() };
+  // fingers up, palms towards the camera
+  const upL = q.mul(q.axisAngle([0, 0, 1], 90 * D), q.axisAngle([1, 0, 0], -90 * D));
+  const upR = q.mul(q.axisAngle([0, 0, 1], -90 * D), q.axisAngle([1, 0, 0], -90 * D));
+  for (let i = 0; i < n; i++) {
+    const t = i / fps;
+    const k = Math.min(SIGNS.length - 1, Math.floor(t / hold));
+    const u = ease(Math.min(1, ((t - k * hold) / trans)));
+    const prev = SIGNS[Math.max(0, k - 1)][1], cur = SIGNS[k][1];
+    const curls = prev.map((c, j) => c + (cur[j] - c) * u);
+    const sway = q.axisAngle([0, 1, 0], 0.25 * Math.sin(t * 1.3));
+    raw.times.push(t * 1000);
+    pushHands(raw, {
+      L: rotateHand(makeHand('L', curls, 0.15), q.mul(sway, upL)),
+      R: rotateHand(makeHand('R', curls, 0.15), q.mul(sway, upR)),
+    });
+  }
+  return { ...raw, hands: Float32Array.from(raw.hands), handsPresent: Float32Array.from(raw.handsPresent) };
+}
+
+// ---------- Face Mode: wink, smile, surprise, anger, laugh ----------
+export function makeFaceShowRaw(fps = 30) {
+  const seconds = 7;
+  const raw = newFaceRaw();
+  const NF = FACE_NAMES.length;
+  const bump = (t, a, b, c, d) => Math.min(1, Math.max(0, Math.min((t - a) / (b - a), (d - t) / (d - c))));
+  const set = (vals, name, x) => { vals[FACE_INDEX[name]] = Math.max(vals[FACE_INDEX[name]], x); };
+  const both = (vals, base, x) => { set(vals, base + 'Left', x); set(vals, base + 'Right', x); };
+  for (let i = 0; i < seconds * fps; i++) {
+    const t = i / fps;
+    const vals = new Float32Array(NF);
+    // natural blinks
+    const blink = Math.max(bump(t, 0.35, 0.42, 0.46, 0.53), bump(t, 2.9, 2.97, 3.01, 3.08), bump(t, 6.3, 6.37, 6.41, 6.48));
+    both(vals, 'eyeBlink', blink);
+    // 1. wink (left eye) with a half smile
+    const wink = bump(t, 0.8, 1.0, 1.35, 1.55);
+    set(vals, 'eyeBlinkLeft', wink); set(vals, 'cheekSquintLeft', wink * 0.6);
+    set(vals, 'mouthSmileLeft', wink * 0.7); set(vals, 'mouthSmileRight', wink * 0.25);
+    // 2. big smile
+    const smile = bump(t, 1.7, 2.1, 2.6, 2.9);
+    both(vals, 'mouthSmile', smile); both(vals, 'cheekSquint', smile * 0.6); both(vals, 'eyeSquint', smile * 0.4);
+    // 3. surprise
+    const sur = bump(t, 3.1, 3.35, 3.9, 4.2);
+    set(vals, 'jawOpen', sur * 0.75); set(vals, 'browInnerUp', sur); both(vals, 'browOuterUp', sur * 0.9);
+    both(vals, 'eyeWide', sur * 0.8); set(vals, 'mouthFunnel', sur * 0.35);
+    // 4. anger
+    const ang = bump(t, 4.3, 4.6, 5.1, 5.4);
+    both(vals, 'browDown', ang); both(vals, 'noseSneer', ang * 0.6); both(vals, 'mouthPress', ang * 0.6);
+    both(vals, 'mouthFrown', ang * 0.5); both(vals, 'eyeSquint', ang * 0.5);
+    // 5. laugh
+    const laugh = bump(t, 5.5, 5.8, 6.5, 6.9);
+    const ha = laugh * (0.55 + 0.45 * Math.sin(t * 24));
+    set(vals, 'jawOpen', ha * 0.6); both(vals, 'mouthSmile', laugh); both(vals, 'cheekSquint', laugh * 0.8);
+    both(vals, 'eyeSquint', laugh * 0.7); set(vals, 'browInnerUp', laugh * 0.3);
+    // eyes look around a little
+    const look = Math.sin(t * 1.3) * 0.5;
+    set(vals, 'eyeLookOutLeft', Math.max(0, look)); set(vals, 'eyeLookInRight', Math.max(0, look));
+    set(vals, 'eyeLookInLeft', Math.max(0, -look)); set(vals, 'eyeLookOutRight', Math.max(0, -look));
+    const head = q.mul(q.mul(q.axisAngle([0, 1, 0], 0.2 * Math.sin(t * 0.9)), q.axisAngle([1, 0, 0], -0.12 * laugh + 0.1 * ang)), q.axisAngle([0, 0, 1], 0.12 * wink));
+    pushFaceSample(raw, t * 1000, { vals, head });
+  }
+  return packFaceRaw(raw);
+}

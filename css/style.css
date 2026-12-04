@@ -124,3 +124,10 @@ footer a { color: var(--muted); }
 
 /* camera button: teal, so it stands apart from the amber mode switch */
 #camBtn { background: var(--teal); border-color: var(--teal); color: #0d2328; }
+
+.savebar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding: 12px;
+  border: 1px solid var(--amber); border-radius: var(--radius); background: #2c2418;
+}
+.savebar span { flex: 1 1 100%; font-weight: 600; }
+.savebar button { flex: 1; }

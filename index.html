@@ -89,6 +89,12 @@
       </div>
     </section>
 
+    <div id="saveBar" class="savebar" hidden>
+      <span data-t="keepTake"></span>
+      <button id="discardBtn" class="ghost" type="button" data-t="discard"></button>
+      <button id="saveBtn" type="button" data-t="save"></button>
+    </div>
+
     <section id="takePanel" class="panel" hidden>
       <label class="field"><span data-t="name"></span><input id="takeName" type="text" maxlength="60"></label>
       <label class="field"><span><span data-t="smoothing"></span> <b id="smoothVal">50</b></span>
@@ -112,7 +118,6 @@
         <button id="expBvh" class="ghost" type="button" data-t="exportBvh"></button>
         <button id="expCsv" class="ghost" type="button" data-t="exportCsv" hidden></button>
       </div>
-      <p class="muted small" data-t="soon"></p>
       <button id="delBtn" class="danger small" type="button" data-t="delete"></button>
     </section>
 
