@@ -244,3 +244,20 @@ export function makeFaceShowRaw(fps = 30) {
   }
   return packFaceRaw(raw);
 }
+
+// ---------- walking on a treadmill (in place, belt carries the feet back) ----------
+export function makeTreadmillRaw() {
+  const keys = [];
+  const cyc = 1.1; // seconds per step cycle
+  for (let i = 0; i <= 5; i++) {
+    const t0 = i * cyc;
+    // left foot forward / right back, then swap
+    keys.push({ t: t0, pose: P({ LeftUpLeg: [-22, 0, 3], LeftLeg: [5, 0, 0], RightUpLeg: [18, 0, -3], RightLeg: [10, 0, 0], RightFoot: [-15, 0, 0],
+      LeftArm: [0, 25, -75], RightArm: [0, 25, 75], Spine1: [0, -6, 0] }) });
+    keys.push({ t: t0 + cyc * 0.25, pose: P({ LeftUpLeg: [0, 0, 3], LeftLeg: [5, 0, 0], RightUpLeg: [-25, 0, -3], RightLeg: [60, 0, 0], Spine1: [0, 0, 0] }) });
+    keys.push({ t: t0 + cyc * 0.5, pose: P({ RightUpLeg: [-22, 0, -3], RightLeg: [5, 0, 0], LeftUpLeg: [18, 0, 3], LeftLeg: [10, 0, 0], LeftFoot: [-15, 0, 0],
+      LeftArm: [0, -25, -75], RightArm: [0, -25, 75], Spine1: [0, 6, 0] }) });
+    keys.push({ t: t0 + cyc * 0.75, pose: P({ RightUpLeg: [0, 0, -3], RightLeg: [5, 0, 0], LeftUpLeg: [-25, 0, 3], LeftLeg: [60, 0, 0], Spine1: [0, 0, 0] }) });
+  }
+  return buildBodyRaw(keys, { seconds: 5 * cyc, facingDeg: 90 });
+}

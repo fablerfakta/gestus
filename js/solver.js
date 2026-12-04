@@ -313,12 +313,12 @@ export function solveTake(take, opts = {}) {
     ]);
   }
   const S = { measures: m, offsets, ends, world, roots, frames, hands: take.hands || null, upper, fps: take.fps };
-  if (!upper && (opts.ground ?? true)) groundAndPlant(S, { jumps: useRootY, plant: opts.plant ?? true });
+  if (!upper && (opts.ground ?? true)) groundAndPlant(S, { jumps: useRootY, plant: opts.plant ?? true, treadmill: !!opts.treadmill, beltKmh: opts.beltKmh });
   return S;
 }
 
 // ---------- floor contact ----------
-const LEGS = {
+export const LEGS = {
   L: { up: 'LeftUpLeg', mid: 'LeftLeg', end: 'LeftFoot', toe: 'LeftToeBase' },
   R: { up: 'RightUpLeg', mid: 'RightLeg', end: 'RightFoot', toe: 'RightToeBase' },
 };
@@ -361,7 +361,7 @@ export function twoBoneIK(W, offsets, root, leg, target, bendHint) {
 
 // 1) put the feet on the floor (y = 0) while still allowing jumps,
 // 2) lock a foot in place while it stands still on the floor.
-export function groundAndPlant(S, { jumps = true, plant = true } = {}) {
+export function groundAndPlant(S, { jumps = true, plant = true, treadmill = false, beltKmh = null } = {}) {
   const N = S.world.length;
   if (N < 2) return;
   const restY = S.offsets.Hips[1];
@@ -379,9 +379,10 @@ export function groundAndPlant(S, { jumps = true, plant = true } = {}) {
   for (let f = 0; f < N; f++) air[f] = jumps ? Math.max(0, (img[f] - img[0]) - (geo[f] - geo[0]) - 0.03) : 0;
   for (let pass = 0; pass < 2; pass++) for (let f = 1; f < N - 1; f++) air[f] = (air[f - 1] + 2 * air[f] + air[f + 1]) / 4;
   for (let f = 0; f < N; f++) S.roots[f] = [S.roots[f][0], geo[f] + air[f], S.roots[f][2]];
+  const fps = S.fps || 30;
+  if (treadmill) walkOffTreadmill(S, fps, beltKmh);
   if (!plant) return;
 
-  const fps = S.fps || 30;
   for (const side of ['L', 'R']) {
     const leg = LEGS[side], ie = BONE_INDEX[leg.end];
     const ank = [], low = [];
@@ -421,6 +422,59 @@ export function groundAndPlant(S, { jumps = true, plant = true } = {}) {
       const t = v.lerp(cur, target[f], w);
       twoBoneIK(S.world[f], S.offsets, S.roots[f], leg, t, q.rotate(S.world[f][BONE_INDEX.Hips], [0, 0, 1]));
     }
+  }
+}
+
+// Treadmill: the stance foot is carried backwards by the belt. Move the body forwards by the
+// same amount so the walk travels over the ground (the feet are then locked by the planting step).
+function walkOffTreadmill(S, fps, beltKmh) {
+  const N = S.world.length;
+  const ank = { L: [], R: [] }, low = { L: [], R: [] };
+  for (let f = 0; f < N; f++) {
+    const pos = fk(S.world[f], S.offsets, S.roots[f]);
+    for (const side of ['L', 'R']) {
+      ank[side].push(pos[BONE_INDEX[LEGS[side].end]]);
+      low[side].push(footLow(S.world[f], pos, S, LEGS[side]));
+    }
+  }
+  const belt = new Array(N).fill(null);
+  // stance foot = the one whose ankle is lowest (a swinging foot's toe can dip lower than the stance heel)
+  const minAnk = Math.min(...ank.L.map((p) => p[1]), ...ank.R.map((p) => p[1]));
+  for (let f = 1; f < N - 1; f++) {
+    const side = ank.L[f][1] <= ank.R[f][1] ? 'L' : 'R';
+    if (ank[side][f][1] > minAnk + 0.05 || Math.min(low.L[f], low.R[f]) > 0.06) continue;
+    const a = ank[side][f - 1], b = ank[side][f + 1];
+    const vel = [(b[0] - a[0]) * fps / 2, (b[2] - a[2]) * fps / 2];
+    // the belt always carries the stance foot backwards; ignore samples that move forwards
+    const fwd = q.rotate(S.world[f][BONE_INDEX.Hips], [0, 0, 1]);
+    if (vel[0] * fwd[0] + vel[1] * fwd[2] < 0) belt[f] = vel;
+  }
+  // fill gaps, then smooth strongly (the belt speed is nearly constant)
+  let last = null;
+  for (let f = 0; f < N; f++) { if (belt[f]) last = belt[f]; else belt[f] = last; }
+  last = null;
+  for (let f = N - 1; f >= 0; f--) { if (belt[f]) last = belt[f]; else belt[f] = last || [0, 0]; }
+  const win = Math.round(fps * 0.6);
+  const sm = belt.map((_, f) => {
+    let x = 0, z = 0, c = 0;
+    for (let k = Math.max(0, f - win); k <= Math.min(N - 1, f + win); k++) { x += belt[k][0]; z += belt[k][1]; c++; }
+    return [x / c, z / c];
+  });
+  const meas = sm.reduce((acc, b) => acc + Math.hypot(b[0], b[1]), 0) / N;
+  S.beltMeasured = meas * 3.6; // km/h
+  if (beltKmh > 0) {
+    // user-given speed along the walking direction (opposite of the measured belt direction)
+    let dx = 0, dz = 0;
+    for (const b of sm) { dx += b[0]; dz += b[1]; }
+    let l = Math.hypot(dx, dz);
+    if (l < 1e-6) { const fwd = q.rotate(S.world[0][BONE_INDEX.Hips], [0, 0, 1]); dx = -fwd[0]; dz = -fwd[2]; l = Math.hypot(dx, dz) || 1; }
+    const sp = beltKmh / 3.6;
+    for (let f = 0; f < N; f++) sm[f] = [dx / l * sp, dz / l * sp];
+  }
+  let ox = 0, oz = 0;
+  for (let f = 0; f < N; f++) {
+    S.roots[f] = [S.roots[f][0] + ox, S.roots[f][1], S.roots[f][2] + oz];
+    ox -= sm[f][0] / fps; oz -= sm[f][1] / fps;
   }
 }
 
@@ -505,8 +559,8 @@ export function toBVH(take, opts = {}, solved = null) {
   const order = [];
   const walk = (n) => { order.push(n); for (const c of children[n] || []) walk(c); };
   walk('Hips');
-  lines.push('MOTION', `Frames: ${take.frameCount}`, `Frame Time: ${(1 / take.fps).toFixed(6)}`);
-  for (let f = 0; f < take.frameCount; f++) {
+  lines.push('MOTION', `Frames: ${S.world.length}`, `Frame Time: ${(1 / take.fps).toFixed(6)}`);
+  for (let f = 0; f < S.world.length; f++) {
     const W = S.world[f];
     const vals = S.roots[f].map((c) => c * cm);
     for (const name of order) {
@@ -524,7 +578,7 @@ export function toBVH(take, opts = {}, solved = null) {
 export function toGestusJSON(take, meta = {}, solved = null) {
   const round = (a) => Array.from(a, (n) => Math.round(n * 10000) / 10000);
   // with a solved (floor-corrected) skeleton, export landmarks rebuilt from it so Unity gets the same result
-  if (solved && take.landmarks) take = { ...take, ...synthLandmarks(solved) };
+  if (solved && take.landmarks) take = { ...take, ...synthLandmarks(solved), frameCount: solved.world.length, hands: solved.hands || take.hands };
   return JSON.stringify({
     format: 'gestus',
     version: 1,

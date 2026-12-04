@@ -131,3 +131,19 @@ footer a { color: var(--muted); }
 }
 .savebar span { flex: 1 1 100%; font-weight: 600; }
 .savebar button { flex: 1; }
+
+.edit { padding-top: 10px; }
+.timeline { width: 100%; height: 64px; display: block; touch-action: none; background: #15120e; border-radius: 10px; margin-bottom: 10px; }
+.row.tight { gap: 6px; margin-bottom: 6px; }
+.row.tight > button { flex: 1 1 90px; }
+.edit details { border-top: 1px solid var(--line); padding: 10px 0 2px; margin-top: 6px; }
+.edit summary { margin-bottom: 6px; }
+.small-select { padding: 6px 8px; flex: 0 0 70px; }
+.keytools { border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin: 6px 0; display: flex; flex-direction: column; gap: 8px; }
+.inline { display: flex; gap: 8px; align-items: center; color: var(--muted); }
+.inline select { flex: 1; padding: 6px 8px; }
+.lock-list { display: flex; flex-direction: column; gap: 6px; }
+.lock-item { display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 6px 6px 6px 10px; font-size: 0.85rem; }
+.lock-item button { flex: none; }
+#lockPart { flex: 1; padding: 8px; }
+input[type=number] { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }

@@ -3,6 +3,9 @@ import { t, apply, setLang, getLang } from './i18n.js';
 import { processRaw, frameExtras } from './process.js';
 import { solveTake, toBVH, toGestusJSON } from './solver.js';
 import { Viewer, drawOverlay } from './viewer.js';
+import * as ED from './edit.js';
+import { Timeline } from './timeline.js';
+import { BONE_INDEX } from './solver.js';
 import { makeThrowRaw, makeUpperRaw, makeHandSignsRaw, makeFaceShowRaw } from './samples.js';
 import { saveTake, getTake, deleteTake, listTakes } from './store.js';
 import { readHands, newHandsRaw, pushHands, drawHandsOverlay } from './hands.js';
@@ -25,7 +28,14 @@ const el = {
   sampleBtn: $('#sampleBtn'), quality: $('#quality'), countSel: $('#countSel'),
   progress: $('#progress'), progressBar: $('#progressBar'), progressLabel: $('#progressLabel'), cancelBtn: $('#cancelBtn'),
   transport: $('#transport'), playBtn: $('#playBtn'), scrub: $('#scrub'), timeLabel: $('#timeLabel'), resetViewBtn: $('#resetViewBtn'), pointsBtn: $('#pointsBtn'),
-  takePanel: $('#takePanel'), saveBar: $('#saveBar'), saveBtn: $('#saveBtn'), discardBtn: $('#discardBtn'), takeName: $('#takeName'), smooth: $('#smooth'), smoothVal: $('#smoothVal'), fpsSel: $('#fpsSel'),
+  takePanel: $('#takePanel'), editPanel: $('#editPanel'), timelineCv: $('#timeline'),
+  undoBtn: $('#undoBtn'), trimInBtn: $('#trimInBtn'), trimOutBtn: $('#trimOutBtn'),
+  addKeyBtn: $('#addKeyBtn'), holdBtn: $('#holdBtn'), holdLen: $('#holdLen'), slowerBtn: $('#slowerBtn'), fasterBtn: $('#fasterBtn'), resetTimingBtn: $('#resetTimingBtn'),
+  keyTools: $('#keyTools'), keyLabel: $('#keyLabel'), easeSel: $('#easeSel'), keyLeft: $('#keyLeft'), keyRight: $('#keyRight'), delKeyBtn: $('#delKeyBtn'),
+  jointSec: $('#jointSec'), boneSel: $('#boneSel'), rx: $('#rx'), ry: $('#ry'), rz: $('#rz'), falloff: $('#falloff'),
+  rxVal: $('#rxVal'), ryVal: $('#ryVal'), rzVal: $('#rzVal'), falloffVal: $('#falloffVal'), delPoseKeyBtn: $('#delPoseKeyBtn'), prevPoseKey: $('#prevPoseKey'), nextPoseKey: $('#nextPoseKey'),
+  lockSec: $('#lockSec'), lockPart: $('#lockPart'), lockBtn: $('#lockBtn'), lockList: $('#lockList'),
+  treadOpts: $('#treadOpts'), treadmill: $('#treadmill'), beltKmh: $('#beltKmh'), beltInfo: $('#beltInfo'), saveBar: $('#saveBar'), saveBtn: $('#saveBtn'), discardBtn: $('#discardBtn'), takeName: $('#takeName'), smooth: $('#smooth'), smoothVal: $('#smoothVal'), fpsSel: $('#fpsSel'),
   rootXZ: $('#rootXZ'), rootY: $('#rootY'), plant: $('#plant'), swapLR: $('#swapLR'), bodyOpts: $('#bodyOpts'), faceOpts: $('#faceOpts'),
   expUnity: $('#expUnity'), expBvh: $('#expBvh'), expCsv: $('#expCsv'), delBtn: $('#delBtn'),
   library: $('#library'), langBtn: $('#langBtn'), toast: $('#toast'),
@@ -33,12 +43,19 @@ const el = {
 
 const viewer = new Viewer(el.view);
 const faceViewer = new FaceViewer(el.faceView);
+const timeline = new Timeline(el.timelineCv, {
+  onSeek: (o) => { stopPlayback(); el.scrub.value = o; drawFrame(o); updateTime(o); syncJointSliders(); drawTimeline(); },
+  onSelectKey: () => drawTimeline(),
+  onDragStart: () => pushUndo(),
+  onMoveKey: (i, o) => { ED.moveKey(state.current.edits, i, o); refresh(); },
+  onDragEnd: () => persist(),
+});
 const state = {
   mode: 'body', landmarker: null, modelKey: null, loading: null, faceLm: null, faceLoading: null, handLm: null, handLoading: null,
   stream: null, facing: 'user', running: false,
   recording: false, raw: null, tsCounter: 0,
   current: null, solved: null, playing: false, playStart: 0, playFrom: 0,
-  cancelImport: false, wakeLock: null,
+  cancelImport: false, wakeLock: null, undo: [], pendingLock: null, base: null,
 };
 
 // ---------- helpers ----------
@@ -379,6 +396,13 @@ async function openTake(take) {
   el.bodyOpts.hidden = k !== 'body'; el.faceOpts.hidden = !(face || k === 'hands'); el.faceHint.hidden = !face;
   el.expBvh.hidden = face || k === 'hands'; el.expCsv.hidden = !face;
   el.takePanel.hidden = false;
+  el.editPanel.hidden = false;
+  requestAnimationFrame(() => timeline.resize());
+  el.jointSec.hidden = el.lockSec.hidden = !(k === 'body' || k === 'upper');
+  el.treadOpts.hidden = k !== 'body';
+  el.treadmill.checked = !!take.treadmill; el.beltKmh.value = take.beltKmh || '';
+  fillLockParts(k);
+  state.undo = []; state.pendingLock = null; timeline.selected = -1;
   rebuild();
   show('view');
   play();
@@ -396,23 +420,70 @@ function rebuild() {
   if (!c) return;
   try {
     c._take = processed();
-    state.solved = c.kind === 'face' ? null
-      : c.kind === 'hands' ? { handsOnly: true, hands: c._take.hands, frameCount: c._take.frameCount }
-      : solveTake(c._take, { rootXZ: c.rootXZ, rootY: c.rootY, plant: c.plant !== false });
+    if (!c.edits) c.edits = ED.defaultEdits(c._take.frameCount);
+    state.base = (c.kind === 'face' || c.kind === 'hands') ? c._take
+      : solveTake(c._take, { rootXZ: c.rootXZ, rootY: c.rootY, plant: c.plant !== false, treadmill: !!c.treadmill, beltKmh: +c.beltKmh || null });
   } catch (e) { console.error(e); toast(t('tooShort')); return; }
-  if (c.kind === 'face') faceViewer.setTake(c._take); else viewer.setSolved(state.solved);
-  el.scrub.max = c._take.frameCount - 1;
-  el.scrub.value = 0;
-  updateTime(0);
+  el.beltInfo.textContent = state.base?.beltMeasured ? `${t('measured')}: ${state.base.beltMeasured.toFixed(1)} km/h` : '';
+  refresh(true);
 }
 
+// apply the edits (timing, joint keys, locks) to the processed take
+function refresh(resetFrame = false) {
+  const c = state.current; if (!c?._take) return;
+  const e = c.edits;
+  const M = ED.outCount(e);
+  if (c.kind === 'face') {
+    const head = ED.retimeChannels(c._take.head, 4, e);
+    for (let i = 0; i < head.length; i += 4) { const l = Math.hypot(head[i], head[i + 1], head[i + 2], head[i + 3]) || 1; for (let k = 0; k < 4; k++) head[i + k] /= l; }
+    c._out = { ...c._take, frameCount: M, values: ED.retimeChannels(c._take.values, c._take.names.length, e), head };
+    faceViewer.setTake(c._out);
+  } else if (c.kind === 'hands') {
+    c._out = { kind: 'hands', fps: c._take.fps, frameCount: M, hands: ED.retimeChannels(c._take.hands, 126, e) };
+    state.solved = { handsOnly: true, hands: c._out.hands, frameCount: M };
+    viewer.setSolved(state.solved);
+  } else {
+    state.solved = ED.applyEdits(state.base, e);
+    c._out = { fps: c._take.fps, frameCount: M };
+    viewer.highlight = el.jointSec.open ? BONE_INDEX[el.boneSel.value] : -1;
+    viewer.setSolved(state.solved);
+  }
+  c._out.fps = c._take.fps;
+  el.scrub.max = M - 1;
+  const f = resetFrame ? 0 : Math.min(+el.scrub.value, M - 1);
+  el.scrub.value = f;
+  drawFrame(f); updateTime(f);
+  drawTimeline();
+  syncJointSliders();
+}
+
+function drawTimeline() {
+  const c = state.current; if (!c?.edits) return;
+  const e = c.edits, M = ED.outCount(e);
+  const keys = e.keys.map((k, i) => ({ o: k.o, hold: i < e.keys.length - 1 && Math.abs(e.keys[i + 1].s - k.s) < 1e-6 }));
+  const bone = el.jointSec.open ? el.boneSel.value : null;
+  const poseKeys = e.poseKeys.filter((p) => !bone || p.bone === bone).map((p) => ED.outOf(e, p.s));
+  const locks = e.locks.map((l) => ({ o0: ED.outOf(e, l.s0), o1: ED.outOf(e, l.s1), color: l.part.endsWith('Foot') ? '#5fc3d6' : '#f2b84b' }));
+  timeline.set({ count: M, fps: c._take.fps, keys, poseKeys, locks, pendingLock: state.pendingLock !== null ? ED.outOf(e, state.pendingLock) : null });
+  timeline.setFrame(+el.scrub.value);
+  // selected key tools
+  const sel = timeline.selected;
+  el.keyTools.hidden = !(sel > 0 && sel < e.keys.length);
+  if (!el.keyTools.hidden) {
+    el.easeSel.value = e.keys[sel - 1].ease || 'linear';
+    el.keyLabel.textContent = `${t('key')} ${sel} · ${fmtTime(e.keys[sel].o / c._take.fps)}`;
+    el.delKeyBtn.hidden = sel === e.keys.length - 1;
+  }
+  renderLocks();
+}
+
+const storable = (c) => Object.fromEntries(Object.entries(c).filter(([k]) => !k.startsWith('_')));
 let saveTimer;
 function persist() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     const c = state.current; if (!c || c.unsaved) return;
-    const { _take, ...data } = c;
-    await saveTake(data); renderLibrary();
+    await saveTake(storable(c)); renderLibrary();
   }, 400);
 }
 
@@ -435,11 +506,12 @@ async function renderLibrary() {
 
 // ---------- playback ----------
 function updateTime(f) {
-  const c = state.current; if (!c?._take) return;
-  el.timeLabel.textContent = `${fmtTime(f / c._take.fps)} · ${f + 1}/${c._take.frameCount}`;
+  const c = state.current; if (!c?._out) return;
+  el.timeLabel.textContent = `${fmtTime(f / c._out.fps)} · ${f + 1}/${c._out.frameCount}`;
+  timeline.setFrame(f);
 }
 function play() {
-  if (!state.current?._take) return;
+  if (!state.current?._out) return;
   state.playing = true; el.playBtn.dataset.state = 'pause'; el.playBtn.setAttribute('aria-label', t('pause'));
   state.playFrom = +el.scrub.value >= +el.scrub.max ? 0 : +el.scrub.value;
   state.playStart = performance.now();
@@ -447,8 +519,8 @@ function play() {
 }
 function stopPlayback() { state.playing = false; el.playBtn.dataset.state = 'play'; el.playBtn.setAttribute('aria-label', t('play')); }
 function tick(now) {
-  if (!state.playing || !state.current?._take) return;
-  const tk = state.current._take;
+  if (!state.playing || !state.current?._out) return;
+  const tk = state.current._out;
   const f = Math.floor(state.playFrom + (Math.max(0, now - state.playStart) / 1000) * tk.fps) % tk.frameCount;
   drawFrame(f);
   el.scrub.value = f; updateTime(f);
@@ -482,7 +554,7 @@ el.playBtn.onclick = () => (state.playing ? stopPlayback() : play());
 function drawFrame(f) {
   if (state.current?.kind === 'face') { faceViewer.frame = f; faceViewer.draw(); } else { viewer.frame = f; viewer.draw(); }
 }
-el.scrub.oninput = () => { stopPlayback(); drawFrame(+el.scrub.value); updateTime(+el.scrub.value); };
+el.scrub.oninput = () => { stopPlayback(); drawFrame(+el.scrub.value); updateTime(+el.scrub.value); syncJointSliders(); };
 el.resetViewBtn.onclick = () => viewer.resetView();
 el.pointsBtn.onclick = () => { viewer.showPoints = !viewer.showPoints; el.pointsBtn.classList.toggle('on', viewer.showPoints); viewer.draw(); };
 
@@ -490,7 +562,13 @@ el.takeName.oninput = () => { if (state.current) { state.current.name = el.takeN
 let rebuildTimer;
 const debRebuild = () => { clearTimeout(rebuildTimer); rebuildTimer = setTimeout(() => { const was = state.playing; rebuild(); if (was) play(); }, 120); };
 el.smooth.oninput = () => { el.smoothVal.textContent = el.smooth.value; if (!state.current) return; state.current.smoothing = el.smooth.value / 100; debRebuild(); persist(); };
-el.fpsSel.onchange = () => { if (!state.current) return; state.current.fps = +el.fpsSel.value; debRebuild(); persist(); };
+el.fpsSel.onchange = () => {
+  const c = state.current; if (!c) return;
+  if (c.edits) ED.rescaleEdits(c.edits, +el.fpsSel.value / c.fps);
+  c.fps = +el.fpsSel.value; debRebuild(); persist();
+};
+el.treadmill.onchange = () => { if (!state.current) return; state.current.treadmill = el.treadmill.checked; debRebuild(); persist(); };
+el.beltKmh.onchange = () => { if (!state.current) return; state.current.beltKmh = +el.beltKmh.value || null; debRebuild(); persist(); };
 el.rootXZ.onchange = () => { if (!state.current) return; state.current.rootXZ = el.rootXZ.checked; debRebuild(); persist(); };
 el.rootY.onchange = () => { if (!state.current) return; state.current.rootY = el.rootY.checked; debRebuild(); persist(); };
 el.plant.onchange = () => { if (!state.current) return; state.current.plant = el.plant.checked; debRebuild(); persist(); };
@@ -502,13 +580,11 @@ el.modeFace.onclick = () => setMode('face');
 
 el.expUnity.onclick = () => {
   const c = state.current; if (!c?._take) return;
-  if (c.kind === 'face') { download(`${safeName(c.name)}.gestus.json`, toFaceJSON(c._take, { name: c.name }), 'application/json'); return; }
-  // Root motion switches are applied in Unity too; export the processed take as-is.
-  const take = { ...c._take };
-  if (c.kind === 'body' && (!c.rootXZ || !c.rootY)) {
-    take.root = Float32Array.from(take.root, (val, i) => ((i % 3 === 1 ? c.rootY : c.rootXZ) ? val : 0));
-  }
-  download(`${safeName(c.name)}.gestus.json`, toGestusJSON(take, { name: c.name }, c.kind === 'body' ? state.solved : null), 'application/json');
+  const file = `${safeName(c.name)}.gestus.json`;
+  if (c.kind === 'face') { download(file, toFaceJSON(c._out, { name: c.name }), 'application/json'); return; }
+  if (c.kind === 'hands') { download(file, toGestusJSON(c._out, { name: c.name }), 'application/json'); return; }
+  // body / upper body: landmarks are rebuilt from the edited skeleton, so Unity gets exactly what you see
+  download(file, toGestusJSON(c._take, { name: c.name }, state.solved), 'application/json');
 };
 el.expBvh.onclick = () => {
   const c = state.current; if (!c?._take) return;
@@ -516,11 +592,11 @@ el.expBvh.onclick = () => {
 };
 el.expCsv.onclick = () => {
   const c = state.current; if (!c?._take || c.kind !== 'face') return;
-  download(`${safeName(c.name)}.csv`, toFaceCSV(c._take), 'text/csv');
+  download(`${safeName(c.name)}.csv`, toFaceCSV(c._out), 'text/csv');
 };
 function closeTake() {
   state.current = null; state.solved = null; stopPlayback();
-  el.takePanel.hidden = true; el.saveBar.hidden = true;
+  el.takePanel.hidden = true; el.saveBar.hidden = true; el.editPanel.hidden = true;
   show('intro');
   renderLibrary();
 }
@@ -534,19 +610,139 @@ el.delBtn.onclick = async () => {
 el.saveBtn.onclick = async () => {
   const c = state.current; if (!c) return;
   delete c.unsaved;
-  const { _take, ...data } = c;
-  await saveTake(data);
+  await saveTake(storable(c));
   el.saveBar.hidden = true;
   toast(t('saved'));
   renderLibrary();
 };
 el.discardBtn.onclick = () => closeTake();
-el.langBtn.onclick = () => { setLang(getLang() === 'sv' ? 'en' : 'sv'); el.langBtn.textContent = getLang() === 'sv' ? 'EN' : 'SV'; renderLibrary(); };
+el.langBtn.onclick = () => {
+  setLang(getLang() === 'sv' ? 'en' : 'sv'); el.langBtn.textContent = getLang() === 'sv' ? 'EN' : 'SV';
+  fillBones(); if (state.current) { fillLockParts(state.current.kind); drawTimeline(); }
+  el.lockBtn.textContent = t(state.pendingLock === null ? 'lockFrom' : 'lockTo');
+  renderLibrary();
+};
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'visible' && state.running && !state.wakeLock) {
     try { state.wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
   }
 });
+
+// ---------- editing ----------
+const BONE_LABELS = {
+  Hips: ['Höft', 'Hips'], Spine: ['Rygg', 'Spine'], Spine1: ['Bröst', 'Chest'], Neck: ['Nacke', 'Neck'], Head: ['Huvud', 'Head'],
+  LeftArm: ['Vänster överarm', 'Left upper arm'], LeftForeArm: ['Vänster underarm', 'Left forearm'], LeftHand: ['Vänster hand', 'Left hand'],
+  RightArm: ['Höger överarm', 'Right upper arm'], RightForeArm: ['Höger underarm', 'Right forearm'], RightHand: ['Höger hand', 'Right hand'],
+  LeftUpLeg: ['Vänster lår', 'Left thigh'], LeftLeg: ['Vänster underben', 'Left shin'], LeftFoot: ['Vänster fot', 'Left foot'],
+  RightUpLeg: ['Höger lår', 'Right thigh'], RightLeg: ['Höger underben', 'Right shin'], RightFoot: ['Höger fot', 'Right foot'],
+};
+const label = (k) => BONE_LABELS[k][getLang() === 'sv' ? 0 : 1];
+function fillBones() {
+  const cur = el.boneSel.value;
+  el.boneSel.innerHTML = '';
+  for (const k of Object.keys(BONE_LABELS)) { const o = document.createElement('option'); o.value = k; o.textContent = label(k); el.boneSel.appendChild(o); }
+  if (cur) el.boneSel.value = cur;
+}
+function fillLockParts(kind) {
+  el.lockPart.innerHTML = '';
+  const parts = kind === 'upper' ? ['LeftHand', 'RightHand'] : ['LeftFoot', 'RightFoot', 'LeftHand', 'RightHand'];
+  for (const k of parts) { const o = document.createElement('option'); o.value = k; o.textContent = label(k); el.lockPart.appendChild(o); }
+}
+function pushUndo() {
+  const c = state.current; if (!c) return;
+  state.undo.push(ED.clone(c.edits));
+  if (state.undo.length > 60) state.undo.shift();
+}
+function edit(fn) {
+  const c = state.current; if (!c?.edits) return;
+  pushUndo(); fn(c.edits); refresh(); persist();
+}
+const curFrame = () => +el.scrub.value;
+const curSource = () => ED.mapTime(state.current.edits, curFrame());
+
+el.undoBtn.onclick = () => { const c = state.current; if (!c || !state.undo.length) return; c.edits = state.undo.pop(); refresh(); persist(); };
+el.trimInBtn.onclick = () => edit((e) => { ED.trimStart(e, curFrame()); el.scrub.value = 0; });
+el.trimOutBtn.onclick = () => edit((e) => ED.trimEnd(e, curFrame()));
+el.addKeyBtn.onclick = () => edit((e) => { timeline.selected = ED.addTimeKey(e, curFrame()); });
+el.holdBtn.onclick = () => edit((e) => ED.addHold(e, curFrame(), +el.holdLen.value));
+el.slowerBtn.onclick = () => edit((e) => ED.scaleSpeed(e, 1.25));
+el.fasterBtn.onclick = () => edit((e) => ED.scaleSpeed(e, 0.8));
+el.resetTimingBtn.onclick = () => edit((e) => { ED.resetTiming(e, state.current._take.frameCount); timeline.selected = -1; });
+el.easeSel.onchange = () => edit((e) => ED.setEase(e, timeline.selected - 1, el.easeSel.value));
+el.keyLeft.onclick = () => edit((e) => ED.moveKey(e, timeline.selected, e.keys[timeline.selected].o - 1));
+el.keyRight.onclick = () => edit((e) => ED.moveKey(e, timeline.selected, e.keys[timeline.selected].o + 1));
+el.delKeyBtn.onclick = () => edit((e) => { ED.deleteKey(e, timeline.selected); timeline.selected = -1; });
+
+// joint keys: moving a slider sets (or creates) a key for the chosen joint on this frame
+function syncJointSliders() {
+  const c = state.current;
+  if (!c?.edits || el.jointSec.hidden) return;
+  const s = curSource(), bone = el.boneSel.value;
+  const lq = ED.layerAt(c.edits, bone, s);
+  const eu = lq ? ED.quatToEulerYXZ(lq) : [0, 0, 0];
+  const key = ED.poseKeyAt(c.edits, bone, s);
+  [el.rx, el.ry, el.rz].forEach((sl, i) => { sl.value = Math.round(eu[i]); });
+  el.rxVal.textContent = el.rx.value; el.ryVal.textContent = el.ry.value; el.rzVal.textContent = el.rz.value;
+  if (key) el.falloff.value = key.falloff;
+  el.falloffVal.textContent = el.falloff.value;
+  el.delPoseKeyBtn.disabled = !key;
+}
+let sliderUndo = false;
+for (const sl of [el.rx, el.ry, el.rz, el.falloff]) {
+  sl.addEventListener('input', () => {
+    const c = state.current; if (!c?.edits) return;
+    if (!sliderUndo) { pushUndo(); sliderUndo = true; }
+    stopPlayback();
+    ED.setPoseKey(c.edits, el.boneSel.value, curSource(), [+el.rx.value, +el.ry.value, +el.rz.value], +el.falloff.value);
+    el.rxVal.textContent = el.rx.value; el.ryVal.textContent = el.ry.value; el.rzVal.textContent = el.rz.value; el.falloffVal.textContent = el.falloff.value;
+    refresh();
+  });
+  sl.addEventListener('change', () => { sliderUndo = false; persist(); });
+}
+el.boneSel.onchange = () => { refresh(); };
+el.jointSec.addEventListener('toggle', () => refresh());
+el.delPoseKeyBtn.onclick = () => edit((e) => ED.deletePoseKey(e, el.boneSel.value, curSource()));
+const jumpPoseKey = (dir) => {
+  const c = state.current; if (!c?.edits) return;
+  const e = c.edits, here = curFrame();
+  const os = e.poseKeys.filter((p) => p.bone === el.boneSel.value).map((p) => ED.outOf(e, p.s)).sort((a, b) => a - b);
+  const o = dir > 0 ? os.find((x) => x > here) : [...os].reverse().find((x) => x < here);
+  if (o === undefined) return;
+  stopPlayback(); el.scrub.value = o; drawFrame(o); updateTime(o); syncJointSliders();
+};
+el.prevPoseKey.onclick = () => jumpPoseKey(-1);
+el.nextPoseKey.onclick = () => jumpPoseKey(1);
+
+// locks
+el.lockBtn.onclick = () => {
+  const c = state.current; if (!c?.edits) return;
+  if (state.pendingLock === null) {
+    state.pendingLock = curSource();
+    el.lockBtn.textContent = t('lockTo');
+  } else {
+    const a = Math.min(state.pendingLock, curSource()), b = Math.max(state.pendingLock, curSource());
+    state.pendingLock = null;
+    el.lockBtn.textContent = t('lockFrom');
+    if (b - a >= 1) edit((e) => e.locks.push({ part: el.lockPart.value, s0: a, s1: b }));
+  }
+  drawTimeline();
+};
+function renderLocks() {
+  const c = state.current;
+  el.lockList.innerHTML = '';
+  if (!c?.edits) return;
+  c.edits.locks.forEach((l, i) => {
+    const row = document.createElement('div'); row.className = 'lock-item';
+    const fps = c._take.fps, e = c.edits;
+    const txt = document.createElement('span');
+    txt.textContent = `${label(l.part)} · ${fmtTime(ED.outOf(e, l.s0) / fps)} – ${fmtTime(ED.outOf(e, l.s1) / fps)}`;
+    const del = document.createElement('button'); del.className = 'danger small'; del.textContent = '✕'; del.setAttribute('aria-label', t('delete'));
+    del.onclick = () => edit((ed) => ed.locks.splice(i, 1));
+    row.append(txt, del);
+    el.lockList.appendChild(row);
+  });
+}
+fillBones();
 
 // ---------- start ----------
 try {

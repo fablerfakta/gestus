@@ -108,17 +108,18 @@ export class Viewer {
     }
 
     const segs = [];
-    BONES.forEach(([name, parent], i) => { if (parent) segs.push([pos[BONE_INDEX[parent]], pos[i], name]); });
+    BONES.forEach(([name, parent], i) => { if (parent) segs.push([pos[BONE_INDEX[parent]], pos[i], name, BONE_INDEX[parent]]); });
     for (const [name, end] of Object.entries(S.ends)) {
       const i = BONE_INDEX[name];
-      segs.push([pos[i], v.add(pos[i], q.rotate(W[i], end)), name]);
+      segs.push([pos[i], v.add(pos[i], q.rotate(W[i], end)), name, i]);
     }
-    const proj = segs.map(([a, b, n]) => [this._project(a), this._project(b), n]);
+    const proj = segs.map(([a, b, n, owner]) => [this._project(a), this._project(b), n, owner]);
     proj.sort((s1, s2) => (s1[0][2] + s1[1][2]) - (s2[0][2] + s2[1][2]));
     ctx.lineCap = 'round';
-    for (const [a, b, n] of proj) {
-      ctx.strokeStyle = COLORS[SIDE(n)];
-      ctx.lineWidth = (n === 'Head' ? 9 : 5) * this.dpr;
+    for (const [a, b, n, owner] of proj) {
+      const hi = owner === this.highlight && this.highlight >= 0;
+      ctx.strokeStyle = hi ? '#ffffff' : COLORS[SIDE(n)];
+      ctx.lineWidth = (n === 'Head' ? 9 : hi ? 8 : 5) * this.dpr;
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
     }
     ctx.fillStyle = '#1b1712';

@@ -53,6 +53,70 @@
       <button id="resetViewBtn" class="ghost small" type="button" data-t-aria="resetView">⟲</button>
     </div>
 
+    <section id="editPanel" class="panel edit" hidden>
+      <canvas id="timeline" class="timeline"></canvas>
+      <div class="row tight">
+        <button id="undoBtn" class="ghost small" type="button" data-t="undo"></button>
+        <button id="trimInBtn" class="ghost small" type="button" data-t="trimIn"></button>
+        <button id="trimOutBtn" class="ghost small" type="button" data-t="trimOut"></button>
+      </div>
+      <details open>
+        <summary data-t="timing"></summary>
+        <p class="muted small" data-t="timingHint"></p>
+        <div class="row tight">
+          <button id="addKeyBtn" class="small" type="button" data-t="addKey"></button>
+          <button id="holdBtn" class="ghost small" type="button" data-t="hold"></button>
+          <select id="holdLen" class="small-select">
+            <option value="6">6</option><option value="12" selected>12</option><option value="24">24</option><option value="48">48</option>
+          </select>
+        </div>
+        <div class="row tight">
+          <button id="slowerBtn" class="ghost small" type="button" data-t="slower"></button>
+          <button id="fasterBtn" class="ghost small" type="button" data-t="faster"></button>
+          <button id="resetTimingBtn" class="ghost small" type="button" data-t="resetTiming"></button>
+        </div>
+        <div id="keyTools" class="keytools" hidden>
+          <span id="keyLabel" class="small"></span>
+          <label class="inline small"><span data-t="ease"></span>
+            <select id="easeSel">
+              <option value="linear" data-t="easeLinear"></option>
+              <option value="in" data-t="easeIn"></option>
+              <option value="out" data-t="easeOut"></option>
+              <option value="inout" data-t="easeInOut"></option>
+            </select>
+          </label>
+          <div class="row tight">
+            <button id="keyLeft" class="ghost small" type="button">◀</button>
+            <button id="keyRight" class="ghost small" type="button">▶</button>
+            <button id="delKeyBtn" class="danger small" type="button" data-t="delete"></button>
+          </div>
+        </div>
+      </details>
+      <details id="jointSec">
+        <summary data-t="joints"></summary>
+        <p class="muted small" data-t="jointHint"></p>
+        <label class="field"><span data-t="joint"></span><select id="boneSel"></select></label>
+        <label class="field"><span>X <b id="rxVal">0</b>°</span><input id="rx" type="range" min="-120" max="120" value="0"></label>
+        <label class="field"><span>Y <b id="ryVal">0</b>°</span><input id="ry" type="range" min="-120" max="120" value="0"></label>
+        <label class="field"><span>Z <b id="rzVal">0</b>°</span><input id="rz" type="range" min="-120" max="120" value="0"></label>
+        <label class="field"><span><span data-t="falloff"></span> <b id="falloffVal">8</b></span><input id="falloff" type="range" min="0" max="40" value="8"></label>
+        <div class="row tight">
+          <button id="prevPoseKey" class="ghost small" type="button" data-t="prevKey"></button>
+          <button id="nextPoseKey" class="ghost small" type="button" data-t="nextKey"></button>
+          <button id="delPoseKeyBtn" class="danger small" type="button" data-t="delKeyHere"></button>
+        </div>
+      </details>
+      <details id="lockSec">
+        <summary data-t="locks"></summary>
+        <p class="muted small" data-t="lockHint"></p>
+        <div class="row tight">
+          <select id="lockPart"></select>
+          <button id="lockBtn" class="small" type="button" data-t="lockFrom"></button>
+        </div>
+        <div id="lockList" class="lock-list"></div>
+      </details>
+    </section>
+
     <section class="controls">
       <div class="seg" role="group">
         <button id="modeBody" type="button" class="on" aria-pressed="true" data-t="modeBody"></button>
@@ -108,6 +172,11 @@
         <label class="check"><input id="rootXZ" type="checkbox" checked> <span data-t="rootXZ"></span></label>
         <label class="check"><input id="rootY" type="checkbox" checked> <span data-t="rootY"></span></label>
         <label class="check"><input id="plant" type="checkbox" checked> <span data-t="plant"></span></label>
+        <div id="treadOpts">
+          <label class="check"><input id="treadmill" type="checkbox"> <span data-t="treadmill"></span></label>
+          <label class="field"><span data-t="beltSpeed"></span><input id="beltKmh" type="number" min="0" max="30" step="0.1" inputmode="decimal" placeholder="auto"></label>
+          <p id="beltInfo" class="muted small"></p>
+        </div>
       </div>
       <div id="faceOpts" hidden>
         <label class="check"><input id="swapLR" type="checkbox"> <span data-t="swapLR"></span></label>

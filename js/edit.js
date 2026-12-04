@@ -1,0 +1,229 @@
+// Gestus – editing: trim, retime (time keys, holds, easing), joint keys (additive layer), locks (IK).
+// Pure functions. Frames: "o" = output frame (after retime), "s" = source frame (in the processed take).
+import { BONES, BONE_INDEX, q, v, fk, twoBoneIK, LEGS } from './solver.js';
+
+const D = Math.PI / 180;
+export const EASES = ['linear', 'in', 'out', 'inout'];
+const EASE = {
+  linear: (u) => u,
+  in: (u) => u * u,
+  out: (u) => 1 - (1 - u) * (1 - u),
+  inout: (u) => u * u * (3 - 2 * u),
+};
+const smooth = (x) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
+
+export const ARMS = {
+  L: { up: 'LeftArm', mid: 'LeftForeArm', end: 'LeftHand' },
+  R: { up: 'RightArm', mid: 'RightForeArm', end: 'RightHand' },
+};
+export const LOCK_PARTS = {
+  LeftFoot: LEGS.L, RightFoot: LEGS.R, LeftHand: ARMS.L, RightHand: ARMS.R,
+};
+
+export function defaultEdits(n) {
+  return {
+    keys: [{ o: 0, s: 0, ease: 'linear' }, { o: Math.max(1, n - 1), s: Math.max(1, n - 1), ease: 'linear' }],
+    poseKeys: [], locks: [],
+  };
+}
+export const clone = (e) => JSON.parse(JSON.stringify(e));
+export const outCount = (e) => Math.round(e.keys[e.keys.length - 1].o) + 1;
+
+// output frame -> source frame
+export function mapTime(e, o) {
+  const K = e.keys;
+  if (o <= K[0].o) return K[0].s;
+  for (let i = 0; i < K.length - 1; i++) {
+    const a = K[i], b = K[i + 1];
+    if (o <= b.o) {
+      const u = b.o > a.o ? (o - a.o) / (b.o - a.o) : 0;
+      return a.s + (b.s - a.s) * (EASE[a.ease] || EASE.linear)(u);
+    }
+  }
+  return K[K.length - 1].s;
+}
+// source frame -> first output frame that reaches it (for drawing markers)
+export function outOf(e, s) {
+  const n = outCount(e);
+  let best = 0, bd = Infinity;
+  for (let o = 0; o < n; o++) { const d = Math.abs(mapTime(e, o) - s); if (d < bd) { bd = d; best = o; } }
+  return best;
+}
+
+// ---------- timing operations (each mutates e) ----------
+export function addTimeKey(e, o) {
+  o = Math.round(o);
+  const K = e.keys;
+  if (K.some((k) => Math.round(k.o) === o)) return K.findIndex((k) => Math.round(k.o) === o);
+  const i = K.findIndex((k) => k.o > o);
+  if (i <= 0) return -1;
+  K.splice(i, 0, { o, s: mapTime(e, o), ease: K[i - 1].ease });
+  return i;
+}
+export function moveKey(e, i, o) {
+  const K = e.keys;
+  if (i <= 0) return;
+  const lo = K[i - 1].o + 1;
+  const hi = i < K.length - 1 ? K[i + 1].o - 1 : Infinity;
+  const no = Math.round(Math.min(hi, Math.max(lo, o)));
+  if (i === K.length - 1) K[i].o = no; // moving the end changes the total length
+  else K[i].o = no;
+}
+export function deleteKey(e, i) { if (i > 0 && i < e.keys.length - 1) e.keys.splice(i, 1); }
+export function setEase(e, i, ease) { if (e.keys[i]) e.keys[i].ease = ease; }
+export function addHold(e, o, n) {
+  o = Math.round(o);
+  const s = mapTime(e, o);
+  let i = addTimeKey(e, o);
+  if (i < 0) i = 0;
+  const K = e.keys;
+  for (let j = i + 1; j < K.length; j++) K[j].o += n;
+  K.splice(i + 1, 0, { o: o + n, s, ease: K[i].ease });
+  K[i].ease = 'linear';
+}
+export function scaleSpeed(e, factor) {
+  for (const k of e.keys) k.o = Math.round(k.o * factor);
+  for (let i = 1; i < e.keys.length; i++) if (e.keys[i].o <= e.keys[i - 1].o) e.keys[i].o = e.keys[i - 1].o + 1;
+}
+export function trimStart(e, o) {
+  const s = mapTime(e, o);
+  const K = e.keys.filter((k) => k.o > o);
+  const first = { o, s, ease: e.keys[Math.max(0, e.keys.findIndex((k) => k.o > o) - 1)].ease };
+  e.keys = [first, ...K].map((k) => ({ ...k, o: k.o - o }));
+  if (e.keys.length < 2) e.keys.push({ o: 1, s: s + 1, ease: 'linear' });
+}
+export function trimEnd(e, o) {
+  const s = mapTime(e, o);
+  const K = e.keys.filter((k) => k.o < o);
+  e.keys = [...K, { o, s, ease: 'linear' }];
+}
+export function resetTiming(e, n) { e.keys = defaultEdits(n).keys; }
+// keep edits valid after the processed take changed length (e.g. new frame rate)
+export function rescaleEdits(e, ratio) {
+  for (const k of e.keys) { k.o = Math.round(k.o * ratio); k.s *= ratio; }
+  for (const p of e.poseKeys) { p.s *= ratio; p.falloff = Math.round(p.falloff * ratio); }
+  for (const l of e.locks) { l.s0 *= ratio; l.s1 *= ratio; }
+}
+
+// ---------- joint keys (additive layer on top of the capture) ----------
+const eulerQ = ([x, y, z]) => q.mul(q.mul(q.axisAngle([0, 1, 0], y * D), q.axisAngle([1, 0, 0], x * D)), q.axisAngle([0, 0, 1], z * D));
+export function quatToEulerYXZ(a) {
+  const [x, y, z, w] = a;
+  const m13 = 2 * (x * z + y * w), m23 = 2 * (y * z - x * w), m33 = 1 - 2 * (x * x + y * y);
+  const m21 = 2 * (x * y + z * w), m22 = 1 - 2 * (x * x + z * z), m11 = 1 - 2 * (y * y + z * z), m12 = 2 * (x * y - z * w);
+  const ex = Math.asin(Math.max(-1, Math.min(1, -m23)));
+  let ey, ez;
+  if (Math.abs(m23) < 0.9999999) { ey = Math.atan2(m13, m33); ez = Math.atan2(m21, m22); }
+  else { ey = Math.atan2(-(2 * (x * z - y * w)), m11); ez = 0; void m12; }
+  return [ex / D, ey / D, ez / D];
+}
+export function layerAt(e, bone, s) {
+  const K = e.poseKeys.filter((k) => k.bone === bone).sort((a, b) => a.s - b.s);
+  if (!K.length) return null;
+  const qa = (k) => eulerQ(k.rot);
+  if (s <= K[0].s) {
+    const k = K[0], w = k.falloff > 0 ? smooth(1 - (k.s - s) / k.falloff) : (s === k.s ? 1 : 0);
+    return w > 0 ? q.slerp(q.id(), qa(k), w) : null;
+  }
+  const L = K[K.length - 1];
+  if (s >= L.s) {
+    const w = L.falloff > 0 ? smooth(1 - (s - L.s) / L.falloff) : (s === L.s ? 1 : 0);
+    return w > 0 ? q.slerp(q.id(), qa(L), w) : null;
+  }
+  for (let i = 0; i < K.length - 1; i++) {
+    if (s >= K[i].s && s <= K[i + 1].s) return q.slerp(qa(K[i]), qa(K[i + 1]), smooth((s - K[i].s) / (K[i + 1].s - K[i].s || 1)));
+  }
+  return null;
+}
+// set (or create) the key for bone at source frame s
+export function setPoseKey(e, bone, s, rot, falloff) {
+  let k = e.poseKeys.find((p) => p.bone === bone && Math.abs(p.s - s) < 0.5);
+  if (!k) { k = { bone, s, rot: [0, 0, 0], falloff }; e.poseKeys.push(k); }
+  k.rot = rot.map((x) => Math.round(x * 10) / 10);
+  k.falloff = falloff;
+  return k;
+}
+export function poseKeyAt(e, bone, s) { return e.poseKeys.find((p) => p.bone === bone && Math.abs(p.s - s) < 0.5) || null; }
+export function deletePoseKey(e, bone, s) { e.poseKeys = e.poseKeys.filter((p) => !(p.bone === bone && Math.abs(p.s - s) < 0.5)); }
+
+// ---------- evaluation ----------
+function sampleBase(S, s) {
+  const N = S.world.length;
+  const c = Math.min(N - 1, Math.max(0, s));
+  const i = Math.min(N - 2, Math.floor(c)), u = N > 1 ? c - i : 0;
+  const j = Math.min(N - 1, i + 1);
+  const W = S.world[i].map((qa, b) => q.slerp(qa, S.world[j][b], u));
+  const root = v.lerp(S.roots[i], S.roots[j], u);
+  return { W, root, i: u < 0.5 ? i : j };
+}
+function applyLayer(e, W, s) {
+  if (!e.poseKeys.length) return W;
+  const out = new Array(W.length);
+  BONES.forEach(([name, parent], b) => {
+    const pb = parent ? BONE_INDEX[parent] : -1;
+    let local = parent ? q.mul(q.inv(W[pb]), W[b]) : W[b];
+    const d = layerAt(e, name, s);
+    if (d) local = q.mul(local, d);
+    out[b] = parent ? q.mul(out[pb], local) : local;
+  });
+  return out;
+}
+function poseAt(S, e, s) {
+  const b = sampleBase(S, s);
+  return { W: applyLayer(e, b.W, s), root: b.root, i: b.i };
+}
+
+// Edited skeleton take (body / upper body).
+export function applyEdits(S, e) {
+  const M = outCount(e);
+  const world = [], roots = [], frames = [], src = [];
+  for (let o = 0; o < M; o++) {
+    const s = mapTime(e, o);
+    const p = poseAt(S, e, s);
+    world.push(p.W); roots.push(p.root); frames.push(S.frames ? S.frames[p.i] : null); src.push(s);
+  }
+  // locks: keep a hand or foot where it was at the start of the lock
+  const BL = 3;
+  for (const lk of e.locks) {
+    const chain = LOCK_PARTS[lk.part];
+    if (!chain) continue;
+    const start = poseAt(S, e, lk.s0);
+    const ie = BONE_INDEX[chain.end];
+    const target = fk(start.W, S.offsets, start.root)[ie];
+    const rot = start.W[ie];
+    const arm = !chain.toe;
+    for (let o = 0; o < M; o++) {
+      const s = src[o];
+      const w = s < lk.s0 ? 1 - (lk.s0 - s) / (BL + 1) : s > lk.s1 ? 1 - (s - lk.s1) / (BL + 1) : 1;
+      if (w <= 0) continue;
+      const ww = smooth(w);
+      const W = world[o];
+      const cur = fk(W, S.offsets, roots[o])[ie];
+      const hint = q.rotate(W[BONE_INDEX.Hips], arm ? [0, 0, -1] : [0, 0, 1]);
+      twoBoneIK(W, S.offsets, roots[o], chain, v.lerp(cur, target, ww), hint);
+      W[ie] = q.slerp(W[ie], rot, ww);
+      if (chain.toe) W[BONE_INDEX[chain.toe]] = W[ie];
+    }
+  }
+  let hands = null;
+  if (S.hands) {
+    hands = new Float32Array(M * 126);
+    const N = S.hands.length / 126;
+    for (let o = 0; o < M; o++) {
+      const s = Math.min(N - 1, Math.max(0, src[o])), i = Math.min(N - 2, Math.floor(s)), u = s - i, j = Math.min(N - 1, i + 1);
+      for (let c = 0; c < 126; c++) hands[o * 126 + c] = S.hands[i * 126 + c] + (S.hands[j * 126 + c] - S.hands[i * 126 + c]) * u;
+    }
+  }
+  return { ...S, world, roots, frames, hands, src, edited: true };
+}
+
+// Retime plain channels (face values, hands) – width numbers per frame.
+export function retimeChannels(data, width, e) {
+  const M = outCount(e), N = data.length / width;
+  const out = new Float32Array(M * width);
+  for (let o = 0; o < M; o++) {
+    const s = Math.min(N - 1, Math.max(0, mapTime(e, o))), i = Math.min(N - 2, Math.floor(s)), u = s - i, j = Math.min(N - 1, i + 1);
+    for (let c = 0; c < width; c++) out[o * width + c] = data[i * width + c] + (data[j * width + c] - data[i * width + c]) * u;
+  }
+  return out;
+}
