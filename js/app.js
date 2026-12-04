@@ -592,7 +592,7 @@ el.camFps.onchange = async () => {
   if (state.running) { stopCamera(); await startCamera(); }
 };
 el.recBtn.onclick = () => (state.recording ? stopRecording() : startRecording());
-el.importBtn.onclick = () => el.fileIn.click();
+el.importBtn.onclick = () => { openMenu(false); el.fileIn.click(); };
 el.fileIn.onchange = () => { const f = el.fileIn.files[0]; el.fileIn.value = ''; if (f) importVideo(f); };
 el.cancelBtn.onclick = () => { state.cancelImport = true; el.progress.hidden = true; };
 async function showExample() {

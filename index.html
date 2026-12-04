@@ -159,8 +159,6 @@
         <button id="recBtn" class="rec" type="button" data-t="record" disabled></button>
       </div>
       <div class="row">
-        <button id="importBtn" class="ghost" type="button" data-t="importVideo"></button>
-        <input id="fileIn" type="file" accept="video/*" hidden>
         <button id="sampleBtn" class="ghost" type="button" data-t="sample"></button>
         <button id="rotoBtn" class="ghost" type="button" data-t="roto"></button>
         <input id="rotoIn" type="file" accept="video/*" hidden>
@@ -248,6 +246,14 @@
             <option value="10">10 s</option>
           </select>
         </label>
+      </div>
+    </section>
+    <section class="panel">
+      <h3 data-t="rotoTitle"></h3>
+      <p class="muted small" data-t="importHint"></p>
+      <div class="row">
+        <button id="importBtn" class="ghost" type="button" data-t="importVideo"></button>
+        <input id="fileIn" type="file" accept="video/*" hidden>
       </div>
     </section>
     <section class="panel">
