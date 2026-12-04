@@ -372,22 +372,36 @@ async function importVideo(file, opts = {}) {
   const raw = newRawFor(state.mode, v.videoWidth / v.videoHeight);
   state.cancelImport = false;
   el.progress.hidden = false;
+  // show the video being analysed, with the tracking drawn on top
+  const prevCurrent = state.current;
+  state.current = null; show('cam'); state.current = prevCurrent;
+  el.video.hidden = true; el.overlay.classList.remove('mirror'); setStatus('');
+  el.overlay.width = v.videoWidth; el.overlay.height = v.videoHeight;
+  const octx = el.overlay.getContext('2d');
   const seek = (time) => new Promise((res) => { v.onseeked = () => res(); v.currentTime = time; });
   for (let time = 0; time < v.duration && !state.cancelImport; time += step) {
     await seek(time);
     const r = detectAny(v, step * 1000);
     if (r) pushAny(raw, time * 1000, r);
+    const w = el.overlay.width, h = el.overlay.height;
+    if (state.mode === 'face') drawFaceOverlay(octx, r?.pts, w, h);
+    else { drawOverlay(octx, state.mode === 'hands' ? null : r?.img, w, h); if (state.mode !== 'body') drawHandsOverlay(octx, r?.hands, w, h); }
+    octx.globalCompositeOperation = 'destination-over';
+    octx.drawImage(v, 0, 0, w, h);
+    octx.globalCompositeOperation = 'source-over';
     const pct = Math.round((time / v.duration) * 100);
     el.progressBar.style.width = pct + '%';
     el.progressLabel.textContent = `${t('analysing')} ${pct}%`;
   }
   el.progress.hidden = true;
+  el.video.hidden = false;
   URL.revokeObjectURL(v.src);
-  if (state.cancelImport) return;
+  if (state.cancelImport) { octx.clearRect(0, 0, el.overlay.width, el.overlay.height); show(state.current ? 'view' : 'intro'); return; }
   const name = file.name.replace(/\.[^.]+$/, '');
   if (raw.times.length < 10) {
     // rotoscoping: nothing to track (e.g. an animal) – start from a still figure and pose by hand
     if (opts.roto) { toast(t('rotoNoBody'), 5000); return rotoStill(file); }
+    show(state.current ? 'view' : 'intro');
     toast(t('tooShort')); return;
   }
   // keep the video with the take so it can be shown behind the rig
