@@ -257,7 +257,12 @@ export function solveFrame(P, opts = {}) {
   W[BONE_INDEX.RightHand] = hand(P[16], P[20], P[18], rfa, NX);
 
   if (opts.upper) {
-    for (const n of ['LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase']) W[BONE_INDEX[n]] = q.id();
+    // legs are not tracked here: a relaxed stance with softly bent knees and flat feet
+    const thigh = q.axisAngle(X, -7 * Math.PI / 180), shin = q.axisAngle(X, 7 * Math.PI / 180);
+    for (const side of ['Left', 'Right']) {
+      W[BONE_INDEX[side + 'UpLeg']] = thigh; W[BONE_INDEX[side + 'Leg']] = shin;
+      W[BONE_INDEX[side + 'Foot']] = q.id(); W[BONE_INDEX[side + 'ToeBase']] = q.id();
+    }
     return W;
   }
   // legs (rest: straight down, knees bend so the shin goes backwards)

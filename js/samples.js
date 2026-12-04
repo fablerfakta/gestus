@@ -84,9 +84,10 @@ function buildBodyRaw(keys, { seconds, fps = 30, facingDeg = 0, kind = 'body', w
 }
 
 // ---------- Body Mode: an overhand throw, filmed from the side ----------
+// relaxed stance: feet a little apart, knees softly bent, soles flat on the floor
 const STANCE = {
-  LeftUpLeg: [0, 0, 7], RightUpLeg: [0, 0, -7], LeftFoot: [0, 0, -7], RightFoot: [0, 0, 7],
-  LeftLeg: [6, 0, 0], RightLeg: [6, 0, 0], LeftArm: [0, 0, -72], RightArm: [0, 0, 72],
+  LeftUpLeg: [-7, 0, 7], RightUpLeg: [-7, 0, -7], LeftFoot: [-7, 0, -7], RightFoot: [-7, 0, 7],
+  LeftLeg: [14, 0, 0], RightLeg: [14, 0, 0], LeftArm: [0, 0, -72], RightArm: [0, 0, 72],
   LeftForeArm: [0, -15, 0], RightForeArm: [0, 15, 0],
 };
 const P = (o) => ({ ...STANCE, ...o });
@@ -137,11 +138,12 @@ export function makeThrowRaw() {
 // ---------- Upper Body Mode: clap, wave, thumbs up (seated, facing the camera) ----------
 const OPEN = [0.05, 0, 0, 0, 0], RELAX = [0.2, 0.15, 0.15, 0.2, 0.25], THUMB = [0, 1, 1, 1, 1];
 export function makeUpperRaw() {
-  const rest = { LeftArm: [0, -20, -70], RightArm: [0, 20, 70], LeftForeArm: [0, -55, 0], RightForeArm: [0, 55, 0] };
-  const clapOpen = { LeftArm: [0, -50, -45], RightArm: [0, 50, 45], LeftForeArm: [0, -45, 0], RightForeArm: [0, 45, 0], LeftHand: [-80, -20, 0], RightHand: [-80, 20, 0] };
-  const clapShut = { LeftArm: [0, -62, -45], RightArm: [0, 62, 45], LeftForeArm: [0, -62, 0], RightForeArm: [0, 62, 0], LeftHand: [-80, -25, 0], RightHand: [-80, 25, 0] };
-  const wave = { LeftArm: [0, -20, -70], LeftForeArm: [0, -55, 0], RightArm: [0, 10, -50], RightForeArm: [0, 0, -55], RightHand: [-90, 0, 0] };
-  const thumbs = { LeftArm: [0, -40, -60], RightArm: [0, 40, 60], LeftForeArm: [0, -70, 0], RightForeArm: [0, 70, 0], LeftHand: [-90, 0, -10], RightHand: [-90, 0, 10] };
+  const legs = { LeftUpLeg: [-7, 0, 5], RightUpLeg: [-7, 0, -5], LeftLeg: [14, 0, 0], RightLeg: [14, 0, 0], LeftFoot: [-7, 0, -5], RightFoot: [-7, 0, 5] };
+  const rest = { ...legs, LeftArm: [0, -20, -70], RightArm: [0, 20, 70], LeftForeArm: [0, -55, 0], RightForeArm: [0, 55, 0] };
+  const clapOpen = { ...legs, LeftArm: [0, -50, -45], RightArm: [0, 50, 45], LeftForeArm: [0, -45, 0], RightForeArm: [0, 45, 0], LeftHand: [-80, -20, 0], RightHand: [-80, 20, 0] };
+  const clapShut = { ...legs, LeftArm: [0, -62, -45], RightArm: [0, 62, 45], LeftForeArm: [0, -62, 0], RightForeArm: [0, 62, 0], LeftHand: [-80, -25, 0], RightHand: [-80, 25, 0] };
+  const wave = { ...legs, LeftArm: [0, -20, -70], LeftForeArm: [0, -55, 0], RightArm: [0, 10, -50], RightForeArm: [0, 0, -55], RightHand: [-90, 0, 0] };
+  const thumbs = { ...legs, LeftArm: [0, -40, -60], RightArm: [0, 40, 60], LeftForeArm: [0, -70, 0], RightForeArm: [0, 70, 0], LeftHand: [-90, 0, -10], RightHand: [-90, 0, 10] };
   const keys = [
     { t: 0, pose: rest },
     { t: 0.4, pose: clapOpen, hands: { L: OPEN, R: OPEN } },

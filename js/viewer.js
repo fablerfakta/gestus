@@ -162,6 +162,14 @@ export class Viewer {
       const i = BONE_INDEX[name];
       segs.push([pos[i], v.add(pos[i], q.rotate(W[i], end)), name, i]);
     }
+    // feet: draw the heel too, so the whole sole rests on the floor
+    for (const side of ['Left', 'Right']) {
+      const fi = BONE_INDEX[side + 'Foot'], ti = BONE_INDEX[side + 'ToeBase'];
+      const heel = v.add(pos[fi], q.rotate(W[fi], [0, -S.measures.ankle, -0.05]));
+      const tip = v.add(pos[ti], q.rotate(W[ti], S.ends[side + 'ToeBase']));
+      segs.push([pos[fi], heel, side + 'Foot', fi]);
+      segs.push([heel, tip, side + 'Foot', fi]);
+    }
     const proj = segs.map(([a, b, n, owner]) => [this._project(a), this._project(b), n, owner]);
     proj.sort((s1, s2) => (s1[0][2] + s1[1][2]) - (s2[0][2] + s2[1][2]));
     this._segs = proj.map(([pa, pb, , owner]) => ({ a: pa, b: pb, owner }));
