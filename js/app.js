@@ -353,8 +353,12 @@ async function stopRecording() {
 }
 
 // ---------- video import ----------
-async function importVideo(file) {
-  try { await getTracker(); } catch { return; }
+async function importVideo(file, opts = {}) {
+  try { await getTracker(); } catch {
+    // rotoscoping still works without tracking: pose by hand against the video
+    if (opts.roto) return rotoStill(file);
+    return;
+  }
   if (state.running) stopCamera();
   const v = document.createElement('video');
   v.muted = true; v.playsInline = true; v.preload = 'auto';
@@ -376,9 +380,14 @@ async function importVideo(file) {
   el.progress.hidden = true;
   URL.revokeObjectURL(v.src);
   if (state.cancelImport) return;
-  if (raw.times.length < 10) { toast(t('tooShort')); return; }
+  const name = file.name.replace(/\.[^.]+$/, '');
+  if (raw.times.length < 10) {
+    // rotoscoping: nothing to track (e.g. an animal) – start from a still figure and pose by hand
+    if (opts.roto) { toast(t('rotoNoBody'), 5000); return rotoStill(file); }
+    toast(t('tooShort')); return;
+  }
   // keep the video with the take so it can be shown behind the rig
-  await createTake(packAny(raw), file.name.replace(/\.[^.]+$/, ''), { video: file });
+  await createTake(packAny(raw), name, { video: file, roto: !!opts.roto });
 }
 
 // ---------- takes ----------
@@ -742,6 +751,21 @@ function setupReference(take) {
     el.refVideo.style.opacity = el.refOpacity.value / 100;
   }
   showReference();
+  if (has && take.roto && take.raw?.hip) {
+    // tracked rotoscoping: line the rig up with the person in the video
+    const align = () => requestAnimationFrame(() => requestAnimationFrame(() => alignToVideo(take)));
+    if (el.refVideo.readyState >= 1) align(); else el.refVideo.addEventListener('loadedmetadata', align, { once: true });
+  }
+}
+function alignToVideo(take) {
+  const S = state.solved; if (!S?.roots || !take.raw?.hip) return;
+  const vw = el.refVideo.videoWidth, vh = el.refVideo.videoHeight; if (!vw || !vh) return;
+  const cw = el.view.width, ch = el.view.height;
+  const sc = Math.min(cw / vw, ch / vh), dw = vw * sc, dh = vh * sc; // object-fit: contain
+  const ox = (cw - dw) / 2, oy = (ch - dh) / 2;
+  const scale = [...take.raw.scale].filter(Number.isFinite).sort((a, b) => a - b)[take.raw.scale.length >> 1] || 2; // meters per video height
+  const hx = take.raw.hip[0], hy = take.raw.hip[1];
+  viewer.alignTo(S.roots[0], ox + hx * dw, oy + hy * dh, dh / scale);
 }
 function showReference() {
   const view = !el.view.hidden;
@@ -761,16 +785,18 @@ el.refOpacity.oninput = () => {
   if (state.current) { state.current.refOpacity = +el.refOpacity.value; persist(); }
 };
 el.rotoBtn.onclick = () => el.rotoIn.click();
-el.rotoIn.onchange = async () => {
-  const file = el.rotoIn.files[0]; el.rotoIn.value = '';
-  if (!file) return;
-  if (state.running) stopCamera();
+async function rotoStill(file) {
+  if (state.mode !== 'body' && state.mode !== 'upper') setMode('body');
   const v = document.createElement('video');
   v.muted = true; v.preload = 'metadata'; v.src = URL.createObjectURL(file);
   const dur = await new Promise((res) => { v.onloadedmetadata = () => res(v.duration); v.onerror = () => res(0); });
   URL.revokeObjectURL(v.src);
   if (!dur || !isFinite(dur)) { toast(t('tooShort')); return; }
   await createTake(makeRotoRaw(dur), file.name.replace(/\.[^.]+$/, ''), { video: file, roto: true });
+}
+el.rotoIn.onchange = () => {
+  const file = el.rotoIn.files[0]; el.rotoIn.value = '';
+  if (file) importVideo(file, { roto: true });
 };
 
 // whole-body position keys (shown when the hips are picked)

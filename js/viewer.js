@@ -96,6 +96,18 @@ export class Viewer {
     this.c.addEventListener('dblclick', () => this.resetView());
   }
 
+  // Line the view up with a video shown behind it: world point p lands on canvas pixel (sx, sy)
+  // and one meter (at that depth) is pxPerMeter canvas pixels.
+  alignTo(p, sx, sy, pxPerMeter) {
+    this.yaw = 0; this.pitch = 0; this.panX = 0; this.panY = 0; this.zoom = 1;
+    this.target = this.target || [0, 0.85, 0];
+    const base = Math.min(this.c.width, this.c.height) * 1.9 / (4 - (p[2] - this.target[2]));
+    this.zoom = Math.max(0.2, Math.min(8, pxPerMeter / base));
+    const pr = this._project(p);
+    this.panX = sx - pr[0]; this.panY = sy - pr[1];
+    this.draw();
+  }
+
   // world direction pointing from the scene towards the viewer
   viewAxis() {
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
