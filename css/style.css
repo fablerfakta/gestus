@@ -121,3 +121,6 @@ footer a { color: var(--muted); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 3px; margin-bottom: 10px; }
 .seg button { flex: 1; background: transparent; border: 0; color: var(--muted); padding: 9px; border-radius: 9px; font-weight: 600; }
 .seg button.on { background: var(--amber); color: #20180c; }
+
+/* camera button: teal, so it stands apart from the amber mode switch */
+#camBtn { background: var(--teal); border-color: var(--teal); color: #0d2328; }
