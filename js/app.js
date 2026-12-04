@@ -5,6 +5,7 @@ import { solveTake, toBVH, toGestusJSON } from './solver.js';
 import { Viewer, drawOverlay } from './viewer.js';
 import { makeSampleRaw } from './sample.js';
 import { saveTake, getTake, deleteTake, listTakes } from './store.js';
+import { readHands, newHandsRaw, pushHands, drawHandsOverlay, makeHandsSampleRaw } from './hands.js';
 import { readFaceResult, newFaceRaw, pushFaceSample, packFaceRaw, processFace, toFaceJSON, toFaceCSV, makeFaceSampleRaw, FaceViewer, drawFaceOverlay } from './face.js';
 
 const MP_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
@@ -13,12 +14,13 @@ const MODELS = {
   full: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',
   heavy: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task',
 };
+const HAND_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 const FACE_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 
 const $ = (s) => document.querySelector(s);
 const el = {
   stage: $('#stage'), intro: $('#intro'), cam: $('#cam'), video: $('#video'), overlay: $('#overlay'),
-  view: $('#view3d'), faceView: $('#faceView'), modeBody: $('#modeBody'), modeFace: $('#modeFace'), qualityWrap: $('#qualityWrap'), count: $('#countdown'), recBadge: $('#recBadge'), status: $('#status'),
+  view: $('#view3d'), faceView: $('#faceView'), modeBody: $('#modeBody'), modeUpper: $('#modeUpper'), modeHands: $('#modeHands'), modeFace: $('#modeFace'), faceHint: $('#faceHint'), qualityWrap: $('#qualityWrap'), count: $('#countdown'), recBadge: $('#recBadge'), status: $('#status'),
   camBtn: $('#camBtn'), flipBtn: $('#flipBtn'), recBtn: $('#recBtn'), importBtn: $('#importBtn'), fileIn: $('#fileIn'),
   sampleBtn: $('#sampleBtn'), quality: $('#quality'), countSel: $('#countSel'),
   progress: $('#progress'), progressBar: $('#progressBar'), progressLabel: $('#progressLabel'), cancelBtn: $('#cancelBtn'),
@@ -32,7 +34,7 @@ const el = {
 const viewer = new Viewer(el.view);
 const faceViewer = new FaceViewer(el.faceView);
 const state = {
-  mode: 'body', landmarker: null, modelKey: null, loading: null, faceLm: null, faceLoading: null,
+  mode: 'body', landmarker: null, modelKey: null, loading: null, faceLm: null, faceLoading: null, handLm: null, handLoading: null,
   stream: null, facing: 'user', running: false,
   recording: false, raw: null, tsCounter: 0,
   current: null, solved: null, playing: false, playStart: 0, playFrom: 0,
@@ -58,9 +60,10 @@ function show(mode) { // 'intro' | 'cam' | 'view'
 function setMode(m) {
   if (state.recording) return;
   state.mode = m;
-  el.modeBody.classList.toggle('on', m === 'body'); el.modeFace.classList.toggle('on', m === 'face');
-  el.modeBody.setAttribute('aria-pressed', m === 'body'); el.modeFace.setAttribute('aria-pressed', m === 'face');
-  el.qualityWrap.hidden = m === 'face';
+  for (const [k, b] of [['body', el.modeBody], ['upper', el.modeUpper], ['hands', el.modeHands], ['face', el.modeFace]]) {
+    b.classList.toggle('on', m === k); b.setAttribute('aria-pressed', m === k);
+  }
+  el.qualityWrap.hidden = m === 'face' || m === 'hands';
   try { localStorage.setItem('gestus.mode', m); } catch {}
   if (state.running) { stopCamera(); if (m === 'face') state.facing = 'user'; startCamera(); }
 }
@@ -126,7 +129,37 @@ async function getFaceLandmarker() {
   catch (e) { console.error(e); setStatus(''); toast(t('modelFail'), 5000); throw e; }
   finally { state.faceLoading = null; }
 }
-const getTracker = () => (state.mode === 'face' ? getFaceLandmarker() : getLandmarker());
+async function getHandLandmarker() {
+  if (state.handLm) return state.handLm;
+  if (state.handLoading) return state.handLoading;
+  setStatus(t('loadingModel'));
+  state.handLoading = (async () => {
+    const { FilesetResolver, HandLandmarker } = await import(`${MP_URL}/vision_bundle.mjs`);
+    const files = await FilesetResolver.forVisionTasks(`${MP_URL}/wasm`);
+    const make = (delegate) => HandLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetPath: HAND_MODEL, delegate },
+      runningMode: 'VIDEO', numHands: 2,
+      minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5,
+    });
+    try { return await make('GPU'); } catch { return await make('CPU'); }
+  })();
+  try { state.handLm = await state.handLoading; setStatus(''); return state.handLm; }
+  catch (e) { console.error(e); setStatus(''); toast(t('modelFail'), 5000); throw e; }
+  finally { state.handLoading = null; }
+}
+async function getTracker() {
+  if (state.mode === 'face') return getFaceLandmarker();
+  if (state.mode === 'hands') return getHandLandmarker();
+  if (state.mode === 'upper') { await getLandmarker(); return getHandLandmarker(); }
+  return getLandmarker();
+}
+
+function detectHands(source, stepMs, poseImg) {
+  state.tsCounter += Math.max(1, Math.round(stepMs));
+  let out = null;
+  state.handLm.detectForVideo(source, state.tsCounter, (r) => { out = readHands(r, poseImg); });
+  return out;
+}
 
 function detectFace(source, stepMs) {
   state.tsCounter += Math.max(1, Math.round(stepMs));
@@ -134,8 +167,27 @@ function detectFace(source, stepMs) {
   state.faceLm.detectForVideo(source, state.tsCounter, (r) => { out = readFaceResult(r); });
   return out;
 }
-const detectAny = (src, ms) => (state.mode === 'face' ? detectFace(src, ms) : detect(src, ms));
-const tracker = () => (state.mode === 'face' ? state.faceLm : state.landmarker);
+function detectAny(src, ms) {
+  if (state.mode === 'face') return detectFace(src, ms);
+  if (state.mode === 'hands') { const h = detectHands(src, ms); return h && (h.L || h.R) ? { hands: h } : null; }
+  const res = detect(src, ms);
+  if (state.mode === 'upper' && res) res.hands = detectHands(src, 1, res.img);
+  return res;
+}
+const tracker = () => ({ face: state.faceLm, hands: state.handLm, upper: state.landmarker && state.handLm, body: state.landmarker })[state.mode];
+function pushAny(raw, time, res) {
+  if (raw.kind === 'face') return pushFaceSample(raw, time, res);
+  if (raw.kind === 'hands') { raw.times.push(time); return pushHands(raw, res.hands); }
+  pushSample(raw, time, res);
+  if (raw.kind === 'upper') pushHands(raw, res.hands);
+}
+function newRawFor(mode, aspect) {
+  if (mode === 'face') return newFaceRaw();
+  if (mode === 'hands') return { kind: 'hands', times: [], ...newHandsRaw() };
+  if (mode === 'upper') return { ...newRaw(aspect), kind: 'upper', ...newHandsRaw() };
+  return newRaw(aspect);
+}
+const packAny = (raw) => (raw.kind === 'face' ? packFaceRaw(raw) : packRaw(raw));
 
 // Run detection and copy the result (MediaPipe frees its buffers after the callback).
 function detect(source, stepMs) {
@@ -165,10 +217,13 @@ function pushSample(raw, time, res) {
   raw.scale.push(ex.scale);
 }
 function packRaw(raw) {
-  return {
-    times: raw.times.slice(), world: Float32Array.from(raw.world), vis: Float32Array.from(raw.vis),
+  const out = { kind: raw.kind || 'body', times: raw.times.slice() };
+  if (raw.world) Object.assign(out, {
+    world: Float32Array.from(raw.world), vis: Float32Array.from(raw.vis),
     hip: Float32Array.from(raw.hip), scale: Float32Array.from(raw.scale), aspect: raw.aspect,
-  };
+  });
+  if (raw.hands) { out.hands = Float32Array.from(raw.hands); out.handsPresent = Float32Array.from(raw.handsPresent); }
+  return out;
 }
 
 // ---------- camera ----------
@@ -218,11 +273,17 @@ function loop() {
     lastFrameTime = now;
     const w = v.videoWidth, h = v.videoHeight;
     if (el.overlay.width !== w) { el.overlay.width = w; el.overlay.height = h; }
-    const face = state.mode === 'face';
-    if (face) drawFaceOverlay(el.overlay.getContext('2d'), res?.pts, w, h);
-    else drawOverlay(el.overlay.getContext('2d'), res?.img, w, h);
-    if (!state.recording) setStatus(res ? t(face ? 'faceOk' : 'bodyOk') : t(face ? 'noFace' : 'noBody'), !!res);
-    if (state.recording && res) (face ? pushFaceSample : pushSample)(state.raw, now, res);
+    const ctx = el.overlay.getContext('2d');
+    const m = state.mode;
+    if (m === 'face') drawFaceOverlay(ctx, res?.pts, w, h);
+    else {
+      drawOverlay(ctx, m === 'hands' ? null : res?.img, w, h);
+      if (m !== 'body') drawHandsOverlay(ctx, res?.hands, w, h);
+    }
+    const okKey = { face: 'faceOk', hands: 'handsOk', upper: 'bodyOk', body: 'bodyOk' }[m];
+    const noKey = { face: 'noFace', hands: 'noHands', upper: 'noBody', body: 'noBody' }[m];
+    if (!state.recording) setStatus(res ? t(okKey) : t(noKey), !!res);
+    if (state.recording && res) pushAny(state.raw, now, res);
   }
   next();
 }
@@ -238,7 +299,7 @@ async function startRecording() {
   }
   el.count.hidden = true;
   beep(1046, 0.18);
-  state.raw = state.mode === 'face' ? newFaceRaw() : newRaw(el.video.videoWidth / el.video.videoHeight);
+  state.raw = newRawFor(state.mode, el.video.videoWidth / el.video.videoHeight);
   state.recording = true;
   el.recBadge.hidden = false;
   el.recBtn.disabled = false;
@@ -255,7 +316,7 @@ async function stopRecording() {
   beep(520, 0.12);
   const raw = state.raw; state.raw = null;
   if (!raw || raw.times.length < 10) { toast(t('tooShort')); return; }
-  await createTake(raw.kind === 'face' ? packFaceRaw(raw) : packRaw(raw));
+  await createTake(packAny(raw));
   stopCamera();
 }
 
@@ -268,15 +329,14 @@ async function importVideo(file) {
   v.src = URL.createObjectURL(file);
   await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = rej; });
   const fps = 30, step = 1 / fps;
-  const face = state.mode === 'face';
-  const raw = face ? newFaceRaw() : newRaw(v.videoWidth / v.videoHeight);
+  const raw = newRawFor(state.mode, v.videoWidth / v.videoHeight);
   state.cancelImport = false;
   el.progress.hidden = false;
   const seek = (time) => new Promise((res) => { v.onseeked = () => res(); v.currentTime = time; });
   for (let time = 0; time < v.duration && !state.cancelImport; time += step) {
     await seek(time);
     const r = detectAny(v, step * 1000);
-    if (r) (face ? pushFaceSample : pushSample)(raw, time * 1000, r);
+    if (r) pushAny(raw, time * 1000, r);
     const pct = Math.round((time / v.duration) * 100);
     el.progressBar.style.width = pct + '%';
     el.progressLabel.textContent = `${t('analysing')} ${pct}%`;
@@ -285,17 +345,17 @@ async function importVideo(file) {
   URL.revokeObjectURL(v.src);
   if (state.cancelImport) return;
   if (raw.times.length < 10) { toast(t('tooShort')); return; }
-  await createTake(face ? packFaceRaw(raw) : packRaw(raw), file.name.replace(/\.[^.]+$/, ''));
+  await createTake(packAny(raw), file.name.replace(/\.[^.]+$/, ''));
 }
 
 // ---------- takes ----------
 async function createTake(raw, name) {
   const n = (await listTakes()).length + 1;
-  const face = raw.kind === 'face';
+  const kind = raw.kind || 'body', face = kind === 'face';
   const take = {
     id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-    kind: face ? 'face' : 'body',
-    name: name || `${t(face ? 'faceTake' : 'take')} ${n}`,
+    kind,
+    name: name || `${t({ face: 'faceTake', hands: 'handsTake', upper: 'upperTake', body: 'take' }[kind])} ${n}`,
     created: Date.now(), raw, smoothing: face ? 0.3 : 0.5, fps: 30, rootXZ: true, rootY: true, swapLR: false,
   };
   await saveTake(take);
@@ -310,9 +370,9 @@ async function openTake(take) {
   el.smoothVal.textContent = el.smooth.value;
   el.fpsSel.value = String(take.fps);
   el.rootXZ.checked = take.rootXZ; el.rootY.checked = take.rootY; el.swapLR.checked = !!take.swapLR;
-  const face = take.kind === 'face';
-  el.bodyOpts.hidden = face; el.faceOpts.hidden = !face;
-  el.expBvh.hidden = face; el.expCsv.hidden = !face;
+  const face = take.kind === 'face', k = take.kind || 'body';
+  el.bodyOpts.hidden = k !== 'body'; el.faceOpts.hidden = !(face || k === 'hands'); el.faceHint.hidden = !face;
+  el.expBvh.hidden = face || k === 'hands'; el.expCsv.hidden = !face;
   el.takePanel.hidden = false;
   rebuild();
   show('view');
@@ -323,7 +383,7 @@ async function openTake(take) {
 function processed() {
   const c = state.current;
   if (c.kind === 'face') return processFace(c.raw, { fps: c.fps, smoothing: c.smoothing, swapLR: c.swapLR });
-  return processRaw(c.raw, { fps: c.fps, smoothing: c.smoothing });
+  return processRaw(c.raw, { fps: c.fps, smoothing: c.smoothing, swapHands: c.swapLR });
 }
 
 function rebuild() {
@@ -331,7 +391,9 @@ function rebuild() {
   if (!c) return;
   try {
     c._take = processed();
-    state.solved = c.kind === 'face' ? null : solveTake(c._take, { rootXZ: c.rootXZ, rootY: c.rootY });
+    state.solved = c.kind === 'face' ? null
+      : c.kind === 'hands' ? { handsOnly: true, hands: c._take.hands, frameCount: c._take.frameCount }
+      : solveTake(c._take, { rootXZ: c.rootXZ, rootY: c.rootY });
   } catch (e) { console.error(e); toast(t('tooShort')); return; }
   if (c.kind === 'face') faceViewer.setTake(c._take); else viewer.setSolved(state.solved);
   el.scrub.max = c._take.frameCount - 1;
@@ -357,7 +419,7 @@ async function renderLibrary() {
     const b = document.createElement('button');
     b.className = 'take-item' + (state.current?.id === tk.id ? ' active' : '');
     const secs = (tk.raw.times[tk.raw.times.length - 1] - tk.raw.times[0]) / 1000;
-    const nm = document.createElement('span'); nm.className = 'take-name'; nm.textContent = (tk.kind === 'face' ? '☺ ' : '') + tk.name;
+    const nm = document.createElement('span'); nm.className = 'take-name'; nm.textContent = ({ face: '☺ ', hands: '✋ ', upper: '◐ ' }[tk.kind] || '') + tk.name;
     const meta = document.createElement('span'); meta.className = 'take-meta';
     meta.textContent = `${fmtTime(secs)} · ${new Date(tk.created).toLocaleDateString(getLang() === 'sv' ? 'sv-SE' : 'en-GB')}`;
     b.append(nm, meta);
@@ -399,7 +461,12 @@ el.sampleBtn.onclick = async () => {
   if (state.running) stopCamera();
   const sv = getLang() === 'sv';
   if (state.mode === 'face') await createTake(makeFaceSampleRaw(), sv ? 'Exempel – blinka, le, förvånad' : 'Example – blink, smile, surprise');
-  else await createTake(makeSampleRaw(), sv ? 'Exempel – vinka och sitta' : 'Example – wave and squat');
+  else if (state.mode === 'hands') await createTake(makeHandsSampleRaw(), sv ? 'Exempel – räkna och knyt näven' : 'Example – count and make a fist');
+  else if (state.mode === 'upper') {
+    const b = makeSampleRaw(), h = makeHandsSampleRaw(4.5);
+    await createTake({ ...b, kind: 'upper', hands: h.hands.slice(0, b.times.length * 126), handsPresent: h.handsPresent.slice(0, b.times.length * 2) },
+      sv ? 'Exempel – överkropp med fingrar' : 'Example – upper body with fingers');
+  } else await createTake(makeSampleRaw(), sv ? 'Exempel – vinka och sitta' : 'Example – wave and squat');
 };
 el.quality.onchange = () => { try { localStorage.setItem('gestus.quality', el.quality.value); } catch {} if (state.running) getLandmarker(); };
 el.countSel.onchange = () => { try { localStorage.setItem('gestus.countdown', el.countSel.value); } catch {} };
@@ -421,6 +488,8 @@ el.rootXZ.onchange = () => { if (!state.current) return; state.current.rootXZ = 
 el.rootY.onchange = () => { if (!state.current) return; state.current.rootY = el.rootY.checked; debRebuild(); persist(); };
 el.swapLR.onchange = () => { if (!state.current) return; state.current.swapLR = el.swapLR.checked; debRebuild(); persist(); };
 el.modeBody.onclick = () => setMode('body');
+el.modeUpper.onclick = () => setMode('upper');
+el.modeHands.onclick = () => setMode('hands');
 el.modeFace.onclick = () => setMode('face');
 
 el.expUnity.onclick = () => {
@@ -428,7 +497,7 @@ el.expUnity.onclick = () => {
   if (c.kind === 'face') { download(`${safeName(c.name)}.gestus.json`, toFaceJSON(c._take, { name: c.name }), 'application/json'); return; }
   // Root motion switches are applied in Unity too; export the processed take as-is.
   const take = { ...c._take };
-  if (!c.rootXZ || !c.rootY) {
+  if (c.kind === 'body' && (!c.rootXZ || !c.rootY)) {
     take.root = Float32Array.from(take.root, (val, i) => ((i % 3 === 1 ? c.rootY : c.rootXZ) ? val : 0));
   }
   download(`${safeName(c.name)}.gestus.json`, toGestusJSON(take, { name: c.name }), 'application/json');
@@ -460,7 +529,8 @@ document.addEventListener('visibilitychange', async () => {
 try {
   el.quality.value = localStorage.getItem('gestus.quality') || 'full';
   el.countSel.value = localStorage.getItem('gestus.countdown') || '3';
-  state.mode = localStorage.getItem('gestus.mode') === 'face' ? 'face' : 'body';
+  const saved = localStorage.getItem('gestus.mode');
+  state.mode = ['body', 'upper', 'hands', 'face'].includes(saved) ? saved : 'body';
 } catch {}
 setMode(state.mode);
 apply();

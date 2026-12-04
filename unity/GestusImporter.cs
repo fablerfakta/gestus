@@ -17,6 +17,8 @@ namespace FablerFakta.Gestus
     {
         public string format;
         public int version;
+        public string mode;       // "body", "upper" or "hands"
+        public float[] hands;     // frameCount * 126: left hand 21*3 then right hand 21*3 (MediaPipe world coords)
         public string name;
         public float fps;
         public int frameCount;
@@ -88,7 +90,10 @@ namespace FablerFakta.Gestus
             if (take == null || take.format != "gestus")
                 throw new Exception("This file is not a Gestus take. / Filen är ingen Gestus-tagning.");
             int n = take.frameCount;
-            if (n < 2 || take.landmarks == null || take.landmarks.Length < n * 99 || take.fps <= 0)
+            string mode = string.IsNullOrEmpty(take.mode) ? "body" : take.mode;
+            bool handsOnly = mode == "hands", upper = mode == "upper";
+            bool hasHands = take.hands != null && take.hands.Length >= n * 126;
+            if (n < 2 || take.fps <= 0 || (handsOnly ? !hasHands : (take.landmarks == null || take.landmarks.Length < n * 99)))
                 throw new Exception("The take is empty or damaged. / Tagningen är tom eller skadad.");
 
             var inst = UnityEngine.Object.Instantiate(model);
@@ -108,11 +113,16 @@ namespace FablerFakta.Gestus
                 var pose = new HumanPose();
 
                 // scale person -> character by leg length
-                var frames = new Vector3[n][];
-                for (int f = 0; f < n; f++) frames[f] = Points(take.landmarks, f);
-                float personLeg = Median(frames, P => ((P[23] - P[25]).magnitude + (P[25] - P[27]).magnitude +
-                                                       (P[24] - P[26]).magnitude + (P[26] - P[28]).magnitude) * 0.5f);
-                float scale = personLeg > 0.05f ? rig.RestLegLength / personLeg : 1f;
+                Vector3[][] frames = null;
+                float scale = 1f;
+                if (!handsOnly)
+                {
+                    frames = new Vector3[n][];
+                    for (int f = 0; f < n; f++) frames[f] = Points(take.landmarks, f);
+                    float personLeg = Median(frames, P => ((P[23] - P[25]).magnitude + (P[25] - P[27]).magnitude +
+                                                           (P[24] - P[26]).magnitude + (P[26] - P[28]).magnitude) * 0.5f);
+                    scale = personLeg > 0.05f ? rig.RestLegLength / personLeg : 1f;
+                }
 
                 int mc = HumanTrait.MuscleCount;
                 var muscles = new AnimationCurve[mc];
@@ -129,7 +139,13 @@ namespace FablerFakta.Gestus
                     if (!rootXZ) { r.x = 0; r.z = 0; }
                     if (!rootY) r.y = 0;
 
-                    rig.Apply(frames[f], r * scale);
+                    if (handsOnly) rig.ResetPose();
+                    else rig.Apply(frames[f], upper ? Vector3.zero : r * scale, upper);
+                    if (hasHands)
+                    {
+                        rig.ApplyHand(0, HandPoints(take.hands, f, 0), !handsOnly);
+                        rig.ApplyHand(1, HandPoints(take.hands, f, 1), !handsOnly);
+                    }
                     handler.GetHumanPose(ref pose);
 
                     float time = f / take.fps;
@@ -148,14 +164,23 @@ namespace FablerFakta.Gestus
 
                 var clip = new AnimationClip { frameRate = take.fps };
                 for (int i = 0; i < mc; i++)
-                    clip.SetCurve("", typeof(Animator), PropertyName(HumanTrait.MuscleName[i]), muscles[i]);
-                clip.SetCurve("", typeof(Animator), "RootT.x", rootT[0]);
-                clip.SetCurve("", typeof(Animator), "RootT.y", rootT[1]);
-                clip.SetCurve("", typeof(Animator), "RootT.z", rootT[2]);
-                clip.SetCurve("", typeof(Animator), "RootQ.x", rootQ[0]);
-                clip.SetCurve("", typeof(Animator), "RootQ.y", rootQ[1]);
-                clip.SetCurve("", typeof(Animator), "RootQ.z", rootQ[2]);
-                clip.SetCurve("", typeof(Animator), "RootQ.w", rootQ[3]);
+                {
+                    string m = HumanTrait.MuscleName[i];
+                    bool finger = IsFinger(m), leg = m.Contains("Leg") || m.Contains("Foot") || m.Contains("Toes");
+                    if (handsOnly && !finger) continue;     // Hand Mode: fingers only
+                    if (upper && leg) continue;              // Upper Body Mode: no legs
+                    clip.SetCurve("", typeof(Animator), PropertyName(m), muscles[i]);
+                }
+                if (mode == "body")
+                {
+                    clip.SetCurve("", typeof(Animator), "RootT.x", rootT[0]);
+                    clip.SetCurve("", typeof(Animator), "RootT.y", rootT[1]);
+                    clip.SetCurve("", typeof(Animator), "RootT.z", rootT[2]);
+                    clip.SetCurve("", typeof(Animator), "RootQ.x", rootQ[0]);
+                    clip.SetCurve("", typeof(Animator), "RootQ.y", rootQ[1]);
+                    clip.SetCurve("", typeof(Animator), "RootQ.z", rootQ[2]);
+                    clip.SetCurve("", typeof(Animator), "RootQ.w", rootQ[3]);
+                }
 
                 var settings = AnimationUtility.GetAnimationClipSettings(clip);
                 settings.loopTime = loop;
@@ -248,6 +273,19 @@ namespace FablerFakta.Gestus
             return P;
         }
 
+        static Vector3[] HandPoints(float[] h, int f, int side)
+        {
+            var P = new Vector3[21];
+            int o = f * 126 + side * 63;
+            for (int i = 0; i < 21; i++) P[i] = ToUnity(h[o + i * 3], h[o + i * 3 + 1], h[o + i * 3 + 2]);
+            return P;
+        }
+
+        static bool IsFinger(string muscle)
+        {
+            return muscle.Contains("Thumb") || muscle.Contains("Index") || muscle.Contains("Middle") || muscle.Contains("Ring") || muscle.Contains("Little");
+        }
+
         static float Median(Vector3[][] frames, Func<Vector3[], float> fn)
         {
             var list = new List<float>(frames.Length);
@@ -275,6 +313,11 @@ namespace FablerFakta.Gestus
         readonly Transform lUpArm, lLowArm, lHand, rUpArm, rLowArm, rHand;
         readonly Transform lUpLeg, lLowLeg, lFoot, rUpLeg, rLowLeg, rFoot;
         readonly Transform[] all;
+        readonly Transform[] handBones = new Transform[2];
+        readonly Transform[,,] fingers = new Transform[2, 5, 3]; // side, thumb..little, proximal..distal
+        readonly Quaternion[] restHandFrame = new Quaternion[2];
+        readonly bool[] hasFingers = new bool[2];
+        static readonly int[,] FingerChain = { { 1, 2, 3, 4 }, { 5, 6, 7, 8 }, { 9, 10, 11, 12 }, { 13, 14, 15, 16 }, { 17, 18, 19, 20 } };
         readonly Vector3[] restLocalPos;
         readonly Quaternion[] restLocalRot;
         readonly Dictionary<Transform, Quaternion> restWorld = new Dictionary<Transform, Quaternion>();
@@ -303,6 +346,19 @@ namespace FablerFakta.Gestus
             lUpLeg = B(HumanBodyBones.LeftUpperLeg); lLowLeg = B(HumanBodyBones.LeftLowerLeg); lFoot = B(HumanBodyBones.LeftFoot);
             rUpLeg = B(HumanBodyBones.RightUpperLeg); rLowLeg = B(HumanBodyBones.RightLowerLeg); rFoot = B(HumanBodyBones.RightFoot);
 
+            handBones[0] = lHand; handBones[1] = rHand;
+            for (int side = 0; side < 2; side++)
+            {
+                int start = side == 0 ? (int)HumanBodyBones.LeftThumbProximal : (int)HumanBodyBones.RightThumbProximal;
+                for (int k = 0; k < 5; k++)
+                    for (int j = 0; j < 3; j++)
+                        fingers[side, k, j] = B((HumanBodyBones)(start + k * 3 + j));
+                var mid = fingers[side, 2, 0]; var idx = fingers[side, 1, 0]; var lit = fingers[side, 4, 0];
+                hasFingers[side] = mid != null && idx != null && lit != null;
+                if (hasFingers[side])
+                    restHandFrame[side] = Quaternion.LookRotation(mid.position - handBones[side].position, idx.position - lit.position);
+            }
+
             all = a.GetComponentsInChildren<Transform>(true);
             restLocalPos = new Vector3[all.Length];
             restLocalRot = new Quaternion[all.Length];
@@ -329,19 +385,19 @@ namespace FablerFakta.Gestus
 
         static Quaternion Torso(Vector3 right, Vector3 up) { return Quaternion.LookRotation(Vector3.Cross(right, up), up); }
 
-        void ResetPose()
+        public void ResetPose()
         {
             for (int i = 0; i < all.Length; i++) { all[i].localPosition = restLocalPos[i]; all[i].localRotation = restLocalRot[i]; }
         }
 
-        public void Apply(Vector3[] P, Vector3 rootOffset)
+        public void Apply(Vector3[] P, Vector3 rootOffset, bool upper = false)
         {
             ResetPose();
             hips.position = restHipsPos + rootOffset;
 
             Vector3 hipC = (P[23] + P[24]) * 0.5f, shC = (P[11] + P[12]) * 0.5f, earC = (P[7] + P[8]) * 0.5f;
             Vector3 up = shC - hipC;
-            Quaternion dHips = Torso(P[24] - P[23], up) * Quaternion.Inverse(restHipsFrame);
+            Quaternion dHips = upper ? Quaternion.identity : Torso(P[24] - P[23], up) * Quaternion.Inverse(restHipsFrame);
             Quaternion dChest = Torso(P[12] - P[11], up) * Quaternion.Inverse(restChestFrame);
             Vector3 f0 = P[0] - earC;
             Quaternion dHead = Quaternion.LookRotation(f0, Vector3.Cross(f0, P[8] - P[7])) * HeadPitchFix;
@@ -356,6 +412,7 @@ namespace FablerFakta.Gestus
             Limb(rUpArm, rLowArm, rHand, P[12], P[14], P[16], Vector3.forward, dChest);
             Hand(lHand, lLowArm, P[15], P[19], P[17]);
             Hand(rHand, rLowArm, P[16], P[20], P[18]);
+            if (upper) return; // Upper Body Mode: legs stay in rest pose
 
             Limb(lUpLeg, lLowLeg, lFoot, P[23], P[25], P[27], Vector3.back, dHips);
             Limb(rUpLeg, rLowLeg, rFoot, P[24], P[26], P[28], Vector3.back, dHips);
@@ -371,6 +428,35 @@ namespace FablerFakta.Gestus
             upper.rotation = Quaternion.LookRotation(dirA, bend) * Quaternion.Inverse(restFrame) * restWorld[upper];
             Vector3 cur = end.position - lower.position;
             lower.rotation = Quaternion.FromToRotation(cur, dirL) * lower.rotation;
+        }
+
+        // Pose the fingers (and optionally the wrist) from 21 hand points (Unity coords). side 0 = left, 1 = right.
+        public void ApplyHand(int side, Vector3[] L, bool setWrist)
+        {
+            if (!hasFingers[side]) return;
+            var hand = handBones[side];
+            Quaternion tracked = Quaternion.LookRotation(L[9] - L[0], L[5] - L[17]);
+            if (setWrist) hand.rotation = tracked * Quaternion.Inverse(restHandFrame[side]) * restWorld[hand];
+            Quaternion current = Quaternion.LookRotation(fingers[side, 2, 0].position - hand.position,
+                                                         fingers[side, 1, 0].position - fingers[side, 4, 0].position);
+            Quaternion toAvatar = current * Quaternion.Inverse(tracked);
+            for (int k = 0; k < 5; k++)
+            {
+                for (int j = 0; j < 3; j++)
+                {
+                    var bone = fingers[side, k, j];
+                    if (bone == null) break;
+                    Transform next = j < 2 ? fingers[side, k, j + 1] : null;
+                    Vector3 cur;
+                    if (next != null) cur = next.position - bone.position;
+                    else if (bone.childCount > 0) cur = bone.GetChild(0).position - bone.position;
+                    else if (j > 0 && fingers[side, k, j - 1] != null) cur = bone.position - fingers[side, k, j - 1].position;
+                    else continue;
+                    Vector3 target = toAvatar * (L[FingerChain[k, j + 1]] - L[FingerChain[k, j]]);
+                    if (cur.sqrMagnitude < 1e-10f || target.sqrMagnitude < 1e-10f) continue;
+                    bone.rotation = Quaternion.FromToRotation(cur, target) * bone.rotation;
+                }
+            }
         }
 
         void Hand(Transform hand, Transform lower, Vector3 wrist, Vector3 index, Vector3 pinky)

@@ -1,5 +1,6 @@
 // Gestus – lightweight 3D skeleton viewer on a 2D canvas (no libraries).
 import { BONES, BONE_INDEX, fk, q, v } from './solver.js';
+import { HAND_LINKS, handPoints } from './hands.js';
 
 const SIDE = (name) => (name.startsWith('Left') ? 'L' : name.startsWith('Right') ? 'R' : 'C');
 const COLORS = { L: '#f2b84b', R: '#5fc3d6', C: '#efe8dc' };
@@ -62,14 +63,16 @@ export class Viewer {
     const x1 = cy * x0 + sy * z0, z1 = -sy * x0 + cy * z0;
     const y2 = cp * y0 - sp * z1, z2 = sp * y0 + cp * z1;
     const dist = 4;
-    const f = (Math.min(this.c.width, this.c.height) * 1.9 * this.zoom) / (dist - z2);
+    const f = (Math.min(this.c.width, this.c.height) * 1.9 * this.zoom * (this.zoomMul || 1)) / (dist - z2);
     return [this.c.width / 2 + x1 * f, this.c.height * 0.55 - y2 * f, z2];
   }
 
   draw() {
     const { ctx, c } = this;
     ctx.clearRect(0, 0, c.width, c.height);
-    this.target = [0, 0.85, 0];
+    const handsOnly = !!this.solved?.handsOnly;
+    this.target = handsOnly ? [0, 1.0, 0.15] : [0, 0.85, 0];
+    this.zoomMul = handsOnly ? 5 : 1;
     // floor grid
     ctx.lineWidth = 1 * this.dpr;
     ctx.strokeStyle = 'rgba(239,232,220,0.12)';
@@ -85,6 +88,12 @@ export class Viewer {
 
     const S = this.solved;
     if (!S) return;
+    if (S.handsOnly) {
+      const f = Math.max(0, Math.min(this.frame | 0, S.frameCount - 1));
+      this._drawHand(handPoints(S.hands, f, 'L'), [0.15, 1.0, 0.15], COLORS.L);
+      this._drawHand(handPoints(S.hands, f, 'R'), [-0.15, 1.0, 0.15], COLORS.R);
+      return;
+    }
     const f = Math.max(0, Math.min(this.frame | 0, S.world.length - 1));
     const W = S.world[f];
     const pos = fk(W, S.offsets, S.roots[f]);
@@ -92,7 +101,7 @@ export class Viewer {
     if (this.showPoints && S.frames) {
       ctx.fillStyle = 'rgba(239,232,220,0.28)';
       const P = S.frames[f], r = S.roots[f];
-      for (let i = 11; i < 33; i++) {
+      for (let i = 11; i < (S.upper ? 23 : 33); i++) {
         const p = this._project(v.add(P[i], r));
         ctx.beginPath(); ctx.arc(p[0], p[1], 2.2 * this.dpr, 0, Math.PI * 2); ctx.fill();
       }
@@ -117,6 +126,24 @@ export class Viewer {
       const s = this._project(p);
       ctx.beginPath(); ctx.arc(s[0], s[1], 2.5 * this.dpr, 0, Math.PI * 2); ctx.fill();
     }
+    if (S.hands) {
+      for (const [side, bone] of [['L', 'LeftHand'], ['R', 'RightHand']]) {
+        const P = handPoints(S.hands, f, side);
+        const at = pos[BONE_INDEX[bone]];
+        this._drawHand(P, v.sub(at, P[0]), COLORS[side], 1.6);
+      }
+    }
+  }
+
+  _drawHand(P, offset, color, scaleWidth = 3) {
+    const { ctx } = this;
+    ctx.strokeStyle = color; ctx.lineWidth = scaleWidth * this.dpr; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (const [a, b] of HAND_LINKS) {
+      const A = this._project(v.add(P[a], offset)), B = this._project(v.add(P[b], offset));
+      ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]);
+    }
+    ctx.stroke();
   }
 }
 

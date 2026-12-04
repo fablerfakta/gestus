@@ -56,6 +56,8 @@
     <section class="controls">
       <div class="seg" role="group">
         <button id="modeBody" type="button" class="on" aria-pressed="true" data-t="modeBody"></button>
+        <button id="modeUpper" type="button" aria-pressed="false" data-t="modeUpper"></button>
+        <button id="modeHands" type="button" aria-pressed="false" data-t="modeHands"></button>
         <button id="modeFace" type="button" aria-pressed="false" data-t="modeFace"></button>
       </div>
       <div class="row">
@@ -102,7 +104,7 @@
       </div>
       <div id="faceOpts" hidden>
         <label class="check"><input id="swapLR" type="checkbox"> <span data-t="swapLR"></span></label>
-        <p class="muted small" data-t="faceHint"></p>
+        <p id="faceHint" class="muted small" data-t="faceHint"></p>
       </div>
       <div class="row">
         <button id="expUnity" type="button" data-t="exportUnity"></button>
@@ -126,6 +128,7 @@
         <li data-t="unity3"></li>
         <li data-t="unity4"></li>
       </ol>
+      <p class="muted small" data-t="unityHands"></p>
       <p class="muted small" data-t="unityFace"></p>
       <a class="button ghost" href="unity/GestusImporter.cs" download data-t="downloadScript"></a>
     </details>

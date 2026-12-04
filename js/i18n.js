@@ -3,7 +3,7 @@ export const TEXT = {
   sv: {
     tagline: 'Expressive motion capture in your pocket',
     introTitle: 'Fånga en rörelse',
-    introBody: 'Välj Body Mode eller Face Mode. Ställ telefonen stadigt så att hela kroppen (eller ansiktet) syns och tryck på Spela in. Allt räknas ut i telefonen – ingen video lämnar enheten.',
+    introBody: 'Välj läge: hela kroppen, överkroppen, händerna eller ansiktet. Ställ telefonen stadigt så att det du vill fånga syns och tryck på Spela in. Allt räknas ut i telefonen – ingen video lämnar enheten.',
     camOn: 'Starta kamera', camOff: 'Stäng kamera', flip: 'Vänd kamera',
     record: 'Spela in', stop: 'Stoppa', importVideo: 'Importera video', sample: 'Prova exempel',
     quality: 'Spårning', qLite: 'Snabb', qFull: 'Standard', qHeavy: 'Noggrann',
@@ -31,12 +31,14 @@ export const TEXT = {
     swapLR: 'Byt vänster/höger', exportCsv: 'Exportera CSV',
     faceHint: '51 uttryck med ARKit-namn (blinkningar, leenden, ögonbryn, käke …). Om ögon eller mungipor hamnar på fel sida på din figur: bocka i Byt vänster/höger.',
     unityFace: 'Ansiktstagningar blir blendshape-kurvor. Din figur behöver blendshapes med ARKit-namn (t.ex. eyeBlinkLeft, jawOpen) – vanligt i VRoid, Ready Player Me, Character Creator och många Blender-riggar.',
+    modeUpper: 'Upper Body Mode', modeHands: 'Hand Mode', handsOk: 'Händerna syns', noHands: 'Inga händer syns', handsTake: 'Händer', upperTake: 'Överkropp',
+    unityHands: 'Upper Body Mode och Hand Mode: lägg klippet på ett eget lager i Animatorn med en Avatar Mask (överkropp eller bara händer), så kan det kombineras med andra rörelser.',
     saved: 'Sparad', soon: 'Kommer snart: tidslinje, timing, nyckelrutor och låsning av händer och fötter.',
   },
   en: {
     tagline: 'Expressive motion capture in your pocket',
     introTitle: 'Capture a motion',
-    introBody: 'Choose Body Mode or Face Mode. Put your phone somewhere steady so your whole body (or face) is visible and tap Record. Everything is computed on the phone – no video leaves the device.',
+    introBody: 'Pick a mode: whole body, upper body, hands or face. Put your phone somewhere steady so what you want to capture is visible and tap Record. Everything is computed on the phone – no video leaves the device.',
     camOn: 'Start camera', camOff: 'Stop camera', flip: 'Flip camera',
     record: 'Record', stop: 'Stop', importVideo: 'Import video', sample: 'Try example',
     quality: 'Tracking', qLite: 'Fast', qFull: 'Standard', qHeavy: 'Accurate',
@@ -64,6 +66,8 @@ export const TEXT = {
     swapLR: 'Swap left/right', exportCsv: 'Export CSV',
     faceHint: '51 expressions with ARKit names (blinks, smiles, brows, jaw …). If eyes or mouth corners end up on the wrong side of your character, tick Swap left/right.',
     unityFace: 'Face takes become blendshape curves. Your character needs blendshapes with ARKit names (e.g. eyeBlinkLeft, jawOpen) – common in VRoid, Ready Player Me, Character Creator and many Blender rigs.',
+    modeUpper: 'Upper Body Mode', modeHands: 'Hand Mode', handsOk: 'Hands visible', noHands: 'No hands visible', handsTake: 'Hands', upperTake: 'Upper body',
+    unityHands: 'Upper Body Mode and Hand Mode: put the clip on its own Animator layer with an Avatar Mask (upper body or hands only) so it can be combined with other motion.',
     saved: 'Saved', soon: 'Coming soon: timeline, timing, keyframes and hand/foot locking.',
   },
 };

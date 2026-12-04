@@ -1,4 +1,5 @@
 // Gestus – turn a raw recording into an even-framerate take.
+import { processHands } from './hands.js';
 // Pure functions (runs in Node for tests).
 //
 // raw = {
@@ -75,7 +76,12 @@ export function smoothChannels(data, width, count, fps, amount) {
   return pass(pass(data, 1), -1);
 }
 
-export function processRaw(raw, { fps = 30, smoothing = 0.5 } = {}) {
+export function processRaw(raw, { fps = 30, smoothing = 0.5, swapHands = false } = {}) {
+  if (raw.kind === 'hands') {
+    if (raw.times.length < 2) throw new Error('too-short');
+    const H = processHands(raw.times, raw.hands, fps, smoothing * 0.7, swapHands);
+    return { kind: 'hands', fps, frameCount: H.count, hands: H.hands };
+  }
   const n = raw.times.length;
   if (n < 2) throw new Error('too-short');
   const world = holdLowVisibility(raw);
@@ -89,12 +95,16 @@ export function processRaw(raw, { fps = 30, smoothing = 0.5 } = {}) {
   }
   const L = resample(raw.times, world, 99, fps);
   const R = resample(raw.times, rootRaw, 3, fps);
-  return {
+  const take = {
+    kind: raw.kind || 'body',
     fps,
     frameCount: L.count,
     landmarks: smoothChannels(L.out, 99, L.count, fps, smoothing),
     root: smoothChannels(R.out, 3, R.count, fps, Math.min(1, smoothing + 0.2)),
   };
+  if (raw.kind === 'upper') take.root.fill(0);
+  if (raw.hands) take.hands = processHands(raw.times, raw.hands, fps, smoothing * 0.7, swapHands).hands;
+  return take;
 }
 
 // Per-frame helper used while recording: hip centre (image) and meters-per-image-height scale.

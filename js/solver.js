@@ -217,7 +217,8 @@ export function solveFrame(P, opts = {}) {
   // torso: frame(primary = up, secondary = forward)
   const restTorso = q.frame(Y, Z);
   const fwdHips = v.cross(up, v.sub(P[24], P[23])); // up x right = forward (right is -X)
-  const dHips = q.mul(q.frame(up, fwdHips), q.inv(restTorso));
+  // upper-body mode: hips stay upright and still (often hidden behind a desk)
+  const dHips = opts.upper ? q.id() : q.mul(q.frame(up, fwdHips), q.inv(restTorso));
   const fwdChest = v.cross(up, v.sub(P[12], P[11]));
   const dChest = q.mul(q.frame(up, fwdChest), q.inv(restTorso));
 
@@ -246,6 +247,10 @@ export function solveFrame(P, opts = {}) {
   W[BONE_INDEX.LeftHand] = q.slerp(lfa, lh, handWeight);
   W[BONE_INDEX.RightHand] = q.slerp(rfa, rh, handWeight);
 
+  if (opts.upper) {
+    for (const n of ['LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase']) W[BONE_INDEX[n]] = q.id();
+    return W;
+  }
   // legs (rest: straight down, knees bend so the shin goes backwards)
   const [lul, ll] = solveLimb(P[23], P[25], P[27], NY, NZ, dHips);
   const [rul, rl] = solveLimb(P[24], P[26], P[28], NY, NZ, dHips);
@@ -281,7 +286,9 @@ export function solveTake(take, opts = {}) {
   const m = measure(frames);
   const offsets = restOffsets(m);
   const ends = END_SITES(m);
-  const useRootXZ = opts.rootXZ ?? true, useRootY = opts.rootY ?? true;
+  const upper = opts.upper ?? take.kind === 'upper';
+  opts = { ...opts, upper };
+  const useRootXZ = !upper && (opts.rootXZ ?? true), useRootY = !upper && (opts.rootY ?? true);
   const world = [], roots = [];
   let prev = null;
   for (let f = 0; f < N; f++) {
@@ -296,7 +303,7 @@ export function solveTake(take, opts = {}) {
       offsets.Hips[2] + (useRootXZ ? r[2] : 0),
     ]);
   }
-  return { measures: m, offsets, ends, world, roots, frames };
+  return { measures: m, offsets, ends, world, roots, frames, hands: take.hands || null, upper };
 }
 
 // ---------- BVH ----------
@@ -361,11 +368,14 @@ export function toGestusJSON(take, meta = {}) {
   return JSON.stringify({
     format: 'gestus',
     version: 1,
+    mode: take.kind || 'body',
     name: meta.name || 'take',
     fps: take.fps,
     frameCount: take.frameCount,
     coordinateSystem: 'mediapipe-world: meters, origin hip centre, x = image right, y = down, z = away from camera',
-    landmarks: round(take.landmarks),
+    landmarks: take.landmarks ? round(take.landmarks) : [],
     root: round(take.root || new Float32Array(take.frameCount * 3)),
+    // hands: per frame left hand 21*3 then right hand 21*3, MediaPipe world coords, origin at each hand
+    hands: take.hands ? round(take.hands) : [],
   });
 }
