@@ -37,7 +37,7 @@ const el = {
   undoBtn: $('#undoBtn'), trimInBtn: $('#trimInBtn'), trimOutBtn: $('#trimOutBtn'),
   addKeyBtn: $('#addKeyBtn'), holdBtn: $('#holdBtn'), holdLen: $('#holdLen'), slowerBtn: $('#slowerBtn'), fasterBtn: $('#fasterBtn'), resetTimingBtn: $('#resetTimingBtn'),
   keyTools: $('#keyTools'), keyLabel: $('#keyLabel'), easeSel: $('#easeSel'), keyLeft: $('#keyLeft'), keyRight: $('#keyRight'), delKeyBtn: $('#delKeyBtn'),
-  jointDock: $('#jointDock'), jointName: $('#jointName'), sliders: $('#sliders'), pickHint: $('#pickHint'), boneSel: $('#boneSel'), rx: $('#rx'), ry: $('#ry'), rz: $('#rz'), falloff: $('#falloff'),
+  jointDock: $('#jointDock'), jointName: $('#jointName'), stretchBtn: $('#stretchBtn'), lenRow: $('#lenRow'), lenSl: $('#lenSl'), lenVal: $('#lenVal'), sliders: $('#sliders'), pickHint: $('#pickHint'), boneSel: $('#boneSel'), rx: $('#rx'), ry: $('#ry'), rz: $('#rz'), falloff: $('#falloff'),
   rxVal: $('#rxVal'), ryVal: $('#ryVal'), rzVal: $('#rzVal'), falloffVal: $('#falloffVal'), delPoseKeyBtn: $('#delPoseKeyBtn'), prevPoseKey: $('#prevPoseKey'), nextPoseKey: $('#nextPoseKey'),
   lockSec: $('#lockSec'), lockPart: $('#lockPart'), lockBtn: $('#lockBtn'), lockList: $('#lockList'),
   treadOpts: $('#treadOpts'), treadmill: $('#treadmill'), beltKmh: $('#beltKmh'), beltInfo: $('#beltInfo'), saveBar: $('#saveBar'), saveBtn: $('#saveBtn'), discardBtn: $('#discardBtn'), takeName: $('#takeName'), smooth: $('#smooth'), smoothVal: $('#smoothVal'), fpsSel: $('#fpsSel'),
@@ -682,6 +682,13 @@ const JOINT_LABELS = {
 const jointLabel = (id) => (JOINT_LABELS[id] || BONE_LABELS[id] || [id, id])[getLang() === 'sv' ? 0 : 1];
 // the rotation that belongs to a joint (shoulder joint -> upper arm turns, knee -> shin turns …)
 const jointBone = (id) => { let b = id.startsWith('end:') ? id.slice(4) : id; if (b.endsWith('ToeBase')) b = b.replace('ToeBase', 'Foot'); return b; };
+// the bone that squashes / stretches when this joint is dragged (the bone that ends at the joint)
+const stretchBone = (id) => {
+  if (!id) return null;
+  if (id.startsWith('end:')) return id.slice(4);
+  const p = BONES[BONE_INDEX[id]]?.[1];
+  return !p || p === 'Hips' ? null : p;
+};
 function selectJoint(id) {
   state.jointId = id || '';
   el.boneSel.value = id ? jointBone(id) : '';
@@ -733,6 +740,9 @@ function syncJointSliders() {
   el.jointName.textContent = bone ? jointLabel(state.jointId || bone) : t('tapJoint');
   el.jointName.classList.toggle('none', !bone);
   el.posSliders.hidden = bone !== 'Hips';
+  const lb = stretchBone(state.jointId);
+  el.lenRow.hidden = !(state.stretch && lb);
+  if (!el.lenRow.hidden) { el.lenSl.value = Math.round(ED.lenAt(c.edits, lb, s) * 100); el.lenVal.textContent = el.lenSl.value; }
   if (bone === 'Hips') {
     const r = ED.rootAt(c.edits, s);
     el.px.value = Math.round(r[0] * 100); el.py.value = Math.round(r[1] * 100); el.pz.value = Math.round(r[2] * 100);
@@ -1022,9 +1032,28 @@ viewer.onPickJoint = (id) => { selectJoint(id); refresh(); };
 viewer.onJointDragStart = (id) => { stopPlayback(); pushUndo(); selectJoint(id); };
 viewer.onDragJoint = (id, cur, target) => {
   const c = state.current; if (!c?.edits || !state.solved?.world) return;
-  ED.dragJoint(state.base, state.solved, c.edits, curFrame(), curSource(), id, cur, target, +el.falloff.value);
+  if (state.stretch) ED.stretchJoint(state.base, state.solved, c.edits, curFrame(), curSource(), id, cur, target, +el.falloff.value);
+  else ED.dragJoint(state.base, state.solved, c.edits, curFrame(), curSource(), id, cur, target, +el.falloff.value);
   refresh();
 };
+// fixed length / squash & stretch
+function setStretch(on) {
+  state.stretch = on;
+  el.stretchBtn.classList.toggle('on', on);
+  el.stretchBtn.textContent = on ? `⇔ ${t('stretchMode')}` : `⇔ ${t('fixedMode')}`;
+  try { localStorage.setItem('gestus.stretch', on ? '1' : ''); } catch {}
+  syncJointSliders();
+}
+el.stretchBtn.onclick = () => { setStretch(!state.stretch); toast(t(state.stretch ? 'stretchOn' : 'stretchOff')); };
+el.lenSl.addEventListener('input', () => {
+  const c = state.current, lb = stretchBone(state.jointId); if (!c?.edits || !lb) return;
+  if (!sliderUndo) { pushUndo(); sliderUndo = true; }
+  stopPlayback();
+  ED.setLenKey(c.edits, lb, curSource(), +el.lenSl.value / 100, +el.falloff.value);
+  el.lenVal.textContent = el.lenSl.value;
+  refresh();
+});
+el.lenSl.addEventListener('change', () => { sliderUndo = false; persist(); });
 viewer.onDragEnd = () => persist();
 el.delPoseKeyBtn.onclick = () => edit((e) => { ED.deletePoseKey(e, el.boneSel.value, curSource()); if (el.boneSel.value === 'Hips') ED.deleteRootKey(e, curSource()); });
 const jumpPoseKey = (dir) => {
@@ -1068,6 +1097,7 @@ function renderLocks() {
   });
 }
 fillBones();
+try { setStretch(!!localStorage.getItem('gestus.stretch')); } catch { setStretch(false); }
 
 // ---------- start ----------
 try {

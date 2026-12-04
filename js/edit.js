@@ -142,7 +142,7 @@ export function setPoseKey(e, bone, s, rot, falloff) {
   if (!k) { k = { bone, s, rot: [0, 0, 0], falloff }; e.poseKeys.push(k); }
   k.rot = rot.map((x) => Math.round(x * 10) / 10);
   k.falloff = falloff;
-  return k;
+  return k; // k.len (squash & stretch) is kept as it is
 }
 export function poseKeyAt(e, bone, s) { return e.poseKeys.find((p) => p.bone === bone && Math.abs(p.s - s) < 0.5) || null; }
 export function deletePoseKey(e, bone, s) { e.poseKeys = e.poseKeys.filter((p) => !(p.bone === bone && Math.abs(p.s - s) < 0.5)); }
@@ -192,19 +192,47 @@ function applyLayer(e, W, s) {
   });
   return out;
 }
+// squash & stretch: length factor of a bone at source frame s (1 = normal)
+export function lenAt(e, bone, s) {
+  const K = e.poseKeys.filter((k) => k.bone === bone && k.len !== undefined && k.len !== 1).length
+    ? e.poseKeys.filter((k) => k.bone === bone).sort((a, b) => a.s - b.s) : null;
+  if (!K) return 1;
+  const L = (k) => (k.len ?? 1);
+  const fade = (k, dist) => (k.falloff > 0 ? smooth(1 - dist / k.falloff) : (dist === 0 ? 1 : 0));
+  if (s <= K[0].s) return 1 + (L(K[0]) - 1) * fade(K[0], K[0].s - s);
+  const Z = K[K.length - 1];
+  if (s >= Z.s) return 1 + (L(Z) - 1) * fade(Z, s - Z.s);
+  for (let i = 0; i < K.length - 1; i++) if (s >= K[i].s && s <= K[i + 1].s) return L(K[i]) + (L(K[i + 1]) - L(K[i])) * smooth((s - K[i].s) / (K[i + 1].s - K[i].s || 1));
+  return 1;
+}
+export function setLenKey(e, bone, s, len, falloff) {
+  let k = e.poseKeys.find((p) => p.bone === bone && Math.abs(p.s - s) < 0.5);
+  if (!k) {
+    const lq = layerAt(e, bone, s);
+    k = { bone, s, rot: lq ? quatToEulerYXZ(lq).map((x) => Math.round(x * 10) / 10) : [0, 0, 0], falloff };
+    e.poseKeys.push(k);
+  }
+  k.len = Math.round(Math.max(0.2, Math.min(4, len)) * 1000) / 1000;
+}
+const hasStretch = (e) => e.poseKeys.some((k) => k.len !== undefined && k.len !== 1);
+function lensAt(e, s) { return BONES.map(([n]) => lenAt(e, n, s)); }
+
 function poseAt(S, e, s) {
   const b = sampleBase(S, s);
-  return { W: applyLayer(e, b.W, s), root: v.add(b.root, rootAt(e, s)), i: b.i };
+  return { W: applyLayer(e, b.W, s), root: v.add(b.root, rootAt(e, s)), i: b.i, lens: hasStretch(e) ? lensAt(e, s) : null };
 }
 
 // Edited skeleton take (body / upper body).
 export function applyEdits(S, e) {
   const M = outCount(e);
   const world = [], roots = [], frames = [], src = [];
+  const stretch = hasStretch(e);
+  const lens = stretch ? [] : null;
   for (let o = 0; o < M; o++) {
     const s = mapTime(e, o);
     const p = poseAt(S, e, s);
     world.push(p.W); roots.push(p.root); frames.push(S.frames ? S.frames[p.i] : null); src.push(s);
+    if (stretch) lens.push(p.lens);
   }
   // locks: keep a hand or foot where it was at the start of the lock
   const BL = 3;
@@ -213,7 +241,7 @@ export function applyEdits(S, e) {
     if (!chain) continue;
     const start = poseAt(S, e, lk.s0);
     const ie = BONE_INDEX[chain.end];
-    const target = fk(start.W, S.offsets, start.root)[ie];
+    const target = fk(start.W, S.offsets, start.root, start.lens)[ie];
     const rot = start.W[ie];
     const arm = !chain.toe;
     for (let o = 0; o < M; o++) {
@@ -222,7 +250,7 @@ export function applyEdits(S, e) {
       if (w <= 0) continue;
       const ww = smooth(w);
       const W = world[o];
-      const cur = fk(W, S.offsets, roots[o])[ie];
+      const cur = fk(W, S.offsets, roots[o], lens ? lens[o] : null)[ie];
       const hint = q.rotate(W[BONE_INDEX.Hips], arm ? [0, 0, -1] : [0, 0, 1]);
       twoBoneIK(W, S.offsets, roots[o], chain, v.lerp(cur, target, ww), hint);
       W[ie] = q.slerp(W[ie], rot, ww);
@@ -238,7 +266,7 @@ export function applyEdits(S, e) {
       for (let c = 0; c < 126; c++) hands[o * 126 + c] = S.hands[i * 126 + c] + (S.hands[j * 126 + c] - S.hands[i * 126 + c]) * u;
     }
   }
-  return { ...S, world, roots, frames, hands, src, edited: true };
+  return { ...S, world, roots, frames, hands, src, lens, edited: true };
 }
 
 // Retime plain channels (face values, hands) – width numbers per frame.
@@ -308,11 +336,31 @@ export function boneForJoint(id) {
   return d.mid ? c.up : c.end;
 }
 
+// Squash & stretch: the bone that ends at the joint turns towards the target and changes length to reach it.
+export function stretchJoint(S, E, e, o, s, id, jointPos, target, falloff) {
+  const W = E.world[o].slice(), root = E.roots[o], lens = E.lens ? E.lens[o] : null;
+  const pos = fk(W, S.offsets, root, lens);
+  let bone, restLen;
+  if (id.startsWith('end:')) { bone = id.slice(4); restLen = v.len(S.ends[bone] || [0, 0.05, 0]); }
+  else {
+    const b = BONE_INDEX[id], parent = BONES[b]?.[1];
+    if (!parent || id === 'Spine' || id === 'LeftUpLeg' || id === 'RightUpLeg') return dragJoint(S, E, e, o, s, 'Hips', jointPos, target, falloff);
+    bone = parent; restLen = v.len(S.offsets[id]);
+  }
+  const base = pos[BONE_INDEX[bone]];
+  const a = v.sub(jointPos, base), t = v.sub(target, base);
+  if (v.len(a) < 1e-5 || v.len(t) < 1e-5 || restLen < 1e-5) return;
+  rotateSubtree(W, bone, q.fromUnitVectors(v.norm(a), v.norm(t)));
+  keysFromWorld(S, e, s, W, [bone], falloff);
+  setLenKey(e, bone, s, v.len(t) / restLen, falloff);
+  return bone;
+}
+
 // Move joint `id` to world point `target` on frame o (source frame s). Changes e (keys) in place.
 export function dragJoint(S, E, e, o, s, id, jointPos, target, falloff) {
   const d = DRAG[id]; if (!d) return;
   const W = E.world[o].slice(), root = E.roots[o];
-  const pos = fk(W, S.offsets, root);
+  const pos = fk(W, S.offsets, root, E.lens ? E.lens[o] : null);
   if (d.move) {
     // move the whole body, but keep the feet where they are (the legs bend)
     const delta = v.sub(target, jointPos);

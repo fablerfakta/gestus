@@ -207,7 +207,8 @@ export class Viewer {
     }
     const f = Math.max(0, Math.min(this.frame | 0, S.world.length - 1));
     const W = S.world[f];
-    const pos = fk(W, S.offsets, S.roots[f]);
+    const L = S.lens ? S.lens[f] : null;
+    const pos = fk(W, S.offsets, S.roots[f], L);
 
     if (this.showPoints && S.frames) {
       ctx.fillStyle = 'rgba(239,232,220,0.28)';
@@ -222,7 +223,7 @@ export class Viewer {
     BONES.forEach(([name, parent], i) => { if (parent) segs.push([pos[BONE_INDEX[parent]], pos[i], name, BONE_INDEX[parent]]); });
     for (const [name, end] of Object.entries(S.ends)) {
       const i = BONE_INDEX[name];
-      segs.push([pos[i], v.add(pos[i], q.rotate(W[i], end)), name, i]);
+      segs.push([pos[i], v.add(pos[i], q.rotate(W[i], L ? v.scale(end, L[i]) : end)), name, i]);
     }
     // feet: draw the heel too, so the whole sole rests on the floor
     for (const side of ['Left', 'Right']) {
@@ -237,14 +238,16 @@ export class Viewer {
     this._segs = proj.map(([pa, pb, , owner]) => ({ a: pa, b: pb, owner }));
     this._joints = BONES.map(([name], i) => ({ id: name, w: pos[i], p: this._project(pos[i]) }));
     for (const [name, end] of Object.entries(S.ends)) {
-      const i = BONE_INDEX[name], w = v.add(pos[i], q.rotate(W[i], end));
+      const i = BONE_INDEX[name], w = v.add(pos[i], q.rotate(W[i], L ? v.scale(end, L[i]) : end));
       this._joints.push({ id: 'end:' + name, w, p: this._project(w) });
     }
     ctx.lineCap = 'round';
     for (const [a, b, n, owner] of proj) {
       const hi = owner === this.highlight && this.highlight >= 0;
       ctx.strokeStyle = hi ? '#ffffff' : COLORS[SIDE(n)];
-      ctx.lineWidth = (n === 'Head' ? 9 : hi ? 8 : 5) * this.dpr;
+      // squash & stretch: a stretched bone gets thinner, a squashed one thicker
+      const thick = L && owner >= 0 ? 1 / Math.sqrt(Math.max(0.2, L[owner])) : 1;
+      ctx.lineWidth = (n === 'Head' ? 9 : hi ? 8 : 5) * thick * this.dpr;
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
     }
     for (const p of pos) {

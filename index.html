@@ -65,6 +65,7 @@
       <div class="dock-row">
         <select id="boneSel" aria-label="Joint" hidden></select>
         <span id="jointName" class="active-joint"></span>
+        <button id="stretchBtn" class="ghost small stretch-btn" type="button" data-t-aria="stretchToggle">⇔</button>
         <button id="prevPoseKey" class="ghost small" type="button" data-t-aria="prevKey">◀</button>
         <button id="nextPoseKey" class="ghost small" type="button" data-t-aria="nextKey">▶</button>
         <button id="delPoseKeyBtn" class="danger small" type="button" data-t-aria="delKeyHere">✕</button>
@@ -78,6 +79,7 @@
         <label><span>X</span><input id="rx" type="range" min="-180" max="180" value="0"><b id="rxVal">0</b></label>
         <label><span>Y</span><input id="ry" type="range" min="-180" max="180" value="0"><b id="ryVal">0</b></label>
         <label><span>Z</span><input id="rz" type="range" min="-180" max="180" value="0"><b id="rzVal">0</b></label>
+        <label id="lenRow" hidden><span data-t="lengthShort"></span><input id="lenSl" type="range" min="20" max="300" value="100"><b id="lenVal">100</b></label>
         <label><span data-t="falloffShort"></span><input id="falloff" type="range" min="0" max="40" value="8"><b id="falloffVal">8</b></label>
       </div>
     </section>

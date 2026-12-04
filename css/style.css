@@ -170,3 +170,6 @@ input[type=number] { font: inherit; color: var(--text); background: var(--panel)
 
 #jointName { flex: 1; min-width: 0; color: var(--amber); font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #jointName.none { color: var(--muted); font-weight: 500; }
+
+.stretch-btn { width: auto !important; padding: 6px 10px !important; font-size: 0.8rem; }
+.stretch-btn.on { border-color: var(--amber); color: var(--amber); }

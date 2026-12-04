@@ -281,12 +281,14 @@ export function solveFrame(P, opts = {}) {
 }
 
 // Forward kinematics: world joint positions for drawing.
-export function fk(world, offsets, rootPos) {
+// lens (optional): length factor per bone index (squash & stretch); it scales the offsets of that bone's children.
+export function fk(world, offsets, rootPos, lens = null) {
   const pos = new Array(BONES.length);
   BONES.forEach(([name, parent], i) => {
     if (!parent) { pos[i] = rootPos; return; }
     const pi = BONE_INDEX[parent];
-    pos[i] = v.add(pos[pi], q.rotate(world[pi], offsets[name]));
+    const o = lens && lens[pi] !== 1 ? v.scale(offsets[name], lens[pi]) : offsets[name];
+    pos[i] = v.add(pos[pi], q.rotate(world[pi], o));
   });
   return pos;
 }
@@ -490,7 +492,7 @@ export function synthLandmarks(S) {
   const L = new Float32Array(N * 99), R = new Float32Array(N * 3);
   const noseRot = q.axisAngle(X, 10 * Math.PI / 180);
   for (let f = 0; f < N; f++) {
-    const W = S.world[f], pos = fk(W, S.offsets, S.roots[f]);
+    const W = S.world[f], pos = fk(W, S.offsets, S.roots[f], S.lens ? S.lens[f] : null);
     const P = (b) => pos[BONE_INDEX[b]];
     const rot = (b, o) => v.add(P(b), q.rotate(W[BONE_INDEX[b]], o));
     const pts = new Array(33);
@@ -544,14 +546,16 @@ export function toBVH(take, opts = {}, solved = null) {
   const f2 = (n) => (Math.abs(n) < 5e-5 ? '0.0000' : n.toFixed(4));
   const children = {};
   BONES.forEach(([n, p]) => { if (p) (children[p] ||= []).push(n); });
+  const stretch = !!S.lens;
   const lines = ['HIERARCHY'];
   const write = (name, depth) => {
     const ind = '  '.repeat(depth);
     const o = name === 'Hips' ? [0, 0, 0] : S.offsets[name];
+    const pos6 = name === 'Hips' || stretch;
     lines.push(`${ind}${name === 'Hips' ? 'ROOT' : 'JOINT'} ${name}`);
     lines.push(`${ind}{`);
     lines.push(`${ind}  OFFSET ${o.map((c) => f2(c * cm)).join(' ')}`);
-    lines.push(`${ind}  CHANNELS ${name === 'Hips' ? '6 Xposition Yposition Zposition ' : '3 '}Zrotation Xrotation Yrotation`);
+    lines.push(`${ind}  CHANNELS ${pos6 ? '6 Xposition Yposition Zposition ' : '3 '}Zrotation Xrotation Yrotation`);
     for (const c of children[name] || []) write(c, depth + 1);
     if (!children[name]) {
       const e = S.ends[name] || [0, 0.05, 0];
@@ -571,6 +575,10 @@ export function toBVH(take, opts = {}, solved = null) {
     for (const name of order) {
       const i = BONE_INDEX[name];
       const parent = BONES[i][1];
+      if (stretch && parent) {
+        const k = S.lens[f] ? S.lens[f][BONE_INDEX[parent]] : 1;
+        vals.push(...S.offsets[name].map((c) => c * k * cm));
+      }
       const local = parent ? q.mul(q.inv(W[BONE_INDEX[parent]]), W[i]) : W[i];
       vals.push(...quatToEulerZXY(local));
     }
