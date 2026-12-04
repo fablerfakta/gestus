@@ -66,6 +66,8 @@ function setMode(m) {
   el.qualityWrap.hidden = m === 'face' || m === 'hands';
   try { localStorage.setItem('gestus.mode', m); } catch {}
   if (state.running) { stopCamera(); if (m === 'face') state.facing = 'user'; startCamera(); }
+  // while an example is showing, switching mode shows that mode's example
+  else if (state.current?.example && state.current.unsaved && state.current.kind !== m) showExample();
 }
 function beep(freq = 880, dur = 0.09) {
   try {
@@ -460,7 +462,7 @@ el.recBtn.onclick = () => (state.recording ? stopRecording() : startRecording())
 el.importBtn.onclick = () => el.fileIn.click();
 el.fileIn.onchange = () => { const f = el.fileIn.files[0]; el.fileIn.value = ''; if (f) importVideo(f); };
 el.cancelBtn.onclick = () => { state.cancelImport = true; el.progress.hidden = true; };
-el.sampleBtn.onclick = async () => {
+async function showExample() {
   if (state.running) stopCamera();
   const sv = getLang() === 'sv';
   const ex = {
@@ -470,7 +472,9 @@ el.sampleBtn.onclick = async () => {
     face: [makeFaceShowRaw, sv ? 'Exempel – blinka, le, förvånad, arg, skratta' : 'Example – wink, smile, surprise, anger, laugh'],
   }[state.mode];
   await createTake(ex[0](), ex[1]);
-};
+  state.current.example = true;
+}
+el.sampleBtn.onclick = () => showExample();
 el.quality.onchange = () => { try { localStorage.setItem('gestus.quality', el.quality.value); } catch {} if (state.running) getLandmarker(); };
 el.countSel.onchange = () => { try { localStorage.setItem('gestus.countdown', el.countSel.value); } catch {} };
 
