@@ -5,6 +5,7 @@ import { solveTake, toBVH, toGestusJSON } from './solver.js';
 import { Viewer, drawOverlay } from './viewer.js';
 import * as ED from './edit.js';
 import { Timeline } from './timeline.js';
+import * as TR from './track2d.js';
 import { BONE_INDEX, BONES } from './solver.js';
 import { makeThrowRaw, makeUpperRaw, makeHandSignsRaw, makeFaceShowRaw, makeRotoRaw } from './samples.js';
 import { saveTake, getTake, deleteTake, listTakes } from './store.js';
@@ -25,6 +26,8 @@ const el = {
   stage: $('#stage'), intro: $('#intro'), cam: $('#cam'), video: $('#video'), overlay: $('#overlay'),
   view: $('#view3d'), faceView: $('#faceView'), modeBody: $('#modeBody'), modeUpper: $('#modeUpper'), modeHands: $('#modeHands'), modeFace: $('#modeFace'), faceHint: $('#faceHint'), qualityWrap: $('#qualityWrap'), count: $('#countdown'), recBadge: $('#recBadge'), status: $('#status'),
   camBtn: $('#camBtn'), flipBtn: $('#flipBtn'), recBtn: $('#recBtn'), importBtn: $('#importBtn'), fileIn: $('#fileIn'),
+  viewWrap: $('#viewWrap'), lockViewBtn: $('#lockViewBtn'), markerCv: $('#markerCv'), markSec: $('#markSec'), markModeBtn: $('#markModeBtn'), markTrackBtn: $('#markTrackBtn'),
+  markApplyBtn: $('#markApplyBtn'), markResetBtn: $('#markResetBtn'), markInfo: $('#markInfo'),
   sampleBtn: $('#sampleBtn'), rotoBtn: $('#rotoBtn'), rotoIn: $('#rotoIn'), refVideo: $('#refVideo'), refBtn: $('#refBtn'),
   refOpts: $('#refOpts'), refOpacity: $('#refOpacity'), refOpacityVal: $('#refOpacityVal'),
   posSliders: $('#posSliders'), px: $('#px'), py: $('#py'), pz: $('#pz'), pxVal: $('#pxVal'), pyVal: $('#pyVal'), pzVal: $('#pzVal'), quality: $('#quality'), countSel: $('#countSel'),
@@ -34,7 +37,7 @@ const el = {
   undoBtn: $('#undoBtn'), trimInBtn: $('#trimInBtn'), trimOutBtn: $('#trimOutBtn'),
   addKeyBtn: $('#addKeyBtn'), holdBtn: $('#holdBtn'), holdLen: $('#holdLen'), slowerBtn: $('#slowerBtn'), fasterBtn: $('#fasterBtn'), resetTimingBtn: $('#resetTimingBtn'),
   keyTools: $('#keyTools'), keyLabel: $('#keyLabel'), easeSel: $('#easeSel'), keyLeft: $('#keyLeft'), keyRight: $('#keyRight'), delKeyBtn: $('#delKeyBtn'),
-  jointDock: $('#jointDock'), sliders: $('#sliders'), pickHint: $('#pickHint'), boneSel: $('#boneSel'), rx: $('#rx'), ry: $('#ry'), rz: $('#rz'), falloff: $('#falloff'),
+  jointDock: $('#jointDock'), jointName: $('#jointName'), sliders: $('#sliders'), pickHint: $('#pickHint'), boneSel: $('#boneSel'), rx: $('#rx'), ry: $('#ry'), rz: $('#rz'), falloff: $('#falloff'),
   rxVal: $('#rxVal'), ryVal: $('#ryVal'), rzVal: $('#rzVal'), falloffVal: $('#falloffVal'), delPoseKeyBtn: $('#delPoseKeyBtn'), prevPoseKey: $('#prevPoseKey'), nextPoseKey: $('#nextPoseKey'),
   lockSec: $('#lockSec'), lockPart: $('#lockPart'), lockBtn: $('#lockBtn'), lockList: $('#lockList'),
   treadOpts: $('#treadOpts'), treadmill: $('#treadmill'), beltKmh: $('#beltKmh'), beltInfo: $('#beltInfo'), saveBar: $('#saveBar'), saveBtn: $('#saveBtn'), discardBtn: $('#discardBtn'), takeName: $('#takeName'), smooth: $('#smooth'), smoothVal: $('#smoothVal'), fpsSel: $('#fpsSel'),
@@ -78,6 +81,7 @@ function show(mode) { // 'intro' | 'cam' | 'view'
   const k = state.current?.kind;
   el.jointDock.hidden = !(mode === 'view' && (k === 'body' || k === 'upper'));
   el.pickHint.hidden = el.jointDock.hidden;
+  if (!el.jointDock.hidden && typeof syncJointSliders === 'function') syncJointSliders();
   viewer.centerY = mode === 'view' ? 0.47 : 0.55;
   if (mode === 'view') requestAnimationFrame(() => timeline.resize());
   if (typeof refUrl !== 'undefined') showReference();
@@ -425,6 +429,7 @@ async function openTake(take) {
   el.treadmill.checked = !!take.treadmill; el.beltKmh.value = take.beltKmh || '';
   fillLockParts(k);
   state.undo = []; state.pendingLock = null; timeline.selected = -1;
+  selectJoint('');
   setupReference(take);
   rebuild();
   show('view');
@@ -576,6 +581,7 @@ el.countSel.onchange = () => { try { localStorage.setItem('gestus.countdown', el
 el.playBtn.onclick = () => (state.playing ? stopPlayback() : play());
 function drawFrame(f) {
   syncReference(f);
+  if (state.markMode) drawMarkers();
   if (state.current?.kind === 'face') { faceViewer.frame = f; faceViewer.draw(); } else { viewer.frame = f; viewer.draw(); }
 }
 el.scrub.oninput = () => { stopPlayback(); drawFrame(+el.scrub.value); updateTime(+el.scrub.value); syncJointSliders(); };
@@ -662,6 +668,24 @@ const BONE_LABELS = {
   RightUpLeg: ['Höger lår', 'Right thigh'], RightLeg: ['Höger underben', 'Right shin'], RightFoot: ['Höger fot', 'Right foot'],
 };
 const label = (k) => BONE_LABELS[k][getLang() === 'sv' ? 0 : 1];
+// names of the joints themselves (what you tap in the picture)
+const JOINT_LABELS = {
+  Hips: ['Höft', 'Hips'], Spine: ['Ländrygg', 'Lower back'], Spine1: ['Mitt på överkroppen', 'Mid torso'], Neck: ['Nacke', 'Neck'], Head: ['Huvud', 'Head'], 'end:Head': ['Huvud', 'Head'],
+  LeftUpLeg: ['Vänster höftled', 'Left hip joint'], RightUpLeg: ['Höger höftled', 'Right hip joint'],
+  LeftLeg: ['Vänster knä', 'Left knee'], RightLeg: ['Höger knä', 'Right knee'],
+  LeftFoot: ['Vänster fotled', 'Left ankle'], RightFoot: ['Höger fotled', 'Right ankle'],
+  LeftToeBase: ['Vänster tår', 'Left toes'], RightToeBase: ['Höger tår', 'Right toes'], 'end:LeftToeBase': ['Vänster tår', 'Left toes'], 'end:RightToeBase': ['Höger tår', 'Right toes'],
+  LeftArm: ['Vänster axelled', 'Left shoulder'], RightArm: ['Höger axelled', 'Right shoulder'],
+  LeftForeArm: ['Vänster armbåge', 'Left elbow'], RightForeArm: ['Höger armbåge', 'Right elbow'],
+  LeftHand: ['Vänster handled', 'Left wrist'], RightHand: ['Höger handled', 'Right wrist'], 'end:LeftHand': ['Vänster hand', 'Left hand'], 'end:RightHand': ['Höger hand', 'Right hand'],
+};
+const jointLabel = (id) => (JOINT_LABELS[id] || BONE_LABELS[id] || [id, id])[getLang() === 'sv' ? 0 : 1];
+// the rotation that belongs to a joint (shoulder joint -> upper arm turns, knee -> shin turns …)
+const jointBone = (id) => { let b = id.startsWith('end:') ? id.slice(4) : id; if (b.endsWith('ToeBase')) b = b.replace('ToeBase', 'Foot'); return b; };
+function selectJoint(id) {
+  state.jointId = id || '';
+  el.boneSel.value = id ? jointBone(id) : '';
+}
 function fillBones() {
   const cur = el.boneSel.value;
   el.boneSel.innerHTML = '';
@@ -705,6 +729,9 @@ function syncJointSliders() {
   if (!c?.edits || el.jointDock.hidden) return;
   const s = curSource(), bone = el.boneSel.value;
   el.sliders.classList.toggle('off', !bone);
+  el.sliders.hidden = !bone;
+  el.jointName.textContent = bone ? jointLabel(state.jointId || bone) : t('tapJoint');
+  el.jointName.classList.toggle('none', !bone);
   el.posSliders.hidden = bone !== 'Hips';
   if (bone === 'Hips') {
     const r = ED.rootAt(c.edits, s);
@@ -741,6 +768,11 @@ function setupReference(take) {
   el.refVideo.removeAttribute('src'); el.refVideo.load();
   const has = !!take?.video;
   el.refBtn.hidden = !has; el.refOpts.hidden = !has;
+  el.lockViewBtn.hidden = !has;
+  resetViewTransform();
+  setViewLock(has && !!take?.roto);
+  el.markSec.hidden = !(has && (take.kind === 'body' || !take.kind));
+  setMarkerMode(false);
   state.refOn = has && !!take.roto;
   viewer.frontView = !!take?.roto;
   viewer.resetView();
@@ -799,6 +831,176 @@ el.rotoIn.onchange = () => {
   if (file) importVideo(file, { roto: true });
 };
 
+// ---------- markers: place points on the video and track them ----------
+const markerFrame = () => {
+  const c = state.current; if (!c?.markers) return 0;
+  const t0 = (c.raw?.times?.[0] || 0) / 1000;
+  const tt = t0 + ED.mapTime(c.edits, +el.scrub.value) / c._take.fps;
+  return Math.max(0, Math.min(c.markers.count - 1, Math.round(tt * c.markers.fps)));
+};
+// video rectangle inside the canvas (object-fit: contain)
+function videoRect() {
+  const cw = el.markerCv.width, ch = el.markerCv.height, vw = el.refVideo.videoWidth || 9, vh = el.refVideo.videoHeight || 16;
+  const sc = Math.min(cw / vw, ch / vh), w = vw * sc, h = vh * sc;
+  return { x: (cw - w) / 2, y: (ch - h) / 2, w, h };
+}
+function ensureMarkers() {
+  const c = state.current; if (!c) return;
+  if (!c.markers) c.markers = TR.newMarkers(el.refVideo.duration || c.raw.times[c.raw.times.length - 1] / 1000);
+  // markers in typed arrays may come back from storage as plain objects – keep them typed
+  if (!(c.markers.pts instanceof Float32Array)) c.markers.pts = Float32Array.from(c.markers.pts);
+  const f = markerFrame();
+  if (!Number.isFinite(TR.getPt(c.markers, f, 0)[0])) {
+    // start from where the rig is drawn now
+    const J = Object.fromEntries((viewer._joints || []).map((j) => [j.id, j.p]));
+    const map = { lShoulder: 'LeftArm', rShoulder: 'RightArm', lElbow: 'LeftForeArm', rElbow: 'RightForeArm', lHand: 'LeftHand', rHand: 'RightHand', lHip: 'LeftUpLeg', rHip: 'RightUpLeg', lKnee: 'LeftLeg', rKnee: 'RightLeg', lFoot: 'LeftFoot', rFoot: 'RightFoot' };
+    const r = videoRect();
+    const toV = (p) => [Math.min(1, Math.max(0, (p[0] - r.x) / r.w)), Math.min(1, Math.max(0, (p[1] - r.y) / r.h))];
+    TR.MARKERS.forEach((m, i) => {
+      let p;
+      if (m === 'head') p = J.Head && J['end:Head'] ? [(J.Head[0] + J['end:Head'][0]) / 2, (J.Head[1] + J['end:Head'][1]) / 2] : null;
+      else p = J[map[m]];
+      const [x, y] = p ? toV(p) : [0.5, 0.2 + i * 0.05];
+      TR.setPt(c.markers, f, i, x, y);
+    });
+  }
+}
+function setMarkerMode(on) {
+  state.markMode = on;
+  el.markerCv.hidden = !on;
+  el.markModeBtn.textContent = t(on ? 'markHide' : 'markShow');
+  if (on) {
+    state.refOn = true; showReference();
+    el.refVideo.style.opacity = 1;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    el.markerCv.width = Math.round(el.markerCv.offsetWidth * dpr); el.markerCv.height = Math.round(el.markerCv.offsetHeight * dpr);
+    ensureMarkers(); drawMarkers();
+  } else if (state.current) {
+    el.refVideo.style.opacity = (state.current.refOpacity ?? 60) / 100;
+  }
+  updateMarkInfo();
+}
+function updateMarkInfo() {
+  const c = state.current;
+  const keys = c?.markers ? Object.keys(c.markers.keys).length : 0;
+  el.markInfo.textContent = c?.markers ? `${t('markers')}: ${TR.MARKERS.length} · ${keys} ✎` : '';
+  el.markTrackBtn.disabled = el.markApplyBtn.disabled = !c?.markers;
+}
+function drawMarkers() {
+  const c = state.current, cv = el.markerCv, ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (!c?.markers) return;
+  const f = markerFrame(), r = videoRect(), dpr = cv.width / (cv.offsetWidth || 1);
+  const P = (m) => { const [x, y] = TR.getPt(c.markers, f, TR.MI[m]); return [r.x + x * r.w, r.y + y * r.h]; };
+  ctx.lineWidth = 2 * dpr; ctx.strokeStyle = 'rgba(239,232,220,0.7)';
+  ctx.beginPath();
+  for (const [a, b] of TR.MARKER_LINKS) { const A = P(a), B = P(b); if (!Number.isFinite(A[0] + B[0])) continue; ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); }
+  ctx.stroke();
+  const names = t('markNames');
+  ctx.font = `${11 * dpr}px system-ui, sans-serif`; ctx.textBaseline = 'middle';
+  TR.MARKERS.forEach((m, i) => {
+    const p = P(m); if (!Number.isFinite(p[0])) return;
+    const col = m.startsWith('l') ? '#f2b84b' : m.startsWith('r') ? '#5fc3d6' : '#efe8dc';
+    const isKey = !!c.markers.keys[`${f}:${i}`];
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(p[0], p[1], (isKey ? 8 : 6) * dpr, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1b1712'; ctx.lineWidth = 2 * dpr; ctx.stroke();
+    if (state.markDrag?.m === i || isKey) { ctx.fillStyle = '#fff'; ctx.fillText(names[m] || m, p[0] + 11 * dpr, p[1]); }
+  });
+}
+(() => {
+  const cv = el.markerCv;
+  const pos = (e) => { const r = cv.getBoundingClientRect(), d = cv.width / r.width; return [(e.clientX - r.left) * d, (e.clientY - r.top) * d]; };
+  cv.addEventListener('pointerdown', (e) => {
+    const c = state.current; if (!c?.markers) return;
+    cv.setPointerCapture(e.pointerId);
+    const [x, y] = pos(e), f = markerFrame(), r = videoRect();
+    let best = -1, bd = 30 * (cv.width / cv.offsetWidth);
+    TR.MARKERS.forEach((m, i) => { const [mx, my] = TR.getPt(c.markers, f, i); const d = Math.hypot(r.x + mx * r.w - x, r.y + my * r.h - y); if (d < bd) { bd = d; best = i; } });
+    if (best >= 0) { stopPlayback(); state.markDrag = { m: best }; }
+  });
+  cv.addEventListener('pointermove', (e) => {
+    const c = state.current; if (!state.markDrag || !c?.markers) return;
+    const [x, y] = pos(e), r = videoRect(), f = markerFrame();
+    TR.setKey(c.markers, f, state.markDrag.m, Math.min(1, Math.max(0, (x - r.x) / r.w)), Math.min(1, Math.max(0, (y - r.y) / r.h)));
+    drawMarkers();
+  });
+  const up = () => { if (state.markDrag) { state.markDrag = null; drawMarkers(); updateMarkInfo(); persist(); } };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+})();
+el.markModeBtn.onclick = () => setMarkerMode(!state.markMode);
+el.markResetBtn.onclick = () => { const c = state.current; if (!c) return; c.markers = null; if (state.markMode) { ensureMarkers(); drawMarkers(); } updateMarkInfo(); persist(); };
+el.markTrackBtn.onclick = async () => {
+  const c = state.current; if (!c?.video) return;
+  if (!c.markers) { setMarkerMode(true); }
+  const from = markerFrame();
+  // every marker needs a starting position on this frame
+  for (let m = 0; m < TR.MARKERS.length; m++) if (!Number.isFinite(TR.getPt(c.markers, from, m)[0])) { ensureMarkers(); break; }
+  for (let m = 0; m < TR.MARKERS.length; m++) { const [x, y] = TR.getPt(c.markers, from, m); TR.setKey(c.markers, from, m, x, y); }
+  stopPlayback();
+  const v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(c.video);
+  await new Promise((res) => { v.onloadeddata = res; v.onerror = res; });
+  state.cancelImport = false; el.progress.hidden = false;
+  // forwards to the end, then backwards to the start
+  const total = Math.max(1, c.markers.count - 1);
+  let done = 0;
+  const prog = () => {
+    done++;
+    const pct = Math.round((done / total) * 100);
+    el.progressBar.style.width = pct + '%'; el.progressLabel.textContent = `${t('markTracking')} ${pct}%`;
+    return !state.cancelImport;
+  };
+  const ok = await TR.trackForward(v, c.markers, from, prog);
+  if (ok && from > 0) await TR.trackBackward(v, c.markers, from, prog);
+  URL.revokeObjectURL(v.src);
+  el.progress.hidden = true;
+  if (!state.cancelImport) toast(t('markDone'));
+  drawMarkers(); updateMarkInfo(); persist();
+};
+el.markApplyBtn.onclick = () => {
+  const c = state.current; if (!c?.markers) return;
+  // markers that were never placed on a frame are copied from the nearest placed frame
+  const mk = c.markers, M = TR.MARKERS.length;
+  for (let m = 0; m < M; m++) {
+    let last = null;
+    for (let f = 0; f < mk.count; f++) { const p = TR.getPt(mk, f, m); if (Number.isFinite(p[0])) last = p; else if (last) TR.setPt(mk, f, m, last[0], last[1]); }
+    last = null;
+    for (let f = mk.count - 1; f >= 0; f--) { const p = TR.getPt(mk, f, m); if (Number.isFinite(p[0])) last = p; else if (last) TR.setPt(mk, f, m, last[0], last[1]); }
+  }
+  pushUndo();
+  c.raw = TR.markersToRaw(mk, (el.refVideo.videoWidth || 9) / (el.refVideo.videoHeight || 16));
+  c.kind = 'body';
+  c.edits = null;
+  setMarkerMode(false);
+  rebuild(); alignToVideo(c);
+  toast(t('markApplied'), 4000);
+  persist();
+};
+
+// ---------- zooming the whole picture (video + rig together) ----------
+state.vt = { s: 1, x: 0, y: 0 };
+function applyViewTransform() { el.viewWrap.style.transform = `translate(${state.vt.x}px, ${state.vt.y}px) scale(${state.vt.s})`; }
+function resetViewTransform() { state.vt = { s: 1, x: 0, y: 0 }; applyViewTransform(); }
+viewer.onViewTransform = ({ k = 1, cx, cy, dx = 0, dy = 0 }) => {
+  const vt = state.vt, r = el.stage.getBoundingClientRect();
+  if (k !== 1 && cx !== undefined) {
+    const ns = Math.max(1, Math.min(8, vt.s * k)), kk = ns / vt.s;
+    const px = cx - r.left, py = cy - r.top;
+    vt.x = px - (px - vt.x) * kk; vt.y = py - (py - vt.y) * kk; vt.s = ns;
+  }
+  vt.x += dx; vt.y += dy;
+  // keep the picture covering the frame
+  vt.x = Math.min(0, Math.max(r.width * (1 - vt.s), vt.x)); vt.y = Math.min(0, Math.max(r.height * (1 - vt.s), vt.y));
+  applyViewTransform();
+};
+function setViewLock(on) {
+  state.lockView = on; viewer.lockToVideo = on;
+  el.lockViewBtn.classList.toggle('on', on);
+}
+el.lockViewBtn.onclick = () => { setViewLock(!state.lockView); toast(t(state.lockView ? 'viewLocked' : 'viewUnlocked')); };
+el.resetViewBtn.addEventListener('click', () => { resetViewTransform(); const c = state.current; if (c?.roto && c.raw?.hip) alignToVideo(c); });
+
 // whole-body position keys (shown when the hips are picked)
 for (const sl of [el.px, el.py, el.pz]) {
   sl.addEventListener('input', () => {
@@ -814,13 +1016,10 @@ for (const sl of [el.px, el.py, el.pz]) {
 
 // pick and drag joints directly in the 3D view
 const pickable = (i) => { const n = BONES[i][0]; return n.endsWith('ToeBase') ? n.replace('ToeBase', 'Foot') : n; };
-viewer.onPick = (i) => { el.boneSel.value = pickable(i); refresh(); };
+viewer.onPick = (i) => { selectJoint(BONES[i][0]); refresh(); };
 // grab a joint and move it (IK): the limb bends, the joint goes where you drag
-viewer.onPickJoint = (id) => { const b = ED.boneForJoint(id); if (b) { el.boneSel.value = b; refresh(); } };
-viewer.onJointDragStart = (id) => {
-  stopPlayback(); pushUndo();
-  const b = ED.boneForJoint(id); if (b) el.boneSel.value = b;
-};
+viewer.onPickJoint = (id) => { selectJoint(id); refresh(); };
+viewer.onJointDragStart = (id) => { stopPlayback(); pushUndo(); selectJoint(id); };
 viewer.onDragJoint = (id, cur, target) => {
   const c = state.current; if (!c?.edits || !state.solved?.world) return;
   ED.dragJoint(state.base, state.solved, c.edits, curFrame(), curSource(), id, cur, target, +el.falloff.value);

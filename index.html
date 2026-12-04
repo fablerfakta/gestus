@@ -35,8 +35,11 @@
         <div id="countdown" class="countdown" hidden>3</div>
         <div id="recBadge" class="rec-badge" hidden>REC</div>
       </div>
-      <video id="refVideo" class="ref-video" muted playsinline preload="auto" hidden></video>
-      <canvas id="view3d" class="view3d" hidden></canvas>
+      <div id="viewWrap" class="view-wrap">
+        <video id="refVideo" class="ref-video" muted playsinline preload="auto" hidden></video>
+        <canvas id="view3d" class="view3d" hidden></canvas>
+        <canvas id="markerCv" class="marker-cv" hidden></canvas>
+      </div>
       <canvas id="faceView" class="view3d" hidden></canvas>
       <canvas id="timeline" class="timeline" hidden></canvas>
       <div id="pickHint" class="pick-hint" hidden data-t="pickHint"></div>
@@ -53,13 +56,15 @@
       <input id="scrub" type="range" min="0" max="0" value="0" step="1" hidden>
       <span id="timeLabel" class="time"></span>
       <button id="refBtn" class="ghost small" type="button" data-t-aria="refVideo" hidden>🎞</button>
+      <button id="lockViewBtn" class="ghost small" type="button" data-t-aria="lockView" hidden>🔗</button>
       <button id="pointsBtn" class="ghost small on" type="button" data-t-aria="points">•••</button>
       <button id="resetViewBtn" class="ghost small" type="button" data-t-aria="resetView">⟲</button>
     </div>
 
     <section id="jointDock" class="dock" hidden>
       <div class="dock-row">
-        <select id="boneSel" aria-label="Joint"></select>
+        <select id="boneSel" aria-label="Joint" hidden></select>
+        <span id="jointName" class="active-joint"></span>
         <button id="prevPoseKey" class="ghost small" type="button" data-t-aria="prevKey">◀</button>
         <button id="nextPoseKey" class="ghost small" type="button" data-t-aria="nextKey">▶</button>
         <button id="delPoseKeyBtn" class="danger small" type="button" data-t-aria="delKeyHere">✕</button>
@@ -115,6 +120,19 @@
             <button id="delKeyBtn" class="danger small" type="button" data-t="delete"></button>
           </div>
         </div>
+      </details>
+      <details id="markSec" hidden>
+        <summary data-t="markers"></summary>
+        <p class="muted small" data-t="markerHint"></p>
+        <div class="row tight">
+          <button id="markModeBtn" class="small" type="button" data-t="markShow"></button>
+          <button id="markTrackBtn" class="ghost small" type="button" data-t="markTrack"></button>
+        </div>
+        <div class="row tight">
+          <button id="markApplyBtn" class="ghost small" type="button" data-t="markApply"></button>
+          <button id="markResetBtn" class="danger small" type="button" data-t="markReset"></button>
+        </div>
+        <p id="markInfo" class="muted small"></p>
       </details>
       <details id="lockSec">
         <summary data-t="locks"></summary>

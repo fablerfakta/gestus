@@ -20,7 +20,8 @@ export class Viewer {
   setSolved(solved) { this.solved = solved; this.frame = 0; this.draw(); }
 
   resize() {
-    const r = this.c.getBoundingClientRect();
+    // layout size (not affected by a zoom transform on the parent)
+    const r = { width: this.c.offsetWidth || this.c.getBoundingClientRect().width, height: this.c.offsetHeight || this.c.getBoundingClientRect().height };
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     this.c.width = Math.max(1, Math.round(r.width * dpr));
     this.c.height = Math.max(1, Math.round(r.height * dpr));
@@ -34,7 +35,7 @@ export class Viewer {
     const pts = new Map();
     let last = null, lastDist = 0, lastMid = null;
     let bone = null; // { i, start, moved, prev }
-    const px = (e) => { const r = this.c.getBoundingClientRect(); return [(e.clientX - r.left) * this.dpr, (e.clientY - r.top) * this.dpr]; };
+    const px = (e) => { const r = this.c.getBoundingClientRect(), k = this.c.width / (r.width || 1); return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
     this.c.addEventListener('pointerdown', (e) => {
       this.c.setPointerCapture(e.pointerId);
       pts.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY];
@@ -68,6 +69,17 @@ export class Viewer {
       }
       if (bone && bone.seg !== undefined && !bone.moved && Math.hypot(e.clientX - bone.start[0], e.clientY - bone.start[1]) < 5) return;
       bone = null;
+      if (this.lockToVideo && this.onViewTransform) {
+        // locked to the video: gestures zoom and move the whole picture (video and rig together)
+        if (pts.size === 1) { this.onViewTransform({ dx: e.clientX - last[0], dy: e.clientY - last[1] }); last = [e.clientX, e.clientY]; }
+        else if (pts.size === 2) {
+          const [a, b] = [...pts.values()];
+          const d = Math.hypot(a[0] - b[0], a[1] - b[1]), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          this.onViewTransform({ k: lastDist ? d / lastDist : 1, cx: mid[0], cy: mid[1], dx: lastMid ? mid[0] - lastMid[0] : 0, dy: lastMid ? mid[1] - lastMid[1] : 0 });
+          lastDist = d; lastMid = mid;
+        }
+        return;
+      }
       if (pts.size === 1 && (e.shiftKey || e.buttons === 2 || e.buttons === 4)) {
         // shift / right / middle mouse button: pan
         this.panX = (this.panX || 0) + (e.clientX - last[0]) * this.dpr;
@@ -101,7 +113,7 @@ export class Viewer {
     this.c.addEventListener('pointerup', up);
     this.c.addEventListener('pointercancel', up);
     this.c.addEventListener('contextmenu', (e) => e.preventDefault());
-    this.c.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom = Math.max(0.4, Math.min(6, this.zoom * Math.exp(-e.deltaY * 0.001))); this.draw(); }, { passive: false });
+    this.c.addEventListener('wheel', (e) => { e.preventDefault(); if (this.lockToVideo && this.onViewTransform) { this.onViewTransform({ k: Math.exp(-e.deltaY * 0.001), cx: e.clientX, cy: e.clientY }); return; } this.zoom = Math.max(0.4, Math.min(6, this.zoom * Math.exp(-e.deltaY * 0.001))); this.draw(); }, { passive: false });
     this.c.addEventListener('dblclick', () => this.resetView());
   }
 

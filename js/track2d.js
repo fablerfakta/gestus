@@ -131,6 +131,28 @@ export async function trackForward(video, mk, from, onProgress) {
   return true;
 }
 
+// Track backwards from frame `from` to the start (keys on earlier frames are respected).
+export async function trackBackward(video, mk, from, onProgress) {
+  const g = new FrameGrabber(video);
+  const M = MARKERS.length;
+  let prev = await g.grab(from / mk.fps);
+  const W = prev[0].w, H = prev[0].h;
+  for (let f = from - 1; f >= 0; f--) {
+    const cur = await g.grab(f / mk.fps);
+    for (let m = 0; m < M; m++) {
+      const key = mk.keys[`${f}:${m}`];
+      if (key) { setPt(mk, f, m, key[0], key[1]); continue; }
+      const [x0, y0] = getPt(mk, f + 1, m);
+      if (!Number.isFinite(x0)) continue;
+      const [x, y] = lkTrack(prev, cur, x0 * W, y0 * H);
+      setPt(mk, f, m, Math.min(1, Math.max(0, x / W)), Math.min(1, Math.max(0, y / H)));
+    }
+    prev = cur;
+    if (onProgress && onProgress(f) === false) return false;
+  }
+  return true;
+}
+
 // Turn 2D markers into a body recording (landmarks in the image plane, for the normal pipeline).
 export function markersToRaw(mk, aspect) {
   const M = MARKERS.length, n = mk.count;
