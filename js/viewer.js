@@ -1,0 +1,137 @@
+// Gestus – lightweight 3D skeleton viewer on a 2D canvas (no libraries).
+import { BONES, BONE_INDEX, fk, q, v } from './solver.js';
+
+const SIDE = (name) => (name.startsWith('Left') ? 'L' : name.startsWith('Right') ? 'R' : 'C');
+const COLORS = { L: '#f2b84b', R: '#5fc3d6', C: '#efe8dc' };
+
+export class Viewer {
+  constructor(canvas) {
+    this.c = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.yaw = -0.5; this.pitch = 0.15; this.zoom = 1;
+    this.solved = null; this.frame = 0; this.showPoints = true;
+    this._bindInput();
+    this._resize = () => this.resize();
+    window.addEventListener('resize', this._resize);
+    this.resize();
+  }
+
+  setSolved(solved) { this.solved = solved; this.frame = 0; this.draw(); }
+
+  resize() {
+    const r = this.c.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.c.width = Math.max(1, Math.round(r.width * dpr));
+    this.c.height = Math.max(1, Math.round(r.height * dpr));
+    this.dpr = dpr;
+    this.draw();
+  }
+
+  resetView() { this.yaw = -0.5; this.pitch = 0.15; this.zoom = 1; this.draw(); }
+
+  _bindInput() {
+    const pts = new Map();
+    let last = null, lastDist = 0;
+    this.c.addEventListener('pointerdown', (e) => { this.c.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; });
+    this.c.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 1) {
+        const dx = e.clientX - last[0], dy = e.clientY - last[1];
+        last = [e.clientX, e.clientY];
+        this.yaw += dx * 0.01;
+        this.pitch = Math.max(-1.3, Math.min(1.3, this.pitch + dy * 0.01));
+      } else if (pts.size === 2) {
+        const [a, b] = [...pts.values()];
+        const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (lastDist) this.zoom = Math.max(0.4, Math.min(4, this.zoom * d / lastDist));
+        lastDist = d;
+      }
+      this.draw();
+    });
+    const up = (e) => { pts.delete(e.pointerId); lastDist = 0; if (pts.size === 1) last = [...pts.values()][0]; };
+    this.c.addEventListener('pointerup', up);
+    this.c.addEventListener('pointercancel', up);
+    this.c.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom = Math.max(0.4, Math.min(4, this.zoom * Math.exp(-e.deltaY * 0.001))); this.draw(); }, { passive: false });
+    this.c.addEventListener('dblclick', () => this.resetView());
+  }
+
+  _project(p) {
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    const x0 = p[0] - this.target[0], y0 = p[1] - this.target[1], z0 = p[2] - this.target[2];
+    const x1 = cy * x0 + sy * z0, z1 = -sy * x0 + cy * z0;
+    const y2 = cp * y0 - sp * z1, z2 = sp * y0 + cp * z1;
+    const dist = 4;
+    const f = (Math.min(this.c.width, this.c.height) * 1.9 * this.zoom) / (dist - z2);
+    return [this.c.width / 2 + x1 * f, this.c.height * 0.55 - y2 * f, z2];
+  }
+
+  draw() {
+    const { ctx, c } = this;
+    ctx.clearRect(0, 0, c.width, c.height);
+    this.target = [0, 0.85, 0];
+    // floor grid
+    ctx.lineWidth = 1 * this.dpr;
+    ctx.strokeStyle = 'rgba(239,232,220,0.12)';
+    for (let i = -4; i <= 4; i++) {
+      const a = this._project([i * 0.25, 0, -1]), b = this._project([i * 0.25, 0, 1]);
+      const d = this._project([-1, 0, i * 0.25]), e = this._project([1, 0, i * 0.25]);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.moveTo(d[0], d[1]); ctx.lineTo(e[0], e[1]); ctx.stroke();
+    }
+    // facing arrow
+    const fa = this._project([0, 0, 0.35]), fb = this._project([0, 0, 0.55]);
+    ctx.strokeStyle = 'rgba(242,184,75,0.35)'; ctx.lineWidth = 2 * this.dpr;
+    ctx.beginPath(); ctx.moveTo(fa[0], fa[1]); ctx.lineTo(fb[0], fb[1]); ctx.stroke();
+
+    const S = this.solved;
+    if (!S) return;
+    const f = Math.max(0, Math.min(this.frame | 0, S.world.length - 1));
+    const W = S.world[f];
+    const pos = fk(W, S.offsets, S.roots[f]);
+
+    if (this.showPoints && S.frames) {
+      ctx.fillStyle = 'rgba(239,232,220,0.28)';
+      const P = S.frames[f], r = S.roots[f];
+      for (let i = 11; i < 33; i++) {
+        const p = this._project(v.add(P[i], r));
+        ctx.beginPath(); ctx.arc(p[0], p[1], 2.2 * this.dpr, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    const segs = [];
+    BONES.forEach(([name, parent], i) => { if (parent) segs.push([pos[BONE_INDEX[parent]], pos[i], name]); });
+    for (const [name, end] of Object.entries(S.ends)) {
+      const i = BONE_INDEX[name];
+      segs.push([pos[i], v.add(pos[i], q.rotate(W[i], end)), name]);
+    }
+    const proj = segs.map(([a, b, n]) => [this._project(a), this._project(b), n]);
+    proj.sort((s1, s2) => (s1[0][2] + s1[1][2]) - (s2[0][2] + s2[1][2]));
+    ctx.lineCap = 'round';
+    for (const [a, b, n] of proj) {
+      ctx.strokeStyle = COLORS[SIDE(n)];
+      ctx.lineWidth = (n === 'Head' ? 9 : 5) * this.dpr;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+    ctx.fillStyle = '#1b1712';
+    for (const p of pos) {
+      const s = this._project(p);
+      ctx.beginPath(); ctx.arc(s[0], s[1], 2.5 * this.dpr, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+
+// Draw MediaPipe 2D landmarks over the camera image.
+const LINKS = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28], [27, 29], [29, 31], [27, 31], [28, 30], [30, 32], [28, 32], [15, 19], [16, 20], [0, 7], [0, 8]];
+export function drawOverlay(ctx, lms, w, h) {
+  ctx.clearRect(0, 0, w, h);
+  if (!lms) return;
+  ctx.lineWidth = Math.max(2, w / 220);
+  ctx.lineCap = 'round';
+  for (const [a, b] of LINKS) {
+    const A = lms[a], B = lms[b];
+    if ((A.visibility ?? 1) < 0.3 || (B.visibility ?? 1) < 0.3) continue;
+    const side = a % 2 === 1 && b % 2 === 1 ? 'L' : a % 2 === 0 && b % 2 === 0 && a > 10 ? 'R' : 'C';
+    ctx.strokeStyle = COLORS[side];
+    ctx.beginPath(); ctx.moveTo(A.x * w, A.y * h); ctx.lineTo(B.x * w, B.y * h); ctx.stroke();
+  }
+}

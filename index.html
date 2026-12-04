@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gestus – Expressive motion capture in your pocket</title>
+  <meta name="description" content="Capture, refine and retime your motion – then send it straight to Unity.">
+  <meta name="theme-color" content="#1b1712">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/mark.svg" alt="" class="mark" width="34" height="34">
+      <div>
+        <h1>Gestus</h1>
+        <p class="tagline" data-t="tagline">Expressive motion capture in your pocket</p>
+      </div>
+    </div>
+    <button id="langBtn" class="ghost small" type="button">EN</button>
+  </header>
+
+  <main>
+    <section id="stage" class="stage">
+      <div id="intro" class="intro">
+        <h2 data-t="introTitle"></h2>
+        <p data-t="introBody"></p>
+      </div>
+      <div id="cam" class="cam" hidden>
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div id="countdown" class="countdown" hidden>3</div>
+        <div id="recBadge" class="rec-badge" hidden>REC</div>
+      </div>
+      <canvas id="view3d" class="view3d" hidden></canvas>
+      <div id="status" class="status" hidden></div>
+      <div id="progress" class="progress" hidden>
+        <div class="bar"><div id="progressBar"></div></div>
+        <span id="progressLabel"></span>
+        <button id="cancelBtn" class="ghost small" type="button" data-t="cancel"></button>
+      </div>
+    </section>
+
+    <div id="transport" class="transport" hidden>
+      <button id="playBtn" class="icon" type="button" data-state="play" aria-label="Play"></button>
+      <input id="scrub" type="range" min="0" max="0" value="0" step="1">
+      <span id="timeLabel" class="time"></span>
+      <button id="pointsBtn" class="ghost small on" type="button" data-t-aria="points">•••</button>
+      <button id="resetViewBtn" class="ghost small" type="button" data-t-aria="resetView">⟲</button>
+    </div>
+
+    <section class="controls">
+      <div class="row">
+        <button id="camBtn" type="button" data-t="camOn"></button>
+        <button id="flipBtn" class="ghost" type="button" data-t="flip" disabled></button>
+        <button id="recBtn" class="rec" type="button" data-t="record" disabled></button>
+      </div>
+      <div class="row">
+        <button id="importBtn" class="ghost" type="button" data-t="importVideo"></button>
+        <input id="fileIn" type="file" accept="video/*" hidden>
+        <button id="sampleBtn" class="ghost" type="button" data-t="sample"></button>
+      </div>
+      <div class="row settings">
+        <label><span data-t="quality"></span>
+          <select id="quality">
+            <option value="lite" data-t="qLite"></option>
+            <option value="full" data-t="qFull"></option>
+            <option value="heavy" data-t="qHeavy"></option>
+          </select>
+        </label>
+        <label><span data-t="countdown"></span>
+          <select id="countSel">
+            <option value="0" data-t="off"></option>
+            <option value="3">3 s</option>
+            <option value="5">5 s</option>
+            <option value="10">10 s</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section id="takePanel" class="panel" hidden>
+      <label class="field"><span data-t="name"></span><input id="takeName" type="text" maxlength="60"></label>
+      <label class="field"><span><span data-t="smoothing"></span> <b id="smoothVal">50</b></span>
+        <input id="smooth" type="range" min="0" max="100" value="50"></label>
+      <div class="row settings">
+        <label><span data-t="fps"></span>
+          <select id="fpsSel"><option>24</option><option selected>30</option><option>60</option></select>
+        </label>
+      </div>
+      <label class="check"><input id="rootXZ" type="checkbox" checked> <span data-t="rootXZ"></span></label>
+      <label class="check"><input id="rootY" type="checkbox" checked> <span data-t="rootY"></span></label>
+      <div class="row">
+        <button id="expUnity" type="button" data-t="exportUnity"></button>
+        <button id="expBvh" class="ghost" type="button" data-t="exportBvh"></button>
+      </div>
+      <p class="muted small" data-t="soon"></p>
+      <button id="delBtn" class="danger small" type="button" data-t="delete"></button>
+    </section>
+
+    <section class="panel">
+      <h3 data-t="library"></h3>
+      <div id="library" class="library"></div>
+    </section>
+
+    <details class="panel">
+      <summary data-t="unityTitle"></summary>
+      <ol>
+        <li data-t="unity1"></li>
+        <li data-t="unity2"></li>
+        <li data-t="unity3"></li>
+        <li data-t="unity4"></li>
+      </ol>
+      <a class="button ghost" href="unity/GestusImporter.cs" download data-t="downloadScript"></a>
+    </details>
+
+    <details class="panel">
+      <summary data-t="tips"></summary>
+      <ul>
+        <li data-t="tip1"></li><li data-t="tip2"></li><li data-t="tip3"></li><li data-t="tip4"></li>
+      </ul>
+    </details>
+  </main>
+
+  <footer>
+    <p data-t="privacy"></p>
+    <p>Fabler &amp; Fakta Studio · <a href="NOTICES.md">Licenses</a></p>
+  </footer>
+
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

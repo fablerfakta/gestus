@@ -1,0 +1,74 @@
+// Gestus – UI texts (Swedish / English)
+export const TEXT = {
+  sv: {
+    tagline: 'Expressive motion capture in your pocket',
+    introTitle: 'Fånga en rörelse',
+    introBody: 'Ställ telefonen stadigt, gå bakåt tills hela kroppen syns och tryck på Spela in. Allt räknas ut i telefonen – ingen video lämnar enheten.',
+    camOn: 'Starta kamera', camOff: 'Stäng kamera', flip: 'Vänd kamera',
+    record: 'Spela in', stop: 'Stoppa', importVideo: 'Importera video', sample: 'Prova exempel',
+    quality: 'Spårning', qLite: 'Snabb', qFull: 'Standard', qHeavy: 'Noggrann',
+    countdown: 'Nedräkning', off: 'Av',
+    loadingModel: 'Laddar spårningsmodell…', modelFail: 'Kunde inte ladda spårningen. Kontrollera internetanslutningen och försök igen.',
+    camFail: 'Kameran gick inte att starta. Ge appen tillgång till kameran och försök igen.',
+    noBody: 'Ingen kropp syns', bodyOk: 'Kroppen syns',
+    analysing: 'Analyserar video', cancel: 'Avbryt',
+    tooShort: 'Inspelningen blev för kort, eller ingen kropp syntes.',
+    take: 'Tagning', name: 'Namn', smoothing: 'Utjämning', fps: 'Bildrutor/s',
+    rootXZ: 'Förflyttning i sidled', rootY: 'Upp/ner (hopp, sitta)',
+    exportUnity: 'Exportera till Unity', exportBvh: 'Exportera BVH (Blender)',
+    delete: 'Radera', confirmDelete: 'Radera tagningen?',
+    library: 'Dina tagningar', empty: 'Inga tagningar ännu.', frames: 'rutor',
+    unityTitle: 'Så kommer rörelsen in i Unity',
+    unity1: 'Ladda ner importskriptet och lägg det i en mapp som heter Editor i ditt Unity-projekt (t.ex. Assets/Gestus/Editor/).',
+    unity2: 'Exportera din tagning till Unity och lägg .json-filen i Assets.',
+    unity3: 'Öppna Tools → Gestus → Importera rörelse, välj filen och din Humanoid-figur och tryck Skapa animation.',
+    unity4: 'Du får en .anim-fil som fungerar på alla Humanoid-figurer.',
+    downloadScript: 'Ladda ner GestusImporter.cs',
+    tips: 'Tips för bra inspelning', tip1: 'Hela kroppen i bild, från huvud till fötter.', tip2: 'Jämnt ljus och kläder som syns mot bakgrunden.', tip3: 'Stå still en sekund i början och slutet.', tip4: 'Rörelser rakt mot kameran blir osäkrare än i sidled.',
+    privacy: 'All analys sker i din telefon. Video och rörelser sparas bara på den här enheten.',
+    play: 'Spela', pause: 'Paus', resetView: 'Återställ vy', points: 'Visa spårpunkter',
+    saved: 'Sparad', soon: 'Kommer snart: tidslinje, timing, nyckelrutor och låsning av händer och fötter.',
+  },
+  en: {
+    tagline: 'Expressive motion capture in your pocket',
+    introTitle: 'Capture a motion',
+    introBody: 'Put your phone somewhere steady, step back until your whole body is visible and tap Record. Everything is computed on the phone – no video leaves the device.',
+    camOn: 'Start camera', camOff: 'Stop camera', flip: 'Flip camera',
+    record: 'Record', stop: 'Stop', importVideo: 'Import video', sample: 'Try example',
+    quality: 'Tracking', qLite: 'Fast', qFull: 'Standard', qHeavy: 'Accurate',
+    countdown: 'Countdown', off: 'Off',
+    loadingModel: 'Loading tracking model…', modelFail: 'Could not load tracking. Check your internet connection and try again.',
+    camFail: 'The camera could not start. Allow camera access and try again.',
+    noBody: 'No body visible', bodyOk: 'Body visible',
+    analysing: 'Analysing video', cancel: 'Cancel',
+    tooShort: 'The recording was too short, or no body was visible.',
+    take: 'Take', name: 'Name', smoothing: 'Smoothing', fps: 'Frames/s',
+    rootXZ: 'Sideways travel', rootY: 'Up/down (jumps, sitting)',
+    exportUnity: 'Export to Unity', exportBvh: 'Export BVH (Blender)',
+    delete: 'Delete', confirmDelete: 'Delete this take?',
+    library: 'Your takes', empty: 'No takes yet.', frames: 'frames',
+    unityTitle: 'Getting the motion into Unity',
+    unity1: 'Download the importer script and put it in a folder called Editor in your Unity project (e.g. Assets/Gestus/Editor/).',
+    unity2: 'Export your take to Unity and put the .json file in Assets.',
+    unity3: 'Open Tools → Gestus → Import motion, pick the file and your Humanoid character and press Create animation.',
+    unity4: 'You get an .anim file that works on any Humanoid character.',
+    downloadScript: 'Download GestusImporter.cs',
+    tips: 'Tips for a good recording', tip1: 'Whole body in frame, head to feet.', tip2: 'Even light and clothes that stand out from the background.', tip3: 'Stand still for a second at the start and end.', tip4: 'Motion straight towards the camera is less reliable than sideways.',
+    privacy: 'All analysis happens on your phone. Video and motion are only stored on this device.',
+    play: 'Play', pause: 'Pause', resetView: 'Reset view', points: 'Show tracking points',
+    saved: 'Saved', soon: 'Coming soon: timeline, timing, keyframes and hand/foot locking.',
+  },
+};
+
+let lang = (() => {
+  try { const s = localStorage.getItem('gestus.lang'); if (s) return s; } catch {}
+  return (navigator.language || 'en').toLowerCase().startsWith('sv') ? 'sv' : 'en';
+})();
+export const getLang = () => lang;
+export function setLang(l) { lang = l; try { localStorage.setItem('gestus.lang', l); } catch {} apply(); }
+export const t = (k) => TEXT[lang][k] ?? TEXT.en[k] ?? k;
+export function apply(root = document) {
+  document.documentElement.lang = lang;
+  root.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
+  root.querySelectorAll('[data-t-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.tAria)); el.title = t(el.dataset.tAria); });
+}
