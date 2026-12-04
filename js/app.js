@@ -157,14 +157,17 @@ async function getTracker() {
 function detectHands(source, stepMs, poseImg) {
   state.tsCounter += Math.max(1, Math.round(stepMs));
   let out = null;
-  state.handLm.detectForVideo(source, state.tsCounter, (r) => { out = readHands(r, poseImg); });
+  const r = state.handLm.detectForVideo(source, state.tsCounter);
+  if (r) out = readHands(r, poseImg);
   return out;
 }
 
 function detectFace(source, stepMs) {
   state.tsCounter += Math.max(1, Math.round(stepMs));
   let out = null;
-  state.faceLm.detectForVideo(source, state.tsCounter, (r) => { out = readFaceResult(r); });
+  // Face/Hand Landmarker return their result directly (no callback form)
+  const r = state.faceLm.detectForVideo(source, state.tsCounter);
+  if (r) out = readFaceResult(r);
   return out;
 }
 function detectAny(src, ms) {

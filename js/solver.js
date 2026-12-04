@@ -241,11 +241,20 @@ export function solveFrame(P, opts = {}) {
   W[BONE_INDEX.LeftArm] = lua; W[BONE_INDEX.LeftForeArm] = lfa;
   W[BONE_INDEX.RightArm] = rua; W[BONE_INDEX.RightForeArm] = rfa;
 
-  // hands: primary towards knuckles, secondary index - pinky (forward in T-pose)
-  const lh = q.mul(q.frame(v.sub(v.mid(P[19], P[17]), P[15]), v.sub(P[19], P[17])), q.inv(q.frame(X, Z)));
-  const rh = q.mul(q.frame(v.sub(v.mid(P[20], P[18]), P[16]), v.sub(P[20], P[18])), q.inv(q.frame(NX, Z)));
-  W[BONE_INDEX.LeftHand] = q.slerp(lfa, lh, handWeight);
-  W[BONE_INDEX.RightHand] = q.slerp(rfa, rh, handWeight);
+  // hands: the pointing direction is blended with the forearm (calmer wrist),
+  // but the twist always comes from the hand itself (index - pinky), never from the forearm
+  const hand = (wrist, index, pinky, foreArm, restDir) => {
+    const measured = v.norm(v.sub(v.mid(index, pinky), wrist));
+    const fore = q.rotate(foreArm, restDir);
+    const dir = v.norm(v.lerp(fore, measured, handWeight));
+    // if the knuckle line is (almost) along the hand, fall back to the forearm's side axis
+    const side = v.perp(v.norm(v.sub(index, pinky)), dir), fb = v.perp(q.rotate(foreArm, Z), dir);
+    const w = Math.min(1, Math.max(0, (v.len(side) - 0.25) / 0.35));
+    const sideMix = v.add(v.scale(v.norm(fb), 1 - w), v.scale(v.norm(side), w));
+    return q.mul(q.frame(dir, sideMix), q.inv(q.frame(restDir, Z)));
+  };
+  W[BONE_INDEX.LeftHand] = hand(P[15], P[19], P[17], lfa, X);
+  W[BONE_INDEX.RightHand] = hand(P[16], P[20], P[18], rfa, NX);
 
   if (opts.upper) {
     for (const n of ['LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase']) W[BONE_INDEX[n]] = q.id();

@@ -461,9 +461,17 @@ namespace FablerFakta.Gestus
 
         void Hand(Transform hand, Transform lower, Vector3 wrist, Vector3 index, Vector3 pinky)
         {
+            // direction: blend of forearm and hand (calmer wrist); twist: always from the hand itself
             Quaternion restFrame = Quaternion.LookRotation(restDir[lower], Vector3.forward);
-            Quaternion target = Quaternion.LookRotation((index + pinky) * 0.5f - wrist, index - pinky) * Quaternion.Inverse(restFrame) * restWorld[hand];
-            hand.rotation = Quaternion.Slerp(hand.rotation, target, 0.6f);
+            Vector3 fore = (hand.position - lower.position).normalized;
+            Vector3 measured = ((index + pinky) * 0.5f - wrist).normalized;
+            Vector3 dir = Vector3.Lerp(fore, measured, 0.6f).normalized;
+            // if the knuckle line is (almost) along the hand, fall back to the hand's current side axis
+            Vector3 side = Vector3.ProjectOnPlane((index - pinky).normalized, dir);
+            Vector3 fb = Vector3.ProjectOnPlane(hand.rotation * Quaternion.Inverse(restWorld[hand]) * (restFrame * Vector3.up), dir).normalized;
+            float w = Mathf.Clamp01((side.magnitude - 0.25f) / 0.35f);
+            Vector3 sideMix = fb * (1f - w) + side.normalized * w;
+            hand.rotation = Quaternion.LookRotation(dir, sideMix) * Quaternion.Inverse(restFrame) * restWorld[hand];
         }
 
         static Vector3 BendDir(Vector3 a, Vector3 l, Vector3 fallback)
