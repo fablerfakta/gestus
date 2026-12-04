@@ -36,6 +36,7 @@
         <div id="recBadge" class="rec-badge" hidden>REC</div>
       </div>
       <canvas id="view3d" class="view3d" hidden></canvas>
+      <canvas id="faceView" class="view3d" hidden></canvas>
       <div id="status" class="status" hidden></div>
       <div id="progress" class="progress" hidden>
         <div class="bar"><div id="progressBar"></div></div>
@@ -53,6 +54,10 @@
     </div>
 
     <section class="controls">
+      <div class="seg" role="group">
+        <button id="modeBody" type="button" class="on" aria-pressed="true" data-t="modeBody"></button>
+        <button id="modeFace" type="button" aria-pressed="false" data-t="modeFace"></button>
+      </div>
       <div class="row">
         <button id="camBtn" type="button" data-t="camOn"></button>
         <button id="flipBtn" class="ghost" type="button" data-t="flip" disabled></button>
@@ -64,7 +69,7 @@
         <button id="sampleBtn" class="ghost" type="button" data-t="sample"></button>
       </div>
       <div class="row settings">
-        <label><span data-t="quality"></span>
+        <label id="qualityWrap"><span data-t="quality"></span>
           <select id="quality">
             <option value="lite" data-t="qLite"></option>
             <option value="full" data-t="qFull"></option>
@@ -91,11 +96,18 @@
           <select id="fpsSel"><option>24</option><option selected>30</option><option>60</option></select>
         </label>
       </div>
-      <label class="check"><input id="rootXZ" type="checkbox" checked> <span data-t="rootXZ"></span></label>
-      <label class="check"><input id="rootY" type="checkbox" checked> <span data-t="rootY"></span></label>
+      <div id="bodyOpts">
+        <label class="check"><input id="rootXZ" type="checkbox" checked> <span data-t="rootXZ"></span></label>
+        <label class="check"><input id="rootY" type="checkbox" checked> <span data-t="rootY"></span></label>
+      </div>
+      <div id="faceOpts" hidden>
+        <label class="check"><input id="swapLR" type="checkbox"> <span data-t="swapLR"></span></label>
+        <p class="muted small" data-t="faceHint"></p>
+      </div>
       <div class="row">
         <button id="expUnity" type="button" data-t="exportUnity"></button>
         <button id="expBvh" class="ghost" type="button" data-t="exportBvh"></button>
+        <button id="expCsv" class="ghost" type="button" data-t="exportCsv" hidden></button>
       </div>
       <p class="muted small" data-t="soon"></p>
       <button id="delBtn" class="danger small" type="button" data-t="delete"></button>
@@ -114,6 +126,7 @@
         <li data-t="unity3"></li>
         <li data-t="unity4"></li>
       </ol>
+      <p class="muted small" data-t="unityFace"></p>
       <a class="button ghost" href="unity/GestusImporter.cs" download data-t="downloadScript"></a>
     </details>
 

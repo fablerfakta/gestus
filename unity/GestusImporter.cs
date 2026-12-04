@@ -22,6 +22,10 @@ namespace FablerFakta.Gestus
         public int frameCount;
         public float[] landmarks; // frameCount * 33 * 3, MediaPipe world coords (x right, y down, z away from camera)
         public float[] root;      // frameCount * 3, same coords, relative to first frame
+        // face takes (format "gestus-face")
+        public string[] names;    // ARKit blendshape names
+        public float[] values;    // frameCount * names.Length, 0..1
+        public float[] headYawPitchRoll;
     }
 
     public class GestusImporterWindow : EditorWindow
@@ -41,7 +45,7 @@ namespace FablerFakta.Gestus
             EditorGUILayout.LabelField("Gestus – Expressive motion capture", EditorStyles.boldLabel);
             EditorGUILayout.Space();
             takeFile = (TextAsset)EditorGUILayout.ObjectField("Take (.gestus.json)", takeFile, typeof(TextAsset), false);
-            model = (GameObject)EditorGUILayout.ObjectField("Humanoid character", model, typeof(GameObject), true);
+            model = (GameObject)EditorGUILayout.ObjectField("Character", model, typeof(GameObject), true);
             rootXZ = EditorGUILayout.Toggle("Sideways travel", rootXZ);
             rootY = EditorGUILayout.Toggle("Up/down (jumps, sitting)", rootY);
             loop = EditorGUILayout.Toggle("Loop", loop);
@@ -67,9 +71,10 @@ namespace FablerFakta.Gestus
             }
             EditorGUILayout.Space();
             EditorGUILayout.HelpBox(
-                "The character must use a Humanoid rig (Model import settings → Rig → Animation Type: Humanoid). " +
-                "The new .anim is saved next to the take and works on any Humanoid character.\n\n" +
-                "Figuren måste ha en Humanoid-rigg. Den nya .anim-filen sparas bredvid tagningen och fungerar på alla Humanoid-figurer.",
+                "Body takes: the character must use a Humanoid rig (Rig → Animation Type: Humanoid). The clip works on any Humanoid character.\n" +
+                "Face takes: the character needs blendshapes with ARKit names (eyeBlinkLeft, jawOpen …). Use the clip on a separate Animator layer for the face.\n" +
+                "The new .anim is saved next to the take.\n\n" +
+                "Kropp: Humanoid-rigg krävs. Ansikte: blendshapes med ARKit-namn krävs. Den nya .anim-filen sparas bredvid tagningen.",
                 MessageType.Info);
         }
     }
@@ -79,6 +84,7 @@ namespace FablerFakta.Gestus
         public static string CreateClip(TextAsset file, GameObject model, bool rootXZ, bool rootY, bool loop)
         {
             var take = JsonUtility.FromJson<GestusTake>(file.text);
+            if (take != null && take.format == "gestus-face") return CreateFaceClip(file, take, model, loop);
             if (take == null || take.format != "gestus")
                 throw new Exception("This file is not a Gestus take. / Filen är ingen Gestus-tagning.");
             int n = take.frameCount;
@@ -154,19 +160,81 @@ namespace FablerFakta.Gestus
                 var settings = AnimationUtility.GetAnimationClipSettings(clip);
                 settings.loopTime = loop;
                 AnimationUtility.SetAnimationClipSettings(clip, settings);
-
-                string dir = Path.GetDirectoryName(AssetDatabase.GetAssetPath(file));
-                string baseName = file.name.EndsWith(".gestus") ? file.name.Substring(0, file.name.Length - 7) : file.name;
-                string path = AssetDatabase.GenerateUniqueAssetPath((dir + "/" + baseName + ".anim").Replace('\\', '/'));
-                AssetDatabase.CreateAsset(clip, path);
-                AssetDatabase.SaveAssets();
-                return path;
+                return SaveClip(clip, file);
             }
             finally
             {
                 handler?.Dispose();
                 UnityEngine.Object.DestroyImmediate(inst);
             }
+        }
+
+        static string SaveClip(AnimationClip clip, TextAsset file)
+        {
+            string dir = Path.GetDirectoryName(AssetDatabase.GetAssetPath(file));
+            string baseName = file.name.EndsWith(".gestus") ? file.name.Substring(0, file.name.Length - 7) : file.name;
+            string path = AssetDatabase.GenerateUniqueAssetPath((dir + "/" + baseName + ".anim").Replace('\\', '/'));
+            AssetDatabase.CreateAsset(clip, path);
+            AssetDatabase.SaveAssets();
+            return path;
+        }
+
+        // ---------- face: ARKit blendshapes -> SkinnedMeshRenderer blendShape curves ----------
+        static string Norm(string s)
+        {
+            var sb = new System.Text.StringBuilder(s.Length);
+            foreach (char c in s) if (char.IsLetterOrDigit(c)) sb.Append(char.ToLowerInvariant(c));
+            return sb.ToString();
+        }
+
+        static bool Matches(string blendShape, string arkit)
+        {
+            string b = Norm(blendShape), a = Norm(arkit);
+            if (b == a || b.EndsWith(a)) return true;
+            // eyeBlinkLeft -> eyeBlink_L style
+            string shortForm = arkit.EndsWith("Left") ? Norm(arkit.Substring(0, arkit.Length - 4)) + "l"
+                             : arkit.EndsWith("Right") ? Norm(arkit.Substring(0, arkit.Length - 5)) + "r" : null;
+            return shortForm != null && (b == shortForm || b.EndsWith(shortForm));
+        }
+
+        public static string CreateFaceClip(TextAsset file, GestusTake take, GameObject model, bool loop)
+        {
+            int n = take.frameCount, k = take.names?.Length ?? 0;
+            if (n < 2 || k == 0 || take.values == null || take.values.Length < n * k || take.fps <= 0)
+                throw new Exception("The face take is empty or damaged. / Ansiktstagningen är tom eller skadad.");
+
+            var anim = model.GetComponentInChildren<Animator>();
+            Transform root = anim != null ? anim.transform : model.transform;
+            var clip = new AnimationClip { frameRate = take.fps };
+            int matched = 0;
+            var used = new HashSet<string>();
+            foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var mesh = smr.sharedMesh;
+                if (mesh == null || mesh.blendShapeCount == 0) continue;
+                string path = AnimationUtility.CalculateTransformPath(smr.transform, root);
+                for (int s = 0; s < mesh.blendShapeCount; s++)
+                {
+                    string bs = mesh.GetBlendShapeName(s);
+                    int src = -1;
+                    for (int j = 0; j < k; j++) if (Matches(bs, take.names[j])) { src = j; break; }
+                    if (src < 0) continue;
+                    var curve = new AnimationCurve();
+                    for (int f = 0; f < n; f++) curve.AddKey(f / take.fps, take.values[f * k + src] * 100f);
+                    clip.SetCurve(path, typeof(SkinnedMeshRenderer), "blendShape." + bs, curve);
+                    matched++;
+                    used.Add(take.names[src]);
+                }
+            }
+            if (matched == 0)
+                throw new Exception("No ARKit-style blendshapes (eyeBlinkLeft, jawOpen …) were found on the character.\n" +
+                                    "Hittade inga blendshapes med ARKit-namn på figuren.");
+
+            var settings = AnimationUtility.GetAnimationClipSettings(clip);
+            settings.loopTime = loop;
+            AnimationUtility.SetAnimationClipSettings(clip, settings);
+            Debug.Log("Gestus: " + used.Count + " of " + k + " expressions matched (" + matched + " blendshape curves).");
+            return SaveClip(clip, file);
         }
 
         // MediaPipe world -> Unity (left-handed, Y up, character facing +Z)
