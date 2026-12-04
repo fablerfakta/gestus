@@ -21,7 +21,19 @@ body {
 
 .top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 8px; }
 .brand { display: flex; align-items: center; gap: 10px; }
-.mark { display: block; }
+.mark { display: block; border-radius: 10px; }
+.splash { position: fixed; inset: 0; z-index: 100; background: #0A0A0F; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  transition: opacity 0.4s ease; }
+.splash img { width: min(62vw, 300px); height: auto; border-radius: 28px; }
+.splash h1 { font-size: 2.4rem; margin-top: 10px; }
+.splash p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.splash.gone { opacity: 0; pointer-events: none; }
+.lang-seg { display: flex; margin-left: auto; margin-right: 10px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.lang-seg button { background: transparent; color: var(--muted); border: 0; border-radius: 0; padding: 6px 11px; font-size: 0.85rem; font-weight: 700; min-height: 0; }
+.lang-seg button.on { background: var(--amber); color: #1b1712; }
+.guide-text p { margin: 0 0 8px; }
+.guide-text ol { margin: 0 0 8px; padding-left: 20px; }
+.guide-text li { margin-bottom: 7px; }
 h1 { font: italic 600 1.6rem/1 Georgia, "Times New Roman", serif; margin: 0; letter-spacing: 0.01em; }
 .tagline { margin: 3px 0 0; color: var(--muted); font-size: 0.8rem; }
 h2 { font: italic 600 1.35rem/1.2 Georgia, serif; margin: 0 0 8px; }
@@ -191,6 +203,8 @@ body.menu-open { overflow: hidden; }
 .hub-btn i { font-style: normal; font-size: 1.1rem; transition: transform 0.15s; transform: rotate(-90deg); }
 .hub-btn[aria-expanded="true"] i { transform: none; }
 .sub { padding: 10px 2px 2px; }
+.hub-btn span { text-align: left; }
+.guide-text { font-size: 0.92rem; }
 
 /* transport inside the picture, just above the timeline */
 .stage .transport { position: absolute; left: 8px; right: 8px; bottom: 78px; z-index: 3; padding: 0; display: flex; align-items: center; gap: 4px; }

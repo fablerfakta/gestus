@@ -45,7 +45,7 @@ const el = {
   treadOpts: $('#treadOpts'), treadmill: $('#treadmill'), beltKmh: $('#beltKmh'), beltInfo: $('#beltInfo'), saveBar: $('#saveBar'), saveBtn: $('#saveBtn'), discardBtn: $('#discardBtn'), takeName: $('#takeName'), smooth: $('#smooth'), smoothVal: $('#smoothVal'), fpsSel: $('#fpsSel'),
   rootXZ: $('#rootXZ'), rootY: $('#rootY'), plant: $('#plant'), swapLR: $('#swapLR'), bodyOpts: $('#bodyOpts'), faceOpts: $('#faceOpts'),
   expUnity: $('#expUnity'), expBvh: $('#expBvh'), expCsv: $('#expCsv'), delBtn: $('#delBtn'),
-  library: $('#library'), langBtn: $('#langBtn'), toast: $('#toast'),
+  library: $('#library'), langSv: $('#langSv'), langEn: $('#langEn'), toast: $('#toast'),
 };
 
 const viewer = new Viewer(el.view);
@@ -605,6 +605,10 @@ for (const [btn, panel] of [['#openCamSet', '#camSet'], ['#openLibSet', '#libSet
   const b = $(btn), p = $(panel);
   b.onclick = () => { p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); };
 }
+document.querySelectorAll('#menu [data-open]').forEach((b) => {
+  const p = document.getElementById(b.dataset.open);
+  b.onclick = () => { p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); };
+});
 el.menuClose.onclick = el.menuBackdrop.onclick = () => openMenu(false);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openMenu(false); });
 el.library.addEventListener('click', (e) => { if (e.target.closest('.take-item')) openMenu(false); });
@@ -709,8 +713,15 @@ el.saveBtn.onclick = async () => {
   renderLibrary();
 };
 el.discardBtn.onclick = () => closeTake();
-el.langBtn.onclick = () => {
-  setLang(getLang() === 'sv' ? 'en' : 'sv'); el.langBtn.textContent = getLang() === 'sv' ? 'English' : 'Svenska';
+function markLang() {
+  el.langSv.classList.toggle('on', getLang() === 'sv'); el.langEn.classList.toggle('on', getLang() === 'en');
+  el.langSv.setAttribute('aria-pressed', String(getLang() === 'sv')); el.langEn.setAttribute('aria-pressed', String(getLang() === 'en'));
+}
+el.langSv.onclick = () => chooseLang('sv');
+el.langEn.onclick = () => chooseLang('en');
+function chooseLang(l) {
+  if (getLang() === l) return;
+  setLang(l); markLang();
   fillBones(); if (state.current) { fillLockParts(state.current.kind); drawTimeline(); }
   el.lockBtn.textContent = t(state.pendingLock === null ? 'lockFrom' : 'lockTo');
   renderLibrary();
@@ -1205,7 +1216,12 @@ try {
 } catch {}
 setMode(state.mode);
 apply();
-el.langBtn.textContent = getLang() === 'sv' ? 'English' : 'Svenska';
+markLang();
+// splash: show the icon big for a moment when the app opens
+{
+  const sp = document.getElementById('splash');
+  if (sp) setTimeout(() => { sp.classList.add('gone'); setTimeout(() => sp.remove(), 450); }, 1300);
+}
 try {
   state.facing = localStorage.getItem('gestus.facing') || 'user';
   el.camFps.value = localStorage.getItem('gestus.camFps') || '30';

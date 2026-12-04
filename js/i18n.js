@@ -70,6 +70,39 @@ export const TEXT = {
     treadmill: 'Gåband (gör om gång på band till gång framåt)', beltSpeed: 'Bandets hastighet km/h (tomt = mät automatiskt)', measured: 'Uppmätt',
     keepTake: 'Vill du behålla tagningen?', save: 'Spara', discard: 'Släng',
     saved: 'Sparad', soon: '',
+    guideTitle: 'Så gör du',
+    guideIntro: 'Tre korta guider: spela in en rörelse, animera den och rotoskopera en film. Vill du bara se hur det fungerar först? Tryck Prova exempel.',
+    gMocapT: '1. Spela in motion capture',
+    gMocap: '<p><b>Motion capture</b> betyder att kameran ser hur du rör dig och gör om det till en rigg – ett digitalt skelett som en figur i Unity eller Blender kan följa.</p><ol>'
+      + '<li><b>Välj läge.</b> Body Mode för hela kroppen, Upper Body Mode för överkroppen, Hand Mode för fingrarna och Face Mode för ansiktsuttryck.</li>'
+      + '<li><b>Ställ telefonen stadigt</b>, gärna lutad mot något. För hela kroppen behövs ungefär 2–3 meter avstånd så att du syns från huvud till fötter.</li>'
+      + '<li><b>Tryck Starta kamera</b> och vänta tills det står att kroppen, händerna eller ansiktet syns. Prickarna i bilden visar vad appen följer.</li>'
+      + '<li><b>Tryck Spela in.</b> Under nedräkningen hinner du ställa dig på plats. Stå still en sekund, gör rörelsen och stå still igen.</li>'
+      + '<li><b>Tryck Stoppa.</b> Appen räknar ut rörelsen och visar den på riggen.</li>'
+      + '<li><b>Spara eller släng.</b> Bara det du sparar hamnar i Dina sparade tagningar.</li></ol>'
+      + '<p class="muted small">Kort är bra: en rörelse per tagning är lättare att rätta och återanvända än en lång film.</p>',
+    gAnimT: '2. Animera det du har spelat in',
+    gAnim: '<p>Inspelningen är din <b>råanimation</b>. Nu gör du den till din egen: rätta det som blev fel, förstärk det som ska synas och ändra timingen.</p><ol>'
+      + '<li><b>Titta igenom.</b> ▷ spelar, ‖ pausar och □ går tillbaka till början. Dra i tidslinjen för att spola. Ett finger snurrar vyn, två fingrar zoomar och flyttar. ⟲ återställer vyn.</li>'
+      + '<li><b>Rätta en led.</b> Pausa på rätt ruta och tryck på leden i bilden – namnet, t.ex. Höger axelled, visas under bilden. Dra leden dit du vill, eller vrid med reglagen X, Y och Z.</li>'
+      + '<li><b>Det blir en nyckelruta.</b> Ändringen sparas som en prick i tidslinjen och tonas mjukt in och ut. <i>Utfas.</i> (utfasning) bestämmer över hur många rutor. ◀ Nyckel och Nyckel ▶ hoppar mellan dina nycklar.</li>'
+      + '<li><b>Fast eller squash &amp; stretch.</b> Fast håller armar och ben lika långa. Squash &amp; stretch låter dem töjas och tryckas ihop – bra för tecknad, överdriven rörelse.</li>'
+      + '<li><b>Flytta hela kroppen</b> genom att välja höften och dra, eller med reglagen Sida, Höjd och Djup.</li>'
+      + '<li><b>Ändra timingen</b> under Nyckelpositioner. Sätt + Nyckelposition på viktiga ögonblick, t.ex. där kastet släpps, och dra dem i tidslinjen: rörelsen mellan dem sträcks ut eller trycks ihop. Välj Övergång för mjuk start och inbromsning, Håll pose för en paus, och klipp bort början och slutet.</li>'
+      + '<li><b>Lås händer och fötter</b> när de ska stå still, t.ex. en hand mot ett bord eller en fot i marken.</li>'
+      + '<li><b>Ångra</b> med ↶ om något blev fel.</li>'
+      + '<li><b>Exportera.</b> I tagningens inställningar: Exportera till Unity eller BVH för Blender. Se Inställningar för hur du tar in filen.</li></ol>'
+      + '<p class="muted small">Animatörstips: tryck inte in för många nycklar. Rätta de viktigaste poserna först och låt inspelningen sköta resten.</p>',
+    gRotoT: '3. Rotoskopera – egen film eller importerad video',
+    gRoto: '<p><b>Rotoskopering</b> betyder att du lägger riggen över en film och ser till att den följer personen. Det fungerar precis likadant om du filmar själv i appen eller importerar en video.</p><ol>'
+      + '<li><b>Öppna ☰ → Inställningar → Rotoskopering / import.</b></li>'
+      + '<li><b>Välj rigg.</b> 3D-rigg ger en vanlig figur. 2D-rigg (platt, i lager) trycker ihop figuren i bildplanet med vänster sida framför och höger bakom – perfekt för cutout-animation i Blender.</li>'
+      + '<li><b>Filma eller importera.</b> Filma med kameran startar kameran: tryck Spela in och sedan Stoppa. Importera video låter dig välja en film från telefonen.</li>'
+      + '<li><b>Appen spårar filmen</b> och lägger riggen ovanpå. 🎞 tänder och släcker filmen bakom riggen.</li>'
+      + '<li><b>Passa in.</b> Nyp och dra för att zooma och flytta så att riggen ligger över personen. 🔗 låser riggen mot filmen så att de zoomas tillsammans.</li>'
+      + '<li><b>Sätt egna markörer</b> för bäst resultat. Under Markörer och spårning: tryck Visa markörer och dra dem till huvud, axlar, armbågar, händer, höfter, knän och fötter. Tryck Spåra härifrån så följer de filmen. Halkar en markör: spola dit, dra den rätt och spåra igen. Tryck sist Använd på riggen.</li>'
+      + '<li><b>Finjustera</b> enskilda leder i nyckelrutor precis som i guide 2.</li></ol>'
+      + '<p class="muted small">Hittar appen ingen person i filmen står riggen still, och du poserar den själv mot filmen ruta för ruta – klassisk rotoskopering.</p>',
   },
   en: {
     tagline: 'Expressive motion capture in your pocket',
@@ -132,7 +165,7 @@ export const TEXT = {
     keyPositions: 'Key positions',
     undo: 'Undo', trimIn: 'Trim start here', trimOut: 'Trim end here', timing: 'Timing',
     timingHint: 'Add time keys and drag them on the timeline to stretch or squash the motion between them. Hold pose freezes the motion here.',
-    addKey: '+ Time key', hold: 'Hold pose (frames)', slower: 'Slower', faster: 'Faster', resetTiming: 'Reset timing',
+    addKey: '+ Key position', hold: 'Hold pose (frames)', slower: 'Slower', faster: 'Faster', resetTiming: 'Reset timing',
     key: 'Key', ease: 'Transition into this key', easeLinear: 'Even', easeIn: 'Ease in', easeOut: 'Ease out', easeInOut: 'Ease in and out',
     joints: 'Joints and keyframes', jointHint: 'Pick a joint and rotate it with the sliders. The change becomes a keyframe on this frame and blends smoothly in and out.',
     joint: 'Joint', falloff: 'Falloff (frames)', prevKey: '◀ Key', nextKey: 'Key ▶', delKeyHere: 'Delete key',
@@ -141,6 +174,39 @@ export const TEXT = {
     treadmill: 'Treadmill (turn walking on a belt into walking forward)', beltSpeed: 'Belt speed km/h (empty = measure automatically)', measured: 'Measured',
     keepTake: 'Keep this take?', save: 'Save', discard: 'Discard',
     saved: 'Saved', soon: '',
+    guideTitle: 'How to',
+    guideIntro: 'Three short guides: record a motion, animate it and rotoscope a video. Just want to see how it works first? Tap Try example.',
+    gMocapT: '1. Record motion capture',
+    gMocap: '<p><b>Motion capture</b> means the camera sees how you move and turns it into a rig – a digital skeleton that a character in Unity or Blender can follow.</p><ol>'
+      + '<li><b>Choose a mode.</b> Body Mode for the whole body, Upper Body Mode for the upper body, Hand Mode for the fingers and Face Mode for facial expressions.</li>'
+      + '<li><b>Place the phone steadily</b>, ideally leaning against something. For the whole body you need about 2–3 metres so you are visible from head to feet.</li>'
+      + '<li><b>Tap Start camera</b> and wait until it says the body, hands or face is visible. The dots in the picture show what the app follows.</li>'
+      + '<li><b>Tap Record.</b> The countdown gives you time to get in place. Stand still for a second, do the motion and stand still again.</li>'
+      + '<li><b>Tap Stop.</b> The app works out the motion and shows it on the rig.</li>'
+      + '<li><b>Save or discard.</b> Only what you save ends up in Your saved takes.</li></ol>'
+      + '<p class="muted small">Short is good: one motion per take is easier to fix and reuse than one long video.</p>',
+    gAnimT: '2. Animate what you recorded',
+    gAnim: '<p>The recording is your <b>raw animation</b>. Now make it your own: fix what went wrong, push what should read, and change the timing.</p><ol>'
+      + '<li><b>Watch it.</b> ▷ plays, ‖ pauses and □ goes back to the start. Drag the timeline to scrub. One finger orbits the view, two fingers zoom and pan. ⟲ resets the view.</li>'
+      + '<li><b>Fix a joint.</b> Pause on the right frame and tap the joint in the picture – its name, e.g. Right shoulder joint, shows below the picture. Drag the joint where you want it, or turn it with the X, Y and Z sliders.</li>'
+      + '<li><b>It becomes a keyframe.</b> The change is stored as a dot in the timeline and blends smoothly in and out. <i>Falloff</i> sets over how many frames. ◀ Key and Key ▶ jump between your keys.</li>'
+      + '<li><b>Fixed or squash &amp; stretch.</b> Fixed keeps arms and legs the same length. Squash &amp; stretch lets them stretch and squash – great for cartoony, exaggerated motion.</li>'
+      + '<li><b>Move the whole body</b> by picking the hips and dragging, or with the Side, Height and Depth sliders.</li>'
+      + '<li><b>Change the timing</b> under Key positions. Add + Key position at important moments, e.g. where the throw is released, and drag them in the timeline: the motion between them is stretched or squeezed. Pick a Transition for soft starts and stops, Hold pose for a pause, and trim the start and end.</li>'
+      + '<li><b>Lock hands and feet</b> when they should stay put, e.g. a hand on a table or a foot on the ground.</li>'
+      + '<li><b>Undo</b> with ↶ if something went wrong.</li>'
+      + '<li><b>Export.</b> In the take settings: Export to Unity or BVH for Blender. See Settings for how to bring the file in.</li></ol>'
+      + '<p class="muted small">Animator tip: don\'t add too many keys. Fix the most important poses first and let the recording handle the rest.</p>',
+    gRotoT: '3. Rotoscope – your own video or an imported one',
+    gRoto: '<p><b>Rotoscoping</b> means laying the rig over a video and making it follow the person. It works exactly the same whether you film in the app or import a video.</p><ol>'
+      + '<li><b>Open ☰ → Settings → Rotoscoping / import.</b></li>'
+      + '<li><b>Choose a rig.</b> 3D rig gives a normal character. 2D rig (flat, in layers) flattens the figure into the picture plane with the left side in front and the right side behind – perfect for cutout animation in Blender.</li>'
+      + '<li><b>Film or import.</b> Film with the camera starts the camera: tap Record and then Stop. Import video lets you pick a video from your phone.</li>'
+      + '<li><b>The app tracks the video</b> and puts the rig on top. 🎞 shows and hides the video behind the rig.</li>'
+      + '<li><b>Line it up.</b> Pinch and drag to zoom and move so the rig sits over the person. 🔗 locks the rig to the video so they zoom together.</li>'
+      + '<li><b>Place your own markers</b> for the best result. Under Markers and tracking: tap Show markers and drag them to the head, shoulders, elbows, hands, hips, knees and feet. Tap Track from here and they follow the video. If a marker slips: scrub there, drag it right and track again. Finally tap Use on the rig.</li>'
+      + '<li><b>Fine-tune</b> single joints with keyframes just as in guide 2.</li></ol>'
+      + '<p class="muted small">If the app finds no person in the video, the rig stands still and you pose it yourself against the video frame by frame – classic rotoscoping.</p>',
   },
 };
 
@@ -154,5 +220,6 @@ export const t = (k) => TEXT[lang][k] ?? TEXT.en[k] ?? k;
 export function apply(root = document) {
   document.documentElement.lang = lang;
   root.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
+  root.querySelectorAll('[data-t-html]').forEach((el) => { el.innerHTML = t(el.dataset.tHtml); });
   root.querySelectorAll('[data-t-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.tAria)); el.title = t(el.dataset.tAria); });
 }
