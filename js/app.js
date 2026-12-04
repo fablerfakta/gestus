@@ -555,5 +555,14 @@ setMode(state.mode);
 apply();
 el.langBtn.textContent = getLang() === 'sv' ? 'EN' : 'SV';
 show('intro');
-renderLibrary();
+// one-time cleanup: remove takes that were stored automatically before Save/Discard existed
+(async () => {
+  try {
+    if (localStorage.getItem('gestus.cleanup1')) return;
+    const cutoff = Date.UTC(2026, 11, 4, 16, 40); // Save/Discard went live 2026-12-04 17:40 Swedish time
+    for (const tk of await listTakes()) if (tk.created < cutoff) await deleteTake(tk.id);
+    localStorage.setItem('gestus.cleanup1', '1');
+  } catch (e) { console.error(e); }
+  renderLibrary();
+})();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
