@@ -815,13 +815,15 @@ for (const sl of [el.px, el.py, el.pz]) {
 // pick and drag joints directly in the 3D view
 const pickable = (i) => { const n = BONES[i][0]; return n.endsWith('ToeBase') ? n.replace('ToeBase', 'Foot') : n; };
 viewer.onPick = (i) => { el.boneSel.value = pickable(i); refresh(); };
-viewer.onDragStart = () => { stopPlayback(); pushUndo(); };
-viewer.onDragBone = (i, R) => {
+// grab a joint and move it (IK): the limb bends, the joint goes where you drag
+viewer.onPickJoint = (id) => { const b = ED.boneForJoint(id); if (b) { el.boneSel.value = b; refresh(); } };
+viewer.onJointDragStart = (id) => {
+  stopPlayback(); pushUndo();
+  const b = ED.boneForJoint(id); if (b) el.boneSel.value = b;
+};
+viewer.onDragJoint = (id, cur, target) => {
   const c = state.current; if (!c?.edits || !state.solved?.world) return;
-  const name = pickable(i), o = curFrame(), s = curSource();
-  const W = state.solved.world[o];
-  const rot = ED.keyFromWorldRotation(state.base, c.edits, name, s, W, R);
-  ED.setPoseKey(c.edits, name, s, rot, +el.falloff.value);
+  ED.dragJoint(state.base, state.solved, c.edits, curFrame(), curSource(), id, cur, target, +el.falloff.value);
   refresh();
 };
 viewer.onDragEnd = () => persist();
@@ -890,3 +892,4 @@ show('intro');
   renderLibrary();
 })();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+if (location.search.includes('debug')) window.__gestus = { viewer, state };

@@ -267,3 +267,96 @@ export function keyFromWorldRotation(S, e, boneName, s, editedW, R) {
   } else d = q.mul(q.inv(base[b]), target);
   return quatToEulerYXZ(q.norm(d));
 }
+
+// ---------- moving joints directly (IK-style) ----------
+const CHILDREN = {};
+BONES.forEach(([n, p]) => { if (p) (CHILDREN[p] ||= []).push(n); });
+function descendants(name) { const out = [name]; for (const c of CHILDREN[name] || []) out.push(...descendants(c)); return out; }
+function rotateSubtree(W, name, R) { for (const n of descendants(name)) W[BONE_INDEX[n]] = q.mul(R, W[BONE_INDEX[n]]); }
+
+// Write pose keys so that the listed bones get exactly the world rotations in Wnew.
+export function keysFromWorld(S, e, s, Wnew, bones, falloff) {
+  const base = sampleBase(S, s).W;
+  for (const name of bones) {
+    const b = BONE_INDEX[name], parent = BONES[b][1];
+    let d;
+    if (parent) {
+      const pb = BONE_INDEX[parent];
+      d = q.mul(q.inv(q.mul(q.inv(base[pb]), base[b])), q.mul(q.inv(Wnew[pb]), Wnew[b]));
+    } else d = q.mul(q.inv(base[b]), Wnew[b]);
+    setPoseKey(e, name, s, quatToEulerYXZ(q.norm(d)), falloff);
+  }
+}
+
+// What happens when a joint is dragged. Joint ids are bone names, or 'end:Bone' for tips (head top, hand, toes).
+const DRAG = {
+  Hips: { move: true }, Spine: { move: true }, LeftUpLeg: { move: true }, RightUpLeg: { move: true },
+  Spine1: { rotate: 'Spine' }, Neck: { rotate: 'Spine1' }, Head: { rotate: 'Neck' }, 'end:Head': { rotate: 'Head' },
+  LeftArm: { rotate: 'Spine1' }, RightArm: { rotate: 'Spine1' },
+  LeftForeArm: { mid: 'LA' }, RightForeArm: { mid: 'RA' }, LeftHand: { end: 'LA' }, RightHand: { end: 'RA' },
+  'end:LeftHand': { rotate: 'LeftHand' }, 'end:RightHand': { rotate: 'RightHand' },
+  LeftLeg: { mid: 'LL' }, RightLeg: { mid: 'RL' }, LeftFoot: { end: 'LL' }, RightFoot: { end: 'RL' },
+  LeftToeBase: { rotate: 'LeftFoot' }, RightToeBase: { rotate: 'RightFoot' }, 'end:LeftToeBase': { rotate: 'LeftFoot' }, 'end:RightToeBase': { rotate: 'RightFoot' },
+};
+const CHAINS = { LA: ARMS.L, RA: ARMS.R, LL: LEGS.L, RL: LEGS.R };
+// which bone the sliders should show when a joint is grabbed
+export function boneForJoint(id) {
+  const d = DRAG[id]; if (!d) return null;
+  if (d.move) return 'Hips';
+  if (d.rotate) return d.rotate;
+  const c = CHAINS[d.mid || d.end];
+  return d.mid ? c.up : c.end;
+}
+
+// Move joint `id` to world point `target` on frame o (source frame s). Changes e (keys) in place.
+export function dragJoint(S, E, e, o, s, id, jointPos, target, falloff) {
+  const d = DRAG[id]; if (!d) return;
+  const W = E.world[o].slice(), root = E.roots[o];
+  const pos = fk(W, S.offsets, root);
+  if (d.move) {
+    // move the whole body, but keep the feet where they are (the legs bend)
+    const delta = v.sub(target, jointPos);
+    setRootKey(e, s, v.add(rootAt(e, s), delta), falloff);
+    const newRoot = v.add(root, delta);
+    for (const leg of [LEGS.L, LEGS.R]) {
+      twoBoneIK(W, S.offsets, newRoot, leg, pos[BONE_INDEX[leg.end]], q.rotate(W[BONE_INDEX.Hips], [0, 0, 1]));
+    }
+    keysFromWorld(S, e, s, W, [LEGS.L.up, LEGS.L.mid, LEGS.L.end, LEGS.R.up, LEGS.R.mid, LEGS.R.end], falloff);
+    return;
+  }
+  if (d.rotate) {
+    const base = pos[BONE_INDEX[d.rotate]];
+    const a = v.sub(jointPos, base), b = v.sub(target, base);
+    if (v.len(a) < 1e-5 || v.len(b) < 1e-5) return;
+    rotateSubtree(W, d.rotate, q.fromUnitVectors(v.norm(a), v.norm(b)));
+    keysFromWorld(S, e, s, W, [d.rotate], falloff);
+    return;
+  }
+  const chain = CHAINS[d.mid || d.end];
+  const iu = BONE_INDEX[chain.up], im = BONE_INDEX[chain.mid], ie = BONE_INDEX[chain.end];
+  const bones = [chain.up, chain.mid, chain.end];
+  if (d.end) {
+    twoBoneIK(W, S.offsets, root, chain, target, q.rotate(W[BONE_INDEX.Hips], [0, 0, 1]));
+  } else {
+    // move the elbow / knee, keeping the hand / foot where it is
+    const A = pos[iu], K = pos[im], Ep = pos[ie];
+    const l1 = v.len(v.sub(K, A)), l2 = v.len(v.sub(Ep, K));
+    const AE = v.sub(Ep, A);
+    const dd = Math.min(l1 + l2 - 1e-4, Math.max(Math.abs(l1 - l2) + 1e-4, v.len(AE)));
+    const dir = v.norm(AE);
+    let pole = v.perp(v.sub(target, A), dir);
+    if (v.len(pole) < 1e-5) return;
+    pole = v.norm(pole);
+    const aa = (l1 * l1 - l2 * l2 + dd * dd) / (2 * dd), h = Math.sqrt(Math.max(0, l1 * l1 - aa * aa));
+    const K2 = v.add(A, v.add(v.scale(dir, aa), v.scale(pole, h)));
+    const endRot = W[ie];
+    const r1 = q.fromUnitVectors(v.norm(v.sub(K, A)), v.norm(v.sub(K2, A)));
+    rotateSubtree(W, chain.up, r1);
+    const E1 = v.add(K2, q.rotate(r1, v.sub(Ep, K)));
+    const r2 = q.fromUnitVectors(v.norm(v.sub(E1, K2)), v.norm(v.sub(v.add(A, v.scale(dir, dd)), K2)));
+    rotateSubtree(W, chain.mid, r2);
+    W[ie] = endRot;
+    if (chain.toe) W[BONE_INDEX[chain.toe]] = endRot;
+  }
+  keysFromWorld(S, e, s, W, bones, falloff);
+}

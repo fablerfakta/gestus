@@ -40,28 +40,33 @@ export class Viewer {
       pts.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY];
       bone = null;
       if (this.editable && pts.size === 1) {
-        const hit = this.pickBone(...px(e));
-        if (hit >= 0) bone = { i: hit, start: [e.clientX, e.clientY], moved: false, prev: px(e) };
+        const [x, y] = px(e);
+        const j = this.pickJoint(x, y);
+        if (j) bone = { joint: j.id, startW: j.w, startP: [x, y], start: [e.clientX, e.clientY], moved: false };
+        else {
+          const hit = this.pickBone(x, y);
+          if (hit >= 0) bone = { seg: hit, start: [e.clientX, e.clientY], moved: false };
+        }
       }
     });
     this.c.addEventListener('pointermove', (e) => {
       if (!pts.has(e.pointerId)) return;
       pts.set(e.pointerId, [e.clientX, e.clientY]);
-      if (bone && pts.size === 1) {
-        if (!bone.moved && Math.hypot(e.clientX - bone.start[0], e.clientY - bone.start[1]) < 6) return;
-        if (!bone.moved) { bone.moved = true; this.onPick?.(bone.i); this.onDragStart?.(bone.i); }
-        // rotate the bone in the screen plane around its base joint
-        const base = this._segs.find((sg) => sg.owner === bone.i)?.a;
-        const p = px(e);
-        if (base) {
-          const a = Math.atan2(-(bone.prev[1] - base[1]), bone.prev[0] - base[0]);
-          const b = Math.atan2(-(p[1] - base[1]), p[0] - base[0]);
-          let d = b - a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
-          this.onDragBone?.(bone.i, q.axisAngle(this.viewAxis(), d));
-        }
-        bone.prev = p;
+      if (bone && bone.joint && pts.size === 1) {
+        if (!bone.moved && Math.hypot(e.clientX - bone.start[0], e.clientY - bone.start[1]) < 5) return;
+        if (!bone.moved) { bone.moved = true; this.onJointDragStart?.(bone.joint); }
+        // move the joint in the plane facing the camera
+        const [x, y] = px(e);
+        const f = this._scaleAt(bone.startW);
+        const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+        const right = [cy, 0, sy], up = [sp * sy, cp, -sp * cy];
+        const dx = (x - bone.startP[0]) / f, dy = -(y - bone.startP[1]) / f;
+        const target = v.add(bone.startW, v.add(v.scale(right, dx), v.scale(up, dy)));
+        const cur = this._joints?.find((jj) => jj.id === bone.joint)?.w || bone.startW;
+        this.onDragJoint?.(bone.joint, cur, target);
         return;
       }
+      if (bone && bone.seg !== undefined && !bone.moved && Math.hypot(e.clientX - bone.start[0], e.clientY - bone.start[1]) < 5) return;
       bone = null;
       if (pts.size === 1 && (e.shiftKey || e.buttons === 2 || e.buttons === 4)) {
         // shift / right / middle mouse button: pan
@@ -86,7 +91,11 @@ export class Viewer {
       this.draw();
     });
     const up = (e) => {
-      if (bone) { if (bone.moved) this.onDragEnd?.(bone.i); else this.onPick?.(bone.i); bone = null; }
+      if (bone) {
+        if (bone.joint) { if (bone.moved) this.onDragEnd?.(); else this.onPickJoint?.(bone.joint); }
+        else if (bone.seg !== undefined && !bone.moved) this.onPick?.(bone.seg);
+        bone = null;
+      }
       pts.delete(e.pointerId); lastDist = 0; lastMid = null; if (pts.size === 1) last = [...pts.values()][0];
     };
     this.c.addEventListener('pointerup', up);
@@ -112,6 +121,25 @@ export class Viewer {
   viewAxis() {
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
     return [-cp * sy, sp, cp * cy];
+  }
+
+  // pixels per meter at the depth of world point p
+  _scaleAt(p) {
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    const t = this.target || [0, 0.85, 0];
+    const x0 = p[0] - t[0], y0 = p[1] - t[1], z0 = p[2] - t[2];
+    const z1 = -sy * x0 + cy * z0, z2 = sp * y0 + cp * z1;
+    return (Math.min(this.c.width, this.c.height) * 1.9 * this.zoom * (this.zoomMul || 1)) / (4 - z2);
+  }
+
+  // nearest joint (or tip) to a canvas pixel position
+  pickJoint(x, y) {
+    let best = null, bd = 20 * (this.dpr || 1);
+    for (const j of this._joints || []) {
+      const d = Math.hypot(j.p[0] - x, j.p[1] - y);
+      if (d < bd) { bd = d; best = j; }
+    }
+    return best;
   }
 
   // nearest bone segment (owner bone index) to a canvas pixel position, or -1
@@ -195,6 +223,11 @@ export class Viewer {
     const proj = segs.map(([a, b, n, owner]) => [this._project(a), this._project(b), n, owner]);
     proj.sort((s1, s2) => (s1[0][2] + s1[1][2]) - (s2[0][2] + s2[1][2]));
     this._segs = proj.map(([pa, pb, , owner]) => ({ a: pa, b: pb, owner }));
+    this._joints = BONES.map(([name], i) => ({ id: name, w: pos[i], p: this._project(pos[i]) }));
+    for (const [name, end] of Object.entries(S.ends)) {
+      const i = BONE_INDEX[name], w = v.add(pos[i], q.rotate(W[i], end));
+      this._joints.push({ id: 'end:' + name, w, p: this._project(w) });
+    }
     ctx.lineCap = 'round';
     for (const [a, b, n, owner] of proj) {
       const hi = owner === this.highlight && this.highlight >= 0;
@@ -202,10 +235,11 @@ export class Viewer {
       ctx.lineWidth = (n === 'Head' ? 9 : hi ? 8 : 5) * this.dpr;
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
     }
-    ctx.fillStyle = '#1b1712';
     for (const p of pos) {
       const s = this._project(p);
-      ctx.beginPath(); ctx.arc(s[0], s[1], 2.5 * this.dpr, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1b1712';
+      ctx.beginPath(); ctx.arc(s[0], s[1], (this.editable ? 4.5 : 2.5) * this.dpr, 0, Math.PI * 2); ctx.fill();
+      if (this.editable) { ctx.strokeStyle = 'rgba(239,232,220,0.7)'; ctx.lineWidth = 1.2 * this.dpr; ctx.stroke(); }
     }
     if (S.hands) {
       for (const [side, bone] of [['L', 'LeftHand'], ['R', 'RightHand']]) {
