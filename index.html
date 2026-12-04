@@ -41,6 +41,19 @@
         <canvas id="markerCv" class="marker-cv" hidden></canvas>
       </div>
       <canvas id="faceView" class="view3d" hidden></canvas>
+      <div id="transport" class="transport" hidden>
+        <button id="playBtn" class="tbtn" type="button" aria-label="Play">▷</button>
+        <button id="stopBtn" class="tbtn" type="button" aria-label="Stop">□</button>
+        <button id="pauseBtn" class="tbtn" type="button" aria-label="Pause">‖</button>
+        <span id="timeLabel" class="time"></span>
+        <input id="scrub" type="range" min="0" max="0" value="0" step="1" hidden>
+        <span class="tspacer"></span>
+        <button id="undoBtn" class="tbtn" type="button" data-t-aria="undo">↶</button>
+        <button id="refBtn" class="tbtn" type="button" data-t-aria="refVideo" hidden>🎞</button>
+        <button id="lockViewBtn" class="tbtn" type="button" data-t-aria="lockView" hidden>🔗</button>
+        <button id="pointsBtn" class="tbtn on" type="button" data-t-aria="points">•••</button>
+        <button id="resetViewBtn" class="tbtn" type="button" data-t-aria="resetView">⟲</button>
+      </div>
       <canvas id="timeline" class="timeline" hidden></canvas>
       <div id="pickHint" class="pick-hint" hidden data-t="pickHint"></div>
       <div id="status" class="status" hidden></div>
@@ -51,15 +64,6 @@
       </div>
     </section>
 
-    <div id="transport" class="transport" hidden>
-      <button id="playBtn" class="icon" type="button" data-state="play" aria-label="Play"></button>
-      <input id="scrub" type="range" min="0" max="0" value="0" step="1" hidden>
-      <span id="timeLabel" class="time"></span>
-      <button id="refBtn" class="ghost small" type="button" data-t-aria="refVideo" hidden>🎞</button>
-      <button id="lockViewBtn" class="ghost small" type="button" data-t-aria="lockView" hidden>🔗</button>
-      <button id="pointsBtn" class="ghost small on" type="button" data-t-aria="points">•••</button>
-      <button id="resetViewBtn" class="ghost small" type="button" data-t-aria="resetView">⟲</button>
-    </div>
 
     <section id="jointDock" class="dock" hidden>
       <div class="dock-row">
@@ -85,14 +89,13 @@
     </section>
 
     <section id="editPanel" class="panel edit" hidden>
-      <div class="row tight">
-        <button id="undoBtn" class="ghost small" type="button" data-t="undo"></button>
-        <button id="trimInBtn" class="ghost small" type="button" data-t="trimIn"></button>
-        <button id="trimOutBtn" class="ghost small" type="button" data-t="trimOut"></button>
-      </div>
       <details open>
-        <summary data-t="timing"></summary>
+        <summary data-t="keyPositions"></summary>
         <p class="muted small" data-t="timingHint"></p>
+        <div class="row tight">
+          <button id="trimInBtn" class="ghost small" type="button" data-t="trimIn"></button>
+          <button id="trimOutBtn" class="ghost small" type="button" data-t="trimOut"></button>
+        </div>
         <div class="row tight">
           <button id="addKeyBtn" class="small" type="button" data-t="addKey"></button>
           <button id="holdBtn" class="ghost small" type="button" data-t="hold"></button>
@@ -184,6 +187,12 @@
           <select id="fpsSel"><option>24</option><option selected>30</option><option>60</option></select>
         </label>
       </div>
+      <label id="figWrap" class="field" hidden><span data-t="rigType"></span>
+        <select id="figSel">
+          <option value="3d" data-t="rig3d"></option>
+          <option value="2d" data-t="rig2d"></option>
+        </select>
+      </label>
       <div id="bodyOpts">
         <label class="check"><input id="rootXZ" type="checkbox" checked> <span data-t="rootXZ"></span></label>
         <label class="check"><input id="rootY" type="checkbox" checked> <span data-t="rootY"></span></label>
@@ -217,8 +226,10 @@
       <b data-t="menu"></b>
       <button id="menuClose" class="ghost small" type="button" aria-label="Close">✕</button>
     </div>
-    <section class="panel">
-      <h3 data-t="camSettings"></h3>
+    <section class="panel hub">
+      <h3 class="hub-title"><span class="gear" aria-hidden="true">⚙</span> <span data-t="settings"></span></h3>
+      <button id="openCamSet" class="hub-btn" type="button" aria-expanded="false"><span data-t="camSettings"></span><i>▾</i></button>
+      <div id="camSet" class="sub" hidden>
       <div class="row settings">
         <label><span data-t="camera"></span>
           <select id="facingSel">
@@ -247,18 +258,27 @@
           </select>
         </label>
       </div>
-    </section>
-    <section class="panel">
-      <h3 data-t="rotoTitle"></h3>
-      <p class="muted small" data-t="importHint"></p>
-      <div class="row">
-        <button id="importBtn" class="ghost" type="button" data-t="importVideo"></button>
-        <input id="fileIn" type="file" accept="video/*" hidden>
       </div>
-    </section>
-    <section class="panel">
-      <h3 data-t="library"></h3>
-      <div id="library" class="library"></div>
+      <button id="openLibSet" class="hub-btn" type="button" aria-expanded="false"><span data-t="library"></span><i>▾</i></button>
+      <div id="libSet" class="sub" hidden>
+        <div id="library" class="library"></div>
+      </div>
+      <button id="openRotoSet" class="hub-btn" type="button" aria-expanded="false"><span data-t="rotoImport"></span><i>▾</i></button>
+      <div id="rotoSet" class="sub" hidden>
+        <p class="muted small" data-t="rotoExplain"></p>
+        <label class="field"><span data-t="rigType"></span>
+          <select id="rotoFig">
+            <option value="3d" data-t="rig3d"></option>
+            <option value="2d" data-t="rig2d"></option>
+          </select>
+        </label>
+        <div class="row">
+          <button id="rotoCamBtn" type="button" data-t="rotoFilm"></button>
+          <button id="importBtn" class="ghost" type="button" data-t="importVideo"></button>
+          <input id="fileIn" type="file" accept="video/*" hidden>
+        </div>
+        <p class="muted small" data-t="importHint"></p>
+      </div>
     </section>
 
     <details class="panel">

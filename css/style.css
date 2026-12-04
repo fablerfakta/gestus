@@ -184,3 +184,18 @@ input[type=number] { font: inherit; color: var(--text); background: var(--panel)
 .drawer .panel:first-of-type { margin-top: 4px; }
 .drawer-foot { padding: 16px 4px 0; }
 body.menu-open { overflow: hidden; }
+
+.hub-title { display: flex; align-items: center; gap: 8px; }
+.gear { font-size: 1.25rem; color: var(--amber); }
+.hub-btn { width: 100%; justify-content: space-between; background: transparent; color: var(--text); border-color: var(--line); font-weight: 600; margin-top: 8px; }
+.hub-btn i { font-style: normal; font-size: 1.1rem; transition: transform 0.15s; transform: rotate(-90deg); }
+.hub-btn[aria-expanded="true"] i { transform: none; }
+.sub { padding: 10px 2px 2px; }
+
+/* transport inside the picture, just above the timeline */
+.stage .transport { position: absolute; left: 8px; right: 8px; bottom: 78px; z-index: 3; padding: 0; display: flex; align-items: center; gap: 4px; }
+.tbtn { width: 34px; height: 34px; padding: 0; border-radius: 9px; background: rgba(21,18,14,0.82); color: var(--text); border: 1px solid var(--line); font-size: 1rem; font-weight: 600; }
+#playBtn.tbtn, #pauseBtn.tbtn, #stopBtn.tbtn { color: var(--amber); }
+.tbtn.on { border-color: var(--teal); color: var(--teal); }
+.stage .time { background: rgba(21,18,14,0.82); border-radius: 9px; padding: 6px 8px; min-width: 0; font-size: 0.75rem; text-align: left; }
+.tspacer { flex: 1; }

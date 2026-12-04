@@ -29,11 +29,12 @@ const el = {
   facingSel: $('#facingSel'), camFps: $('#camFps'), recBtn: $('#recBtn'), importBtn: $('#importBtn'), fileIn: $('#fileIn'),
   viewWrap: $('#viewWrap'), lockViewBtn: $('#lockViewBtn'), markerCv: $('#markerCv'), markSec: $('#markSec'), markModeBtn: $('#markModeBtn'), markTrackBtn: $('#markTrackBtn'),
   markApplyBtn: $('#markApplyBtn'), markResetBtn: $('#markResetBtn'), markInfo: $('#markInfo'),
+  rotoCamBtn: $('#rotoCamBtn'), rotoFig: $('#rotoFig'), figSel: $('#figSel'), figWrap: $('#figWrap'),
   sampleBtn: $('#sampleBtn'), rotoBtn: $('#rotoBtn'), rotoIn: $('#rotoIn'), refVideo: $('#refVideo'), refBtn: $('#refBtn'),
   refOpts: $('#refOpts'), refOpacity: $('#refOpacity'), refOpacityVal: $('#refOpacityVal'),
   posSliders: $('#posSliders'), px: $('#px'), py: $('#py'), pz: $('#pz'), pxVal: $('#pxVal'), pyVal: $('#pyVal'), pzVal: $('#pzVal'), quality: $('#quality'), countSel: $('#countSel'),
   progress: $('#progress'), progressBar: $('#progressBar'), progressLabel: $('#progressLabel'), cancelBtn: $('#cancelBtn'),
-  transport: $('#transport'), playBtn: $('#playBtn'), scrub: $('#scrub'), timeLabel: $('#timeLabel'), resetViewBtn: $('#resetViewBtn'), pointsBtn: $('#pointsBtn'),
+  transport: $('#transport'), playBtn: $('#playBtn'), pauseBtn: $('#pauseBtn'), stopBtn: $('#stopBtn'), scrub: $('#scrub'), timeLabel: $('#timeLabel'), resetViewBtn: $('#resetViewBtn'), pointsBtn: $('#pointsBtn'),
   takePanel: $('#takePanel'), editPanel: $('#editPanel'), timelineCv: $('#timeline'),
   undoBtn: $('#undoBtn'), trimInBtn: $('#trimInBtn'), trimOutBtn: $('#trimOutBtn'),
   addKeyBtn: $('#addKeyBtn'), holdBtn: $('#holdBtn'), holdLen: $('#holdLen'), slowerBtn: $('#slowerBtn'), fasterBtn: $('#fasterBtn'), resetTimingBtn: $('#resetTimingBtn'),
@@ -320,7 +321,7 @@ function loop() {
     const okKey = { face: 'faceOk', hands: 'handsOk', upper: 'bodyOk', body: 'bodyOk' }[m];
     const noKey = { face: 'noFace', hands: 'noHands', upper: 'noBody', body: 'noBody' }[m];
     if (!state.recording) setStatus(res ? t(okKey) : t(noKey), !!res);
-    if (state.recording && res) pushAny(state.raw, now, res);
+    if (state.recording && res) pushAny(state.raw, now - state.recStart, res);
   }
   next();
 }
@@ -337,6 +338,16 @@ async function startRecording() {
   el.count.hidden = true;
   beep(1046, 0.18);
   state.raw = newRawFor(state.mode, el.video.videoWidth / el.video.videoHeight);
+  state.recStart = performance.now();
+  state.recChunks = [];
+  if (state.rotoRec && window.MediaRecorder) {
+    const type = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find((m) => MediaRecorder.isTypeSupported?.(m)) || '';
+    try {
+      state.recorder = new MediaRecorder(state.stream, type ? { mimeType: type } : undefined);
+      state.recorder.ondataavailable = (ev) => { if (ev.data.size) state.recChunks.push(ev.data); };
+      state.recorder.start(500);
+    } catch (e) { console.error(e); state.recorder = null; }
+  }
   state.recording = true;
   el.recBadge.hidden = false;
   el.recBtn.disabled = false;
@@ -352,8 +363,16 @@ async function stopRecording() {
   el.recBtn.dataset.t = 'record'; el.recBtn.textContent = t('record');
   beep(520, 0.12);
   const raw = state.raw; state.raw = null;
+  let video = null;
+  if (state.recorder) {
+    const rec = state.recorder; state.recorder = null;
+    await new Promise((res) => { rec.onstop = res; rec.stop(); });
+    video = new Blob(state.recChunks, { type: rec.mimeType || 'video/webm' });
+  }
+  const roto = !!state.rotoRec;
+  state.rotoRec = false;
   if (!raw || raw.times.length < 10) { toast(t('tooShort')); return; }
-  await createTake(packAny(raw));
+  await createTake(packAny(raw), undefined, video ? { video, roto, flat: roto && el.rotoFig.value === '2d' } : {});
   stopCamera();
 }
 
@@ -406,7 +425,7 @@ async function importVideo(file, opts = {}) {
     toast(t('tooShort')); return;
   }
   // keep the video with the take so it can be shown behind the rig
-  await createTake(packAny(raw), name, { video: file, roto: !!opts.roto });
+  await createTake(packAny(raw), name, { video: file, roto: !!opts.roto, flat: !!opts.roto && el.rotoFig.value === '2d' });
 }
 
 // ---------- takes ----------
@@ -439,6 +458,8 @@ async function openTake(take) {
   el.editPanel.hidden = false;
   requestAnimationFrame(() => timeline.resize());
   el.lockSec.hidden = !(k === 'body' || k === 'upper');
+  el.figWrap.hidden = !(k === 'body' || k === 'upper');
+  el.figSel.value = take.flat ? '2d' : '3d';
   viewer.editable = k === 'body' || k === 'upper';
   el.treadOpts.hidden = k !== 'body';
   el.treadmill.checked = !!take.treadmill; el.beltKmh.value = take.beltKmh || '';
@@ -486,7 +507,9 @@ function refresh(resetFrame = false) {
     state.solved = { handsOnly: true, hands: c._out.hands, frameCount: M, handPos: c._take.handPos ? ED.retimeChannels(c._take.handPos, 6, e) : null };
     viewer.setSolved(state.solved);
   } else {
-    state.solved = ED.applyEdits(state.base, e);
+    state.edited = ED.applyEdits(state.base, e);
+    // 2D rig: press the figure flat into the picture plane (left side in front, right side behind)
+    state.solved = c.flat ? ED.flatten(state.edited) : state.edited;
     c._out = { fps: c._take.fps, frameCount: M };
     viewer.highlight = el.boneSel.value ? BONE_INDEX[el.boneSel.value] : -1;
     viewer.setSolved(state.solved);
@@ -555,12 +578,12 @@ function updateTime(f) {
 }
 function play() {
   if (!state.current?._out) return;
-  state.playing = true; el.playBtn.dataset.state = 'pause'; el.playBtn.setAttribute('aria-label', t('pause'));
+  state.playing = true; el.playBtn.classList.add('on'); el.pauseBtn.classList.remove('on');
   state.playFrom = +el.scrub.value >= +el.scrub.max ? 0 : +el.scrub.value;
   state.playStart = performance.now();
   requestAnimationFrame(tick);
 }
-function stopPlayback() { state.playing = false; el.playBtn.dataset.state = 'play'; el.playBtn.setAttribute('aria-label', t('play')); }
+function stopPlayback() { state.playing = false; el.playBtn.classList.remove('on'); }
 function tick(now) {
   if (!state.playing || !state.current?._out) return;
   const tk = state.current._out;
@@ -578,6 +601,10 @@ function openMenu(on) {
   document.body.classList.toggle('menu-open', on);
 }
 el.menuBtn.onclick = () => openMenu(true);
+for (const [btn, panel] of [['#openCamSet', '#camSet'], ['#openLibSet', '#libSet'], ['#openRotoSet', '#rotoSet']]) {
+  const b = $(btn), p = $(panel);
+  b.onclick = () => { p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); };
+}
 el.menuClose.onclick = el.menuBackdrop.onclick = () => openMenu(false);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openMenu(false); });
 el.library.addEventListener('click', (e) => { if (e.target.closest('.take-item')) openMenu(false); });
@@ -593,7 +620,7 @@ el.camFps.onchange = async () => {
 };
 el.recBtn.onclick = () => (state.recording ? stopRecording() : startRecording());
 el.importBtn.onclick = () => { openMenu(false); el.fileIn.click(); };
-el.fileIn.onchange = () => { const f = el.fileIn.files[0]; el.fileIn.value = ''; if (f) importVideo(f); };
+el.fileIn.onchange = () => { const f = el.fileIn.files[0]; el.fileIn.value = ''; if (f) importVideo(f, { roto: true }); };
 el.cancelBtn.onclick = () => { state.cancelImport = true; el.progress.hidden = true; };
 async function showExample() {
   if (state.running) stopCamera();
@@ -611,7 +638,9 @@ el.sampleBtn.onclick = () => showExample();
 el.quality.onchange = () => { try { localStorage.setItem('gestus.quality', el.quality.value); } catch {} if (state.running) getLandmarker(); };
 el.countSel.onchange = () => { try { localStorage.setItem('gestus.countdown', el.countSel.value); } catch {} };
 
-el.playBtn.onclick = () => (state.playing ? stopPlayback() : play());
+el.playBtn.onclick = () => play();
+el.pauseBtn.onclick = () => stopPlayback();
+el.stopBtn.onclick = () => { stopPlayback(); el.scrub.value = 0; drawFrame(0); updateTime(0); syncJointSliders(); };
 function drawFrame(f) {
   syncReference(f);
   if (state.markMode) drawMarkers();
@@ -806,6 +835,18 @@ for (const sl of [el.rx, el.ry, el.rz, el.falloff]) {
 el.boneSel.onchange = () => { refresh(); };
 // ---------- reference video (rotoscoping) ----------
 let refUrl = null;
+// videos recorded in the browser (webm) often report an unknown length until you seek to the end once
+function fixDuration(video) {
+  return new Promise((res) => {
+    const go = () => {
+      if (isFinite(video.duration)) return res();
+      const on = () => { video.removeEventListener('timeupdate', on); video.currentTime = 0; res(); };
+      video.addEventListener('timeupdate', on);
+      video.currentTime = 1e101;
+    };
+    if (video.readyState >= 1) go(); else video.addEventListener('loadedmetadata', go, { once: true });
+  });
+}
 function setupReference(take) {
   if (refUrl) { URL.revokeObjectURL(refUrl); refUrl = null; }
   el.refVideo.removeAttribute('src'); el.refVideo.load();
@@ -817,11 +858,12 @@ function setupReference(take) {
   el.markSec.hidden = !(has && (take.kind === 'body' || !take.kind));
   setMarkerMode(false);
   state.refOn = has && !!take.roto;
-  viewer.frontView = !!take?.roto;
+  viewer.frontView = !!take?.roto || !!take?.flat;
   viewer.resetView();
   if (has) {
     refUrl = URL.createObjectURL(take.video);
     el.refVideo.src = refUrl;
+    fixDuration(el.refVideo);
     el.refOpacity.value = take.refOpacity ?? 60; el.refOpacityVal.textContent = el.refOpacity.value;
     el.refVideo.style.opacity = el.refOpacity.value / 100;
   }
@@ -860,6 +902,20 @@ el.refOpacity.oninput = () => {
   if (state.current) { state.current.refOpacity = +el.refOpacity.value; persist(); }
 };
 el.rotoBtn.onclick = () => el.rotoIn.click();
+el.rotoCamBtn.onclick = async () => {
+  openMenu(false);
+  state.rotoRec = true;
+  if (state.mode !== 'body' && state.mode !== 'upper') setMode('body');
+  if (!state.running) await startCamera();
+  toast(t('rotoCamReady'), 3500);
+};
+el.rotoFig.onchange = () => { try { localStorage.setItem('gestus.rotoFig', el.rotoFig.value); } catch {} };
+el.figSel.onchange = () => {
+  const c = state.current; if (!c) return;
+  c.flat = el.figSel.value === '2d';
+  viewer.frontView = c.flat || !!c.roto; viewer.resetView();
+  refresh(); persist();
+};
 async function rotoStill(file) {
   if (state.mode !== 'body' && state.mode !== 'upper') setMode('body');
   const v = document.createElement('video');
@@ -867,7 +923,7 @@ async function rotoStill(file) {
   const dur = await new Promise((res) => { v.onloadedmetadata = () => res(v.duration); v.onerror = () => res(0); });
   URL.revokeObjectURL(v.src);
   if (!dur || !isFinite(dur)) { toast(t('tooShort')); return; }
-  await createTake(makeRotoRaw(dur), file.name.replace(/\.[^.]+$/, ''), { video: file, roto: true });
+  await createTake(makeRotoRaw(dur), file.name.replace(/\.[^.]+$/, ''), { video: file, roto: true, flat: el.rotoFig.value === '2d' });
 }
 el.rotoIn.onchange = () => {
   const file = el.rotoIn.files[0]; el.rotoIn.value = '';
@@ -984,6 +1040,7 @@ el.markTrackBtn.onclick = async () => {
   const v = document.createElement('video');
   v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(c.video);
   await new Promise((res) => { v.onloadeddata = res; v.onerror = res; });
+  await fixDuration(v);
   state.cancelImport = false; el.progress.hidden = false;
   // forwards to the end, then backwards to the start
   const total = Math.max(1, c.markers.count - 1);
@@ -1064,9 +1121,16 @@ viewer.onPick = (i) => { selectJoint(BONES[i][0]); refresh(); };
 viewer.onPickJoint = (id) => { selectJoint(id); refresh(); };
 viewer.onJointDragStart = (id) => { stopPlayback(); pushUndo(); selectJoint(id); };
 viewer.onDragJoint = (id, cur, target) => {
-  const c = state.current; if (!c?.edits || !state.solved?.world) return;
-  if (state.stretch) ED.stretchJoint(state.base, state.solved, c.edits, curFrame(), curSource(), id, cur, target, +el.falloff.value);
-  else ED.dragJoint(state.base, state.solved, c.edits, curFrame(), curSource(), id, cur, target, +el.falloff.value);
+  const c = state.current, E = state.edited; if (!c?.edits || !E?.world) return;
+  const o = curFrame();
+  if (c.flat) {
+    // the picture shows the flat figure; move the joint by the same amount on the real skeleton
+    const ce = ED.jointWorld(E, o, id);
+    target = [ce[0] + target[0] - cur[0], ce[1] + target[1] - cur[1], ce[2]];
+    cur = ce;
+  }
+  if (state.stretch) ED.stretchJoint(state.base, E, c.edits, o, curSource(), id, cur, target, +el.falloff.value);
+  else ED.dragJoint(state.base, E, c.edits, o, curSource(), id, cur, target, +el.falloff.value);
   refresh();
 };
 // fixed length / squash & stretch
@@ -1147,6 +1211,7 @@ try {
   el.camFps.value = localStorage.getItem('gestus.camFps') || '30';
 } catch {}
 el.facingSel.value = state.facing;
+try { el.rotoFig.value = localStorage.getItem('gestus.rotoFig') || '3d'; } catch {}
 show('intro');
 // one-time cleanup: remove takes that were stored automatically before Save/Discard existed
 (async () => {
