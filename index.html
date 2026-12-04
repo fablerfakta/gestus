@@ -35,6 +35,7 @@
         <div id="countdown" class="countdown" hidden>3</div>
         <div id="recBadge" class="rec-badge" hidden>REC</div>
       </div>
+      <video id="refVideo" class="ref-video" muted playsinline preload="auto" hidden></video>
       <canvas id="view3d" class="view3d" hidden></canvas>
       <canvas id="faceView" class="view3d" hidden></canvas>
       <canvas id="timeline" class="timeline" hidden></canvas>
@@ -51,6 +52,7 @@
       <button id="playBtn" class="icon" type="button" data-state="play" aria-label="Play"></button>
       <input id="scrub" type="range" min="0" max="0" value="0" step="1" hidden>
       <span id="timeLabel" class="time"></span>
+      <button id="refBtn" class="ghost small" type="button" data-t-aria="refVideo" hidden>🎞</button>
       <button id="pointsBtn" class="ghost small on" type="button" data-t-aria="points">•••</button>
       <button id="resetViewBtn" class="ghost small" type="button" data-t-aria="resetView">⟲</button>
     </div>
@@ -61,6 +63,11 @@
         <button id="prevPoseKey" class="ghost small" type="button" data-t-aria="prevKey">◀</button>
         <button id="nextPoseKey" class="ghost small" type="button" data-t-aria="nextKey">▶</button>
         <button id="delPoseKeyBtn" class="danger small" type="button" data-t-aria="delKeyHere">✕</button>
+      </div>
+      <div id="posSliders" class="sliders" hidden>
+        <label><span data-t="moveX"></span><input id="px" type="range" min="-300" max="300" value="0"><b id="pxVal">0</b></label>
+        <label><span data-t="moveY"></span><input id="py" type="range" min="-150" max="150" value="0"><b id="pyVal">0</b></label>
+        <label><span data-t="moveZ"></span><input id="pz" type="range" min="-300" max="300" value="0"><b id="pzVal">0</b></label>
       </div>
       <div id="sliders" class="sliders">
         <label><span>X</span><input id="rx" type="range" min="-180" max="180" value="0"><b id="rxVal">0</b></label>
@@ -136,6 +143,8 @@
         <button id="importBtn" class="ghost" type="button" data-t="importVideo"></button>
         <input id="fileIn" type="file" accept="video/*" hidden>
         <button id="sampleBtn" class="ghost" type="button" data-t="sample"></button>
+        <button id="rotoBtn" class="ghost" type="button" data-t="roto"></button>
+        <input id="rotoIn" type="file" accept="video/*" hidden>
       </div>
       <div class="row settings">
         <label id="qualityWrap"><span data-t="quality"></span>
@@ -163,6 +172,10 @@
     </div>
 
     <section id="takePanel" class="panel" hidden>
+      <div id="refOpts" hidden>
+        <label class="field"><span><span data-t="refOpacity"></span> <b id="refOpacityVal">60</b></span><input id="refOpacity" type="range" min="0" max="100" value="60"></label>
+        <p class="muted small" data-t="rotoHint"></p>
+      </div>
       <label class="field"><span data-t="name"></span><input id="takeName" type="text" maxlength="60"></label>
       <label class="field"><span><span data-t="smoothing"></span> <b id="smoothVal">50</b></span>
         <input id="smooth" type="range" min="0" max="100" value="50"></label>

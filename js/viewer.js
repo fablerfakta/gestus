@@ -28,11 +28,11 @@ export class Viewer {
     this.draw();
   }
 
-  resetView() { this.yaw = -0.5; this.pitch = 0.15; this.zoom = 1; this.draw(); }
+  resetView() { this.yaw = this.frontView ? 0 : -0.5; this.pitch = this.frontView ? 0 : 0.15; this.zoom = 1; this.panX = 0; this.panY = 0; this.draw(); }
 
   _bindInput() {
     const pts = new Map();
-    let last = null, lastDist = 0;
+    let last = null, lastDist = 0, lastMid = null;
     let bone = null; // { i, start, moved, prev }
     const px = (e) => { const r = this.c.getBoundingClientRect(); return [(e.clientX - r.left) * this.dpr, (e.clientY - r.top) * this.dpr]; };
     this.c.addEventListener('pointerdown', (e) => {
@@ -63,7 +63,12 @@ export class Viewer {
         return;
       }
       bone = null;
-      if (pts.size === 1) {
+      if (pts.size === 1 && (e.shiftKey || e.buttons === 2 || e.buttons === 4)) {
+        // shift / right / middle mouse button: pan
+        this.panX = (this.panX || 0) + (e.clientX - last[0]) * this.dpr;
+        this.panY = (this.panY || 0) + (e.clientY - last[1]) * this.dpr;
+        last = [e.clientX, e.clientY];
+      } else if (pts.size === 1) {
         const dx = e.clientX - last[0], dy = e.clientY - last[1];
         last = [e.clientX, e.clientY];
         this.yaw += dx * 0.01;
@@ -71,18 +76,23 @@ export class Viewer {
       } else if (pts.size === 2) {
         const [a, b] = [...pts.values()];
         const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        if (lastDist) this.zoom = Math.max(0.4, Math.min(4, this.zoom * d / lastDist));
+        if (lastDist) this.zoom = Math.max(0.4, Math.min(6, this.zoom * d / lastDist));
         lastDist = d;
+        // two fingers also pan the view
+        const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        if (lastMid) { this.panX = (this.panX || 0) + (mid[0] - lastMid[0]) * this.dpr; this.panY = (this.panY || 0) + (mid[1] - lastMid[1]) * this.dpr; }
+        lastMid = mid;
       }
       this.draw();
     });
     const up = (e) => {
       if (bone) { if (bone.moved) this.onDragEnd?.(bone.i); else this.onPick?.(bone.i); bone = null; }
-      pts.delete(e.pointerId); lastDist = 0; if (pts.size === 1) last = [...pts.values()][0];
+      pts.delete(e.pointerId); lastDist = 0; lastMid = null; if (pts.size === 1) last = [...pts.values()][0];
     };
     this.c.addEventListener('pointerup', up);
     this.c.addEventListener('pointercancel', up);
-    this.c.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom = Math.max(0.4, Math.min(4, this.zoom * Math.exp(-e.deltaY * 0.001))); this.draw(); }, { passive: false });
+    this.c.addEventListener('contextmenu', (e) => e.preventDefault());
+    this.c.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom = Math.max(0.4, Math.min(6, this.zoom * Math.exp(-e.deltaY * 0.001))); this.draw(); }, { passive: false });
     this.c.addEventListener('dblclick', () => this.resetView());
   }
 
@@ -113,7 +123,7 @@ export class Viewer {
     const y2 = cp * y0 - sp * z1, z2 = sp * y0 + cp * z1;
     const dist = 4;
     const f = (Math.min(this.c.width, this.c.height) * 1.9 * this.zoom * (this.zoomMul || 1)) / (dist - z2);
-    return [this.c.width / 2 + x1 * f, this.c.height * (this.centerY || 0.55) - y2 * f, z2];
+    return [this.c.width / 2 + x1 * f + (this.panX || 0), this.c.height * (this.centerY || 0.55) - y2 * f + (this.panY || 0), z2];
   }
 
   draw() {

@@ -263,3 +263,8 @@ export function makeTreadmillRaw() {
   }
   return buildBodyRaw(keys, { seconds: 5 * cyc, facingDeg: 90 });
 }
+
+// ---------- rotoscoping: a still, relaxed figure for the whole length of a video ----------
+export function makeRotoRaw(seconds) {
+  return buildBodyRaw([{ t: 0, pose: P({}), root: [0, 0, 0] }], { seconds: Math.max(1, seconds) });
+}

@@ -23,7 +23,7 @@ export const LOCK_PARTS = {
 export function defaultEdits(n) {
   return {
     keys: [{ o: 0, s: 0, ease: 'linear' }, { o: Math.max(1, n - 1), s: Math.max(1, n - 1), ease: 'linear' }],
-    poseKeys: [], locks: [],
+    poseKeys: [], locks: [], rootKeys: [],
   };
 }
 export const clone = (e) => JSON.parse(JSON.stringify(e));
@@ -103,6 +103,7 @@ export function rescaleEdits(e, ratio) {
   for (const k of e.keys) { k.o = Math.round(k.o * ratio); k.s *= ratio; }
   for (const p of e.poseKeys) { p.s *= ratio; p.falloff = Math.round(p.falloff * ratio); }
   for (const l of e.locks) { l.s0 *= ratio; l.s1 *= ratio; }
+  for (const r of e.rootKeys || []) { r.s *= ratio; r.falloff = Math.round(r.falloff * ratio); }
 }
 
 // ---------- joint keys (additive layer on top of the capture) ----------
@@ -146,6 +147,29 @@ export function setPoseKey(e, bone, s, rot, falloff) {
 export function poseKeyAt(e, bone, s) { return e.poseKeys.find((p) => p.bone === bone && Math.abs(p.s - s) < 0.5) || null; }
 export function deletePoseKey(e, bone, s) { e.poseKeys = e.poseKeys.filter((p) => !(p.bone === bone && Math.abs(p.s - s) < 0.5)); }
 
+// ---------- position keys for the whole body (moves the hips; used for rotoscoping) ----------
+export function rootAt(e, s) {
+  const K = (e.rootKeys || []).slice().sort((a, b) => a.s - b.s);
+  if (!K.length) return [0, 0, 0];
+  const fade = (k, dist) => (k.falloff > 0 ? smooth(1 - dist / k.falloff) : (dist === 0 ? 1 : 0));
+  if (s <= K[0].s) return v.scale(K[0].pos, fade(K[0], K[0].s - s));
+  const L = K[K.length - 1];
+  if (s >= L.s) return v.scale(L.pos, fade(L, s - L.s));
+  for (let i = 0; i < K.length - 1; i++) {
+    if (s >= K[i].s && s <= K[i + 1].s) return v.lerp(K[i].pos, K[i + 1].pos, smooth((s - K[i].s) / (K[i + 1].s - K[i].s || 1)));
+  }
+  return [0, 0, 0];
+}
+export function setRootKey(e, s, pos, falloff) {
+  e.rootKeys ||= [];
+  let k = e.rootKeys.find((p) => Math.abs(p.s - s) < 0.5);
+  if (!k) { k = { s, pos: [0, 0, 0], falloff }; e.rootKeys.push(k); }
+  k.pos = pos.map((x) => Math.round(x * 1000) / 1000);
+  k.falloff = falloff;
+}
+export function deleteRootKey(e, s) { e.rootKeys = (e.rootKeys || []).filter((p) => Math.abs(p.s - s) >= 0.5); }
+export const rootKeyAt = (e, s) => (e.rootKeys || []).find((p) => Math.abs(p.s - s) < 0.5) || null;
+
 // ---------- evaluation ----------
 function sampleBase(S, s) {
   const N = S.world.length;
@@ -170,7 +194,7 @@ function applyLayer(e, W, s) {
 }
 function poseAt(S, e, s) {
   const b = sampleBase(S, s);
-  return { W: applyLayer(e, b.W, s), root: b.root, i: b.i };
+  return { W: applyLayer(e, b.W, s), root: v.add(b.root, rootAt(e, s)), i: b.i };
 }
 
 // Edited skeleton take (body / upper body).
