@@ -26,7 +26,7 @@ const el = {
   progress: $('#progress'), progressBar: $('#progressBar'), progressLabel: $('#progressLabel'), cancelBtn: $('#cancelBtn'),
   transport: $('#transport'), playBtn: $('#playBtn'), scrub: $('#scrub'), timeLabel: $('#timeLabel'), resetViewBtn: $('#resetViewBtn'), pointsBtn: $('#pointsBtn'),
   takePanel: $('#takePanel'), takeName: $('#takeName'), smooth: $('#smooth'), smoothVal: $('#smoothVal'), fpsSel: $('#fpsSel'),
-  rootXZ: $('#rootXZ'), rootY: $('#rootY'), swapLR: $('#swapLR'), bodyOpts: $('#bodyOpts'), faceOpts: $('#faceOpts'),
+  rootXZ: $('#rootXZ'), rootY: $('#rootY'), plant: $('#plant'), swapLR: $('#swapLR'), bodyOpts: $('#bodyOpts'), faceOpts: $('#faceOpts'),
   expUnity: $('#expUnity'), expBvh: $('#expBvh'), expCsv: $('#expCsv'), delBtn: $('#delBtn'),
   library: $('#library'), langBtn: $('#langBtn'), toast: $('#toast'),
 };
@@ -369,7 +369,7 @@ async function openTake(take) {
   el.smooth.value = Math.round(take.smoothing * 100);
   el.smoothVal.textContent = el.smooth.value;
   el.fpsSel.value = String(take.fps);
-  el.rootXZ.checked = take.rootXZ; el.rootY.checked = take.rootY; el.swapLR.checked = !!take.swapLR;
+  el.rootXZ.checked = take.rootXZ; el.rootY.checked = take.rootY; el.plant.checked = take.plant !== false; el.swapLR.checked = !!take.swapLR;
   const face = take.kind === 'face', k = take.kind || 'body';
   el.bodyOpts.hidden = k !== 'body'; el.faceOpts.hidden = !(face || k === 'hands'); el.faceHint.hidden = !face;
   el.expBvh.hidden = face || k === 'hands'; el.expCsv.hidden = !face;
@@ -393,7 +393,7 @@ function rebuild() {
     c._take = processed();
     state.solved = c.kind === 'face' ? null
       : c.kind === 'hands' ? { handsOnly: true, hands: c._take.hands, frameCount: c._take.frameCount }
-      : solveTake(c._take, { rootXZ: c.rootXZ, rootY: c.rootY });
+      : solveTake(c._take, { rootXZ: c.rootXZ, rootY: c.rootY, plant: c.plant !== false });
   } catch (e) { console.error(e); toast(t('tooShort')); return; }
   if (c.kind === 'face') faceViewer.setTake(c._take); else viewer.setSolved(state.solved);
   el.scrub.max = c._take.frameCount - 1;
@@ -486,6 +486,7 @@ el.smooth.oninput = () => { el.smoothVal.textContent = el.smooth.value; if (!sta
 el.fpsSel.onchange = () => { if (!state.current) return; state.current.fps = +el.fpsSel.value; debRebuild(); persist(); };
 el.rootXZ.onchange = () => { if (!state.current) return; state.current.rootXZ = el.rootXZ.checked; debRebuild(); persist(); };
 el.rootY.onchange = () => { if (!state.current) return; state.current.rootY = el.rootY.checked; debRebuild(); persist(); };
+el.plant.onchange = () => { if (!state.current) return; state.current.plant = el.plant.checked; debRebuild(); persist(); };
 el.swapLR.onchange = () => { if (!state.current) return; state.current.swapLR = el.swapLR.checked; debRebuild(); persist(); };
 el.modeBody.onclick = () => setMode('body');
 el.modeUpper.onclick = () => setMode('upper');
@@ -500,11 +501,11 @@ el.expUnity.onclick = () => {
   if (c.kind === 'body' && (!c.rootXZ || !c.rootY)) {
     take.root = Float32Array.from(take.root, (val, i) => ((i % 3 === 1 ? c.rootY : c.rootXZ) ? val : 0));
   }
-  download(`${safeName(c.name)}.gestus.json`, toGestusJSON(take, { name: c.name }), 'application/json');
+  download(`${safeName(c.name)}.gestus.json`, toGestusJSON(take, { name: c.name }, c.kind === 'body' ? state.solved : null), 'application/json');
 };
 el.expBvh.onclick = () => {
   const c = state.current; if (!c?._take) return;
-  download(`${safeName(c.name)}.bvh`, toBVH(c._take, { rootXZ: c.rootXZ, rootY: c.rootY }), 'text/plain');
+  download(`${safeName(c.name)}.bvh`, toBVH(c._take, {}, state.solved), 'text/plain');
 };
 el.expCsv.onclick = () => {
   const c = state.current; if (!c?._take || c.kind !== 'face') return;

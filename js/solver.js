@@ -303,7 +303,156 @@ export function solveTake(take, opts = {}) {
       offsets.Hips[2] + (useRootXZ ? r[2] : 0),
     ]);
   }
-  return { measures: m, offsets, ends, world, roots, frames, hands: take.hands || null, upper };
+  const S = { measures: m, offsets, ends, world, roots, frames, hands: take.hands || null, upper, fps: take.fps };
+  if (!upper && (opts.ground ?? true)) groundAndPlant(S, { jumps: useRootY, plant: opts.plant ?? true });
+  return S;
+}
+
+// ---------- floor contact ----------
+const LEGS = {
+  L: { up: 'LeftUpLeg', mid: 'LeftLeg', end: 'LeftFoot', toe: 'LeftToeBase' },
+  R: { up: 'RightUpLeg', mid: 'RightLeg', end: 'RightFoot', toe: 'RightToeBase' },
+};
+
+// lowest point of a foot (heel, toe tip) for one frame
+function footLow(W, pos, S, leg) {
+  const fi = BONE_INDEX[leg.end], ti = BONE_INDEX[leg.toe];
+  const heel = v.add(pos[fi], q.rotate(W[fi], [0, -S.measures.ankle, -0.05]));
+  const tip = v.add(pos[ti], q.rotate(W[ti], S.ends[leg.toe]));
+  return Math.min(heel[1], tip[1], pos[ti][1]);
+}
+
+// Two-bone IK: move the end joint of up->mid->end to target (world rotations W are changed in place).
+export function twoBoneIK(W, offsets, root, leg, target, bendHint) {
+  const iu = BONE_INDEX[leg.up], im = BONE_INDEX[leg.mid], ie = BONE_INDEX[leg.end];
+  const kids = [iu, im, ie, ...(leg.toe ? [BONE_INDEX[leg.toe]] : [])];
+  const pos = fk(W, offsets, root);
+  const A = pos[iu], K = pos[im], E = pos[ie];
+  const l1 = v.len(v.sub(K, A)), l2 = v.len(v.sub(E, K));
+  const AT = v.sub(target, A);
+  const d = Math.min(l1 + l2 - 1e-4, Math.max(Math.abs(l1 - l2) + 1e-4, v.len(AT)));
+  const dir = v.norm(AT);
+  let pole = v.perp(v.sub(K, A), dir);
+  if (v.len(pole) < 1e-5) pole = v.perp(bendHint, dir);
+  pole = v.norm(pole);
+  const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d);
+  const h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+  const K2 = v.add(A, v.add(v.scale(dir, a), v.scale(pole, h)));
+  const E2 = v.add(A, v.scale(dir, d));
+  const endRot = W[ie];
+  const d1 = q.fromUnitVectors(v.norm(v.sub(K, A)), v.norm(v.sub(K2, A)));
+  for (const i of kids.slice(0)) W[i] = q.mul(d1, W[i]);
+  const E1 = v.add(K2, q.rotate(d1, v.sub(E, K)));
+  const d2 = q.fromUnitVectors(v.norm(v.sub(E1, K2)), v.norm(v.sub(E2, K2)));
+  for (const i of kids.slice(1)) W[i] = q.mul(d2, W[i]);
+  // keep the foot's own orientation
+  W[ie] = endRot;
+  if (leg.toe) W[BONE_INDEX[leg.toe]] = endRot;
+}
+
+// 1) put the feet on the floor (y = 0) while still allowing jumps,
+// 2) lock a foot in place while it stands still on the floor.
+export function groundAndPlant(S, { jumps = true, plant = true } = {}) {
+  const N = S.world.length;
+  if (N < 2) return;
+  const restY = S.offsets.Hips[1];
+  // hip height that puts the lowest foot point on the floor
+  const geo = new Array(N), img = new Array(N);
+  for (let f = 0; f < N; f++) {
+    const r = [S.roots[f][0], restY, S.roots[f][2]];
+    const pos = fk(S.world[f], S.offsets, r);
+    const low = Math.min(footLow(S.world[f], pos, S, LEGS.L), footLow(S.world[f], pos, S, LEGS.R));
+    geo[f] = restY - low;
+    img[f] = S.roots[f][1] - restY; // camera-based up/down (relative to first frame)
+  }
+  // airborne = camera says the hips rose more than the legs explain
+  const air = new Array(N);
+  for (let f = 0; f < N; f++) air[f] = jumps ? Math.max(0, (img[f] - img[0]) - (geo[f] - geo[0]) - 0.03) : 0;
+  for (let pass = 0; pass < 2; pass++) for (let f = 1; f < N - 1; f++) air[f] = (air[f - 1] + 2 * air[f] + air[f + 1]) / 4;
+  for (let f = 0; f < N; f++) S.roots[f] = [S.roots[f][0], geo[f] + air[f], S.roots[f][2]];
+  if (!plant) return;
+
+  const fps = S.fps || 30;
+  for (const side of ['L', 'R']) {
+    const leg = LEGS[side], ie = BONE_INDEX[leg.end];
+    const ank = [], low = [];
+    for (let f = 0; f < N; f++) {
+      const pos = fk(S.world[f], S.offsets, S.roots[f]);
+      ank.push(pos[ie]); low.push(footLow(S.world[f], pos, S, leg));
+    }
+    // contact = near the floor and (almost) not moving sideways
+    const contact = new Array(N).fill(false);
+    for (let f = 0; f < N; f++) {
+      const a = ank[Math.max(0, f - 1)], b = ank[Math.min(N - 1, f + 1)];
+      const speed = Math.hypot(b[0] - a[0], b[2] - a[2]) * fps / ((Math.min(N - 1, f + 1) - Math.max(0, f - 1)) || 1);
+      contact[f] = low[f] < 0.05 && speed < 0.45;
+    }
+    // intervals (fill short gaps, drop very short contacts)
+    const iv = [];
+    for (let f = 0; f < N;) {
+      if (!contact[f]) { f++; continue; }
+      let e = f;
+      while (e + 1 < N && (contact[e + 1] || (e + 3 < N && contact[e + 2]) || (e + 3 < N && contact[e + 3]))) e++;
+      if (e - f >= 2) iv.push([f, e]);
+      f = e + 1;
+    }
+    const BL = 4; // blend frames
+    const weight = new Array(N).fill(0), target = new Array(N).fill(null);
+    for (const [a, b] of iv) {
+      const tgt = [ank[a][0], ank[a][1] - Math.max(0, low[a]), ank[a][2]];
+      for (let f = Math.max(0, a - BL); f <= Math.min(N - 1, b + BL); f++) {
+        const w = f < a ? 1 - (a - f) / (BL + 1) : f > b ? 1 - (f - b) / (BL + 1) : 1;
+        if (w > weight[f]) { weight[f] = w; target[f] = tgt; }
+      }
+    }
+    for (let f = 0; f < N; f++) {
+      if (!target[f] || weight[f] <= 0) continue;
+      const cur = ank[f];
+      const w = weight[f] * weight[f] * (3 - 2 * weight[f]);
+      const t = v.lerp(cur, target[f], w);
+      twoBoneIK(S.world[f], S.offsets, S.roots[f], leg, t, q.rotate(S.world[f][BONE_INDEX.Hips], [0, 0, 1]));
+    }
+  }
+}
+
+// ---------- landmarks from a (corrected) skeleton, for the Unity importer ----------
+// Returns { landmarks: Float32Array(N*99), root: Float32Array(N*3) } in MediaPipe world coords.
+export function synthLandmarks(S) {
+  const N = S.world.length, m = S.measures;
+  const L = new Float32Array(N * 99), R = new Float32Array(N * 3);
+  const noseRot = q.axisAngle(X, 10 * Math.PI / 180);
+  for (let f = 0; f < N; f++) {
+    const W = S.world[f], pos = fk(W, S.offsets, S.roots[f]);
+    const P = (b) => pos[BONE_INDEX[b]];
+    const rot = (b, o) => v.add(P(b), q.rotate(W[BONE_INDEX[b]], o));
+    const pts = new Array(33);
+    const Hd = W[BONE_INDEX.Head];
+    const earC = v.add(P('Head'), q.rotate(Hd, [0, m.head * 0.45, 0]));
+    pts[7] = v.add(earC, q.rotate(Hd, [0.075, 0, 0]));
+    pts[8] = v.add(earC, q.rotate(Hd, [-0.075, 0, 0]));
+    pts[0] = v.add(earC, q.rotate(Hd, q.rotate(noseRot, [0, 0, 0.1])));
+    for (const [i, o] of [[1, [0.02, 0.02, 0.085]], [2, [0.035, 0.02, 0.085]], [3, [0.05, 0.02, 0.08]], [4, [-0.02, 0.02, 0.085]], [5, [-0.035, 0.02, 0.085]], [6, [-0.05, 0.02, 0.08]], [9, [0.02, -0.04, 0.09]], [10, [-0.02, -0.04, 0.09]]]) pts[i] = v.add(earC, q.rotate(Hd, o));
+    pts[11] = P('LeftArm'); pts[12] = P('RightArm');
+    pts[13] = P('LeftForeArm'); pts[14] = P('RightForeArm');
+    pts[15] = P('LeftHand'); pts[16] = P('RightHand');
+    pts[19] = rot('LeftHand', [0.08, 0, 0.02]); pts[17] = rot('LeftHand', [0.07, 0, -0.02]); pts[21] = rot('LeftHand', [0.04, 0, 0.04]);
+    pts[20] = rot('RightHand', [-0.08, 0, 0.02]); pts[18] = rot('RightHand', [-0.07, 0, -0.02]); pts[22] = rot('RightHand', [-0.04, 0, 0.04]);
+    pts[23] = P('LeftUpLeg'); pts[24] = P('RightUpLeg');
+    pts[25] = P('LeftLeg'); pts[26] = P('RightLeg');
+    pts[27] = P('LeftFoot'); pts[28] = P('RightFoot');
+    for (const [side, heel, toe] of [['Left', 29, 31], ['Right', 30, 32]]) {
+      pts[heel] = rot(side + 'Foot', [0, -m.ankle, -0.05]);
+      pts[toe] = v.add(pts[heel], q.rotate(W[BONE_INDEX[side + 'Foot']], [0, 0, m.foot + 0.05]));
+    }
+    const hipC = v.mid(pts[23], pts[24]);
+    for (let i = 0; i < 33; i++) {
+      const p = v.sub(pts[i], hipC);
+      L[f * 99 + i * 3] = p[0]; L[f * 99 + i * 3 + 1] = -p[1]; L[f * 99 + i * 3 + 2] = -p[2];
+    }
+    const r = v.sub(hipC, [0, S.offsets.Hips[1], 0]);
+    R[f * 3] = r[0]; R[f * 3 + 1] = -r[1]; R[f * 3 + 2] = -r[2];
+  }
+  return { landmarks: L, root: R };
 }
 
 // ---------- BVH ----------
@@ -321,8 +470,8 @@ function quatToEulerZXY(a) {
   return [ez * d, ex * d, ey * d]; // Z X Y order
 }
 
-export function toBVH(take, opts = {}) {
-  const S = solveTake(take, opts);
+export function toBVH(take, opts = {}, solved = null) {
+  const S = solved || solveTake(take, opts);
   const cm = 100;
   const f2 = (n) => (Math.abs(n) < 5e-5 ? '0.0000' : n.toFixed(4));
   const children = {};
@@ -363,8 +512,10 @@ export function toBVH(take, opts = {}) {
 }
 
 // ---------- Gestus JSON (for the Unity importer) ----------
-export function toGestusJSON(take, meta = {}) {
+export function toGestusJSON(take, meta = {}, solved = null) {
   const round = (a) => Array.from(a, (n) => Math.round(n * 10000) / 10000);
+  // with a solved (floor-corrected) skeleton, export landmarks rebuilt from it so Unity gets the same result
+  if (solved && take.landmarks) take = { ...take, ...synthLandmarks(solved) };
   return JSON.stringify({
     format: 'gestus',
     version: 1,

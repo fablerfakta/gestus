@@ -56,7 +56,7 @@ function pose(t) {
   const lq = q.axisAngle([1, 0, 0], lean);
   for (let i = 0; i <= 22; i++) if (up[i]) P[i] = q.rotate(lq, up[i]);
 
-  const sway = 0.12 * Math.sin(t * 1.1) * (1 - squat);
+  const sway = 0.07 * Math.sin(t * 1.1) * (1 - squat);
   return { P, drop, sway };
 }
 

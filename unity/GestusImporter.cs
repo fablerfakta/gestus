@@ -49,7 +49,7 @@ namespace FablerFakta.Gestus
             takeFile = (TextAsset)EditorGUILayout.ObjectField("Take (.gestus.json)", takeFile, typeof(TextAsset), false);
             model = (GameObject)EditorGUILayout.ObjectField("Character", model, typeof(GameObject), true);
             rootXZ = EditorGUILayout.Toggle("Sideways travel", rootXZ);
-            rootY = EditorGUILayout.Toggle("Up/down (jumps, sitting)", rootY);
+            rootY = EditorGUILayout.Toggle("Up/down (jumps, crouching)", rootY);
             loop = EditorGUILayout.Toggle("Loop", loop);
             EditorGUILayout.Space();
             using (new EditorGUI.DisabledScope(takeFile == null || model == null))
