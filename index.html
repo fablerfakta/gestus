@@ -37,6 +37,8 @@
       </div>
       <canvas id="view3d" class="view3d" hidden></canvas>
       <canvas id="faceView" class="view3d" hidden></canvas>
+      <canvas id="timeline" class="timeline" hidden></canvas>
+      <div id="pickHint" class="pick-hint" hidden data-t="pickHint"></div>
       <div id="status" class="status" hidden></div>
       <div id="progress" class="progress" hidden>
         <div class="bar"><div id="progressBar"></div></div>
@@ -47,14 +49,28 @@
 
     <div id="transport" class="transport" hidden>
       <button id="playBtn" class="icon" type="button" data-state="play" aria-label="Play"></button>
-      <input id="scrub" type="range" min="0" max="0" value="0" step="1">
+      <input id="scrub" type="range" min="0" max="0" value="0" step="1" hidden>
       <span id="timeLabel" class="time"></span>
       <button id="pointsBtn" class="ghost small on" type="button" data-t-aria="points">•••</button>
       <button id="resetViewBtn" class="ghost small" type="button" data-t-aria="resetView">⟲</button>
     </div>
 
+    <section id="jointDock" class="dock" hidden>
+      <div class="dock-row">
+        <select id="boneSel" aria-label="Joint"></select>
+        <button id="prevPoseKey" class="ghost small" type="button" data-t-aria="prevKey">◀</button>
+        <button id="nextPoseKey" class="ghost small" type="button" data-t-aria="nextKey">▶</button>
+        <button id="delPoseKeyBtn" class="danger small" type="button" data-t-aria="delKeyHere">✕</button>
+      </div>
+      <div id="sliders" class="sliders">
+        <label><span>X</span><input id="rx" type="range" min="-180" max="180" value="0"><b id="rxVal">0</b></label>
+        <label><span>Y</span><input id="ry" type="range" min="-180" max="180" value="0"><b id="ryVal">0</b></label>
+        <label><span>Z</span><input id="rz" type="range" min="-180" max="180" value="0"><b id="rzVal">0</b></label>
+        <label><span data-t="falloffShort"></span><input id="falloff" type="range" min="0" max="40" value="8"><b id="falloffVal">8</b></label>
+      </div>
+    </section>
+
     <section id="editPanel" class="panel edit" hidden>
-      <canvas id="timeline" class="timeline"></canvas>
       <div class="row tight">
         <button id="undoBtn" class="ghost small" type="button" data-t="undo"></button>
         <button id="trimInBtn" class="ghost small" type="button" data-t="trimIn"></button>
@@ -90,20 +106,6 @@
             <button id="keyRight" class="ghost small" type="button">▶</button>
             <button id="delKeyBtn" class="danger small" type="button" data-t="delete"></button>
           </div>
-        </div>
-      </details>
-      <details id="jointSec">
-        <summary data-t="joints"></summary>
-        <p class="muted small" data-t="jointHint"></p>
-        <label class="field"><span data-t="joint"></span><select id="boneSel"></select></label>
-        <label class="field"><span>X <b id="rxVal">0</b>°</span><input id="rx" type="range" min="-120" max="120" value="0"></label>
-        <label class="field"><span>Y <b id="ryVal">0</b>°</span><input id="ry" type="range" min="-120" max="120" value="0"></label>
-        <label class="field"><span>Z <b id="rzVal">0</b>°</span><input id="rz" type="range" min="-120" max="120" value="0"></label>
-        <label class="field"><span><span data-t="falloff"></span> <b id="falloffVal">8</b></span><input id="falloff" type="range" min="0" max="40" value="8"></label>
-        <div class="row tight">
-          <button id="prevPoseKey" class="ghost small" type="button" data-t="prevKey"></button>
-          <button id="nextPoseKey" class="ghost small" type="button" data-t="nextKey"></button>
-          <button id="delPoseKeyBtn" class="danger small" type="button" data-t="delKeyHere"></button>
         </div>
       </details>
       <details id="lockSec">

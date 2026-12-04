@@ -5,7 +5,7 @@ import { solveTake, toBVH, toGestusJSON } from './solver.js';
 import { Viewer, drawOverlay } from './viewer.js';
 import * as ED from './edit.js';
 import { Timeline } from './timeline.js';
-import { BONE_INDEX } from './solver.js';
+import { BONE_INDEX, BONES } from './solver.js';
 import { makeThrowRaw, makeUpperRaw, makeHandSignsRaw, makeFaceShowRaw } from './samples.js';
 import { saveTake, getTake, deleteTake, listTakes } from './store.js';
 import { readHands, newHandsRaw, pushHands, drawHandsOverlay } from './hands.js';
@@ -32,7 +32,7 @@ const el = {
   undoBtn: $('#undoBtn'), trimInBtn: $('#trimInBtn'), trimOutBtn: $('#trimOutBtn'),
   addKeyBtn: $('#addKeyBtn'), holdBtn: $('#holdBtn'), holdLen: $('#holdLen'), slowerBtn: $('#slowerBtn'), fasterBtn: $('#fasterBtn'), resetTimingBtn: $('#resetTimingBtn'),
   keyTools: $('#keyTools'), keyLabel: $('#keyLabel'), easeSel: $('#easeSel'), keyLeft: $('#keyLeft'), keyRight: $('#keyRight'), delKeyBtn: $('#delKeyBtn'),
-  jointSec: $('#jointSec'), boneSel: $('#boneSel'), rx: $('#rx'), ry: $('#ry'), rz: $('#rz'), falloff: $('#falloff'),
+  jointDock: $('#jointDock'), sliders: $('#sliders'), pickHint: $('#pickHint'), boneSel: $('#boneSel'), rx: $('#rx'), ry: $('#ry'), rz: $('#rz'), falloff: $('#falloff'),
   rxVal: $('#rxVal'), ryVal: $('#ryVal'), rzVal: $('#rzVal'), falloffVal: $('#falloffVal'), delPoseKeyBtn: $('#delPoseKeyBtn'), prevPoseKey: $('#prevPoseKey'), nextPoseKey: $('#nextPoseKey'),
   lockSec: $('#lockSec'), lockPart: $('#lockPart'), lockBtn: $('#lockBtn'), lockList: $('#lockList'),
   treadOpts: $('#treadOpts'), treadmill: $('#treadmill'), beltKmh: $('#beltKmh'), beltInfo: $('#beltInfo'), saveBar: $('#saveBar'), saveBtn: $('#saveBtn'), discardBtn: $('#discardBtn'), takeName: $('#takeName'), smooth: $('#smooth'), smoothVal: $('#smoothVal'), fpsSel: $('#fpsSel'),
@@ -71,6 +71,13 @@ function show(mode) { // 'intro' | 'cam' | 'view'
   el.view.hidden = mode !== 'view' || face;
   el.faceView.hidden = mode !== 'view' || !face;
   el.transport.hidden = mode !== 'view';
+  el.timelineCv.hidden = mode !== 'view';
+  el.stage.classList.toggle('editing', mode === 'view');
+  const k = state.current?.kind;
+  el.jointDock.hidden = !(mode === 'view' && (k === 'body' || k === 'upper'));
+  el.pickHint.hidden = el.jointDock.hidden;
+  viewer.centerY = mode === 'view' ? 0.47 : 0.55;
+  if (mode === 'view') requestAnimationFrame(() => timeline.resize());
   el.pointsBtn.hidden = el.resetViewBtn.hidden = face;
   if (mode === 'view') requestAnimationFrame(() => (face ? faceViewer.resize() : viewer.resize()));
 }
@@ -398,7 +405,8 @@ async function openTake(take) {
   el.takePanel.hidden = false;
   el.editPanel.hidden = false;
   requestAnimationFrame(() => timeline.resize());
-  el.jointSec.hidden = el.lockSec.hidden = !(k === 'body' || k === 'upper');
+  el.lockSec.hidden = !(k === 'body' || k === 'upper');
+  viewer.editable = k === 'body' || k === 'upper';
   el.treadOpts.hidden = k !== 'body';
   el.treadmill.checked = !!take.treadmill; el.beltKmh.value = take.beltKmh || '';
   fillLockParts(k);
@@ -445,7 +453,7 @@ function refresh(resetFrame = false) {
   } else {
     state.solved = ED.applyEdits(state.base, e);
     c._out = { fps: c._take.fps, frameCount: M };
-    viewer.highlight = el.jointSec.open ? BONE_INDEX[el.boneSel.value] : -1;
+    viewer.highlight = el.boneSel.value ? BONE_INDEX[el.boneSel.value] : -1;
     viewer.setSolved(state.solved);
   }
   c._out.fps = c._take.fps;
@@ -461,7 +469,7 @@ function drawTimeline() {
   const c = state.current; if (!c?.edits) return;
   const e = c.edits, M = ED.outCount(e);
   const keys = e.keys.map((k, i) => ({ o: k.o, hold: i < e.keys.length - 1 && Math.abs(e.keys[i + 1].s - k.s) < 1e-6 }));
-  const bone = el.jointSec.open ? el.boneSel.value : null;
+  const bone = el.boneSel.value || null;
   const poseKeys = e.poseKeys.filter((p) => !bone || p.bone === bone).map((p) => ED.outOf(e, p.s));
   const locks = e.locks.map((l) => ({ o0: ED.outOf(e, l.s0), o1: ED.outOf(e, l.s1), color: l.part.endsWith('Foot') ? '#5fc3d6' : '#f2b84b' }));
   timeline.set({ count: M, fps: c._take.fps, keys, poseKeys, locks, pendingLock: state.pendingLock !== null ? ED.outOf(e, state.pendingLock) : null });
@@ -640,8 +648,9 @@ const label = (k) => BONE_LABELS[k][getLang() === 'sv' ? 0 : 1];
 function fillBones() {
   const cur = el.boneSel.value;
   el.boneSel.innerHTML = '';
+  const none = document.createElement('option'); none.value = ''; none.textContent = t('noJoint'); el.boneSel.appendChild(none);
   for (const k of Object.keys(BONE_LABELS)) { const o = document.createElement('option'); o.value = k; o.textContent = label(k); el.boneSel.appendChild(o); }
-  if (cur) el.boneSel.value = cur;
+  el.boneSel.value = cur || '';
 }
 function fillLockParts(kind) {
   el.lockPart.innerHTML = '';
@@ -676,8 +685,10 @@ el.delKeyBtn.onclick = () => edit((e) => { ED.deleteKey(e, timeline.selected); t
 // joint keys: moving a slider sets (or creates) a key for the chosen joint on this frame
 function syncJointSliders() {
   const c = state.current;
-  if (!c?.edits || el.jointSec.hidden) return;
+  if (!c?.edits || el.jointDock.hidden) return;
   const s = curSource(), bone = el.boneSel.value;
+  el.sliders.classList.toggle('off', !bone);
+  if (!bone) { [el.rx, el.ry, el.rz].forEach((sl) => { sl.value = 0; }); el.rxVal.textContent = el.ryVal.textContent = el.rzVal.textContent = '0'; el.delPoseKeyBtn.disabled = true; return; }
   const lq = ED.layerAt(c.edits, bone, s);
   const eu = lq ? ED.quatToEulerYXZ(lq) : [0, 0, 0];
   const key = ED.poseKeyAt(c.edits, bone, s);
@@ -690,7 +701,7 @@ function syncJointSliders() {
 let sliderUndo = false;
 for (const sl of [el.rx, el.ry, el.rz, el.falloff]) {
   sl.addEventListener('input', () => {
-    const c = state.current; if (!c?.edits) return;
+    const c = state.current; if (!c?.edits || !el.boneSel.value) return;
     if (!sliderUndo) { pushUndo(); sliderUndo = true; }
     stopPlayback();
     ED.setPoseKey(c.edits, el.boneSel.value, curSource(), [+el.rx.value, +el.ry.value, +el.rz.value], +el.falloff.value);
@@ -700,7 +711,19 @@ for (const sl of [el.rx, el.ry, el.rz, el.falloff]) {
   sl.addEventListener('change', () => { sliderUndo = false; persist(); });
 }
 el.boneSel.onchange = () => { refresh(); };
-el.jointSec.addEventListener('toggle', () => refresh());
+// pick and drag joints directly in the 3D view
+const pickable = (i) => { const n = BONES[i][0]; return n.endsWith('ToeBase') ? n.replace('ToeBase', 'Foot') : n; };
+viewer.onPick = (i) => { el.boneSel.value = pickable(i); refresh(); };
+viewer.onDragStart = () => { stopPlayback(); pushUndo(); };
+viewer.onDragBone = (i, R) => {
+  const c = state.current; if (!c?.edits || !state.solved?.world) return;
+  const name = pickable(i), o = curFrame(), s = curSource();
+  const W = state.solved.world[o];
+  const rot = ED.keyFromWorldRotation(state.base, c.edits, name, s, W, R);
+  ED.setPoseKey(c.edits, name, s, rot, +el.falloff.value);
+  refresh();
+};
+viewer.onDragEnd = () => persist();
 el.delPoseKeyBtn.onclick = () => edit((e) => ED.deletePoseKey(e, el.boneSel.value, curSource()));
 const jumpPoseKey = (dir) => {
   const c = state.current; if (!c?.edits) return;

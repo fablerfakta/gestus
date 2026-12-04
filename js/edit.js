@@ -227,3 +227,19 @@ export function retimeChannels(data, width, e) {
   }
   return out;
 }
+
+// Key value (euler, degrees) that makes a bone's edited world rotation become R * current.
+// Used when dragging a joint in the 3D view.
+export function keyFromWorldRotation(S, e, boneName, s, editedW, R) {
+  const b = BONE_INDEX[boneName];
+  const parent = BONES[b][1];
+  const base = sampleBase(S, s).W;
+  const target = q.mul(R, editedW[b]);
+  let d;
+  if (parent) {
+    const pb = BONE_INDEX[parent];
+    const localBase = q.mul(q.inv(base[pb]), base[b]);
+    d = q.mul(q.inv(localBase), q.mul(q.inv(editedW[pb]), target));
+  } else d = q.mul(q.inv(base[b]), target);
+  return quatToEulerYXZ(q.norm(d));
+}

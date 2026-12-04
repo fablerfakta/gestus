@@ -33,10 +33,36 @@ export class Viewer {
   _bindInput() {
     const pts = new Map();
     let last = null, lastDist = 0;
-    this.c.addEventListener('pointerdown', (e) => { this.c.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; });
+    let bone = null; // { i, start, moved, prev }
+    const px = (e) => { const r = this.c.getBoundingClientRect(); return [(e.clientX - r.left) * this.dpr, (e.clientY - r.top) * this.dpr]; };
+    this.c.addEventListener('pointerdown', (e) => {
+      this.c.setPointerCapture(e.pointerId);
+      pts.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY];
+      bone = null;
+      if (this.editable && pts.size === 1) {
+        const hit = this.pickBone(...px(e));
+        if (hit >= 0) bone = { i: hit, start: [e.clientX, e.clientY], moved: false, prev: px(e) };
+      }
+    });
     this.c.addEventListener('pointermove', (e) => {
       if (!pts.has(e.pointerId)) return;
       pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (bone && pts.size === 1) {
+        if (!bone.moved && Math.hypot(e.clientX - bone.start[0], e.clientY - bone.start[1]) < 6) return;
+        if (!bone.moved) { bone.moved = true; this.onPick?.(bone.i); this.onDragStart?.(bone.i); }
+        // rotate the bone in the screen plane around its base joint
+        const base = this._segs.find((sg) => sg.owner === bone.i)?.a;
+        const p = px(e);
+        if (base) {
+          const a = Math.atan2(-(bone.prev[1] - base[1]), bone.prev[0] - base[0]);
+          const b = Math.atan2(-(p[1] - base[1]), p[0] - base[0]);
+          let d = b - a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+          this.onDragBone?.(bone.i, q.axisAngle(this.viewAxis(), d));
+        }
+        bone.prev = p;
+        return;
+      }
+      bone = null;
       if (pts.size === 1) {
         const dx = e.clientX - last[0], dy = e.clientY - last[1];
         last = [e.clientX, e.clientY];
@@ -50,12 +76,35 @@ export class Viewer {
       }
       this.draw();
     });
-    const up = (e) => { pts.delete(e.pointerId); lastDist = 0; if (pts.size === 1) last = [...pts.values()][0]; };
+    const up = (e) => {
+      if (bone) { if (bone.moved) this.onDragEnd?.(bone.i); else this.onPick?.(bone.i); bone = null; }
+      pts.delete(e.pointerId); lastDist = 0; if (pts.size === 1) last = [...pts.values()][0];
+    };
     this.c.addEventListener('pointerup', up);
     this.c.addEventListener('pointercancel', up);
     this.c.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom = Math.max(0.4, Math.min(4, this.zoom * Math.exp(-e.deltaY * 0.001))); this.draw(); }, { passive: false });
     this.c.addEventListener('dblclick', () => this.resetView());
   }
+
+  // world direction pointing from the scene towards the viewer
+  viewAxis() {
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    return [-cp * sy, sp, cp * cy];
+  }
+
+  // nearest bone segment (owner bone index) to a canvas pixel position, or -1
+  pickBone(x, y) {
+    let best = -1, bd = 26 * (this.dpr || 1);
+    for (const sg of this._segs || []) {
+      const [ax, ay] = sg.a, [bx, by] = sg.b;
+      const vx = bx - ax, vy = by - ay, l2 = vx * vx + vy * vy || 1;
+      const t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / l2));
+      const d = Math.hypot(x - (ax + vx * t), y - (ay + vy * t));
+      if (d < bd) { bd = d; best = sg.owner; }
+    }
+    return best;
+  }
+
 
   _project(p) {
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
@@ -64,7 +113,7 @@ export class Viewer {
     const y2 = cp * y0 - sp * z1, z2 = sp * y0 + cp * z1;
     const dist = 4;
     const f = (Math.min(this.c.width, this.c.height) * 1.9 * this.zoom * (this.zoomMul || 1)) / (dist - z2);
-    return [this.c.width / 2 + x1 * f, this.c.height * 0.55 - y2 * f, z2];
+    return [this.c.width / 2 + x1 * f, this.c.height * (this.centerY || 0.55) - y2 * f, z2];
   }
 
   draw() {
@@ -115,6 +164,7 @@ export class Viewer {
     }
     const proj = segs.map(([a, b, n, owner]) => [this._project(a), this._project(b), n, owner]);
     proj.sort((s1, s2) => (s1[0][2] + s1[1][2]) - (s2[0][2] + s2[1][2]));
+    this._segs = proj.map(([pa, pb, , owner]) => ({ a: pa, b: pb, owner }));
     ctx.lineCap = 'round';
     for (const [a, b, n, owner] of proj) {
       const hi = owner === this.highlight && this.highlight >= 0;
