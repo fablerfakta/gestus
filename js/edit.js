@@ -408,3 +408,69 @@ export function dragJoint(S, E, e, o, s, id, jointPos, target, falloff) {
   }
   keysFromWorld(S, e, s, W, bones, falloff);
 }
+
+// ---------- flat (2D) figure ----------
+// Presses the edited skeleton into the picture plane. Every bone keeps its full length and only turns
+// around the axis towards the camera; the left side sits a little in front, the right side a little behind
+// (layers), which suits cut-out animation in Blender.
+const FLAT_DIR = {
+  Hips: 'Spine', Spine: 'Spine1', Spine1: 'Neck', Neck: 'Head', Head: 'end:Head',
+  LeftArm: 'LeftForeArm', LeftForeArm: 'LeftHand', LeftHand: 'end:LeftHand',
+  RightArm: 'RightForeArm', RightForeArm: 'RightHand', RightHand: 'end:RightHand',
+  LeftUpLeg: 'LeftLeg', LeftLeg: 'LeftFoot', RightUpLeg: 'RightLeg', RightLeg: 'RightFoot',
+};
+const rotZ = (a) => q.axisAngle([0, 0, 1], a);
+export function flatten(S, layer = 0.06) {
+  const offsets = { ...S.offsets };
+  offsets.LeftArm = [offsets.LeftArm[0], offsets.LeftArm[1], layer];
+  offsets.RightArm = [offsets.RightArm[0], offsets.RightArm[1], -layer];
+  offsets.LeftUpLeg = [offsets.LeftUpLeg[0], offsets.LeftUpLeg[1], layer];
+  offsets.RightUpLeg = [offsets.RightUpLeg[0], offsets.RightUpLeg[1], -layer];
+  const restAng = {};
+  for (const [b, c] of Object.entries(FLAT_DIR)) {
+    const o = c.startsWith('end:') ? S.ends[c.slice(4)] : S.offsets[c];
+    restAng[b] = Math.atan2(o[1], o[0]);
+  }
+  const prev = {};
+  const world = [], roots = [];
+  for (let f = 0; f < S.world.length; f++) {
+    const W = S.world[f], L = S.lens ? S.lens[f] : null;
+    const pos = fk(W, S.offsets, S.roots[f], L);
+    const at = (id) => {
+      if (!id.startsWith('end:')) return pos[BONE_INDEX[id]];
+      const n = id.slice(4), i = BONE_INDEX[n];
+      return v.add(pos[i], q.rotate(W[i], L ? v.scale(S.ends[n], L[i]) : S.ends[n]));
+    };
+    const F = new Array(BONES.length);
+    for (const [b, c] of Object.entries(FLAT_DIR)) {
+      const a = at(b), d = v.sub(at(c), a);
+      let ang = Math.hypot(d[0], d[1]) > 1e-4 ? Math.atan2(d[1], d[0]) : prev[b];
+      if (ang === undefined) ang = restAng[b];
+      prev[b] = ang;
+      F[BONE_INDEX[b]] = rotZ(ang - restAng[b]);
+    }
+    // feet: sole flat in the picture plane, pointing left or right
+    for (const side of ['Left', 'Right']) {
+      const fi = BONE_INDEX[side + 'Foot'];
+      const fw = q.rotate(W[fi], [0, 0, 1]);
+      let ang = Math.hypot(fw[0], fw[1]) > 0.05 ? Math.atan2(fw[1], fw[0]) : (prev[side + 'Foot'] ?? 0);
+      prev[side + 'Foot'] = ang;
+      const right = Math.cos(ang) >= 0;
+      const turn = q.axisAngle([0, 1, 0], (right ? 90 : -90) * Math.PI / 180);
+      F[fi] = q.mul(rotZ(right ? ang : ang - Math.PI), turn);
+      F[BONE_INDEX[side + 'ToeBase']] = F[fi];
+    }
+    world.push(F);
+    roots.push([S.roots[f][0], S.roots[f][1], 0]);
+  }
+  return { ...S, world, roots, offsets, flat: true, unflat: S, frames: null };
+}
+
+// world position of a joint in an (edited) skeleton
+export function jointWorld(S, o, id) {
+  const W = S.world[o], L = S.lens ? S.lens[o] : null;
+  const pos = fk(W, S.offsets, S.roots[o], L);
+  if (!id.startsWith('end:')) return pos[BONE_INDEX[id]];
+  const n = id.slice(4), i = BONE_INDEX[n];
+  return v.add(pos[i], q.rotate(W[i], L ? v.scale(S.ends[n], L[i]) : S.ends[n]));
+}

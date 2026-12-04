@@ -201,8 +201,10 @@ export class Viewer {
     if (!S) return;
     if (S.handsOnly) {
       const f = Math.max(0, Math.min(this.frame | 0, S.frameCount - 1));
-      this._drawHand(handPoints(S.hands, f, 'L'), [0.15, 1.0, 0.15], COLORS.L);
-      this._drawHand(handPoints(S.hands, f, 'R'), [-0.15, 1.0, 0.15], COLORS.R);
+      const hp = S.handPos ? S.handPos.subarray(f * 6, f * 6 + 6) : null;
+      const at = (i, def) => (hp ? [hp[i], 1.0 + hp[i + 1], 0.15 + hp[i + 2]] : def);
+      this._drawHand(handPoints(S.hands, f, 'L'), at(0, [0.15, 1.0, 0.15]), COLORS.L);
+      this._drawHand(handPoints(S.hands, f, 'R'), at(3, [-0.15, 1.0, 0.15]), COLORS.R);
       return;
     }
     const f = Math.max(0, Math.min(this.frame | 0, S.world.length - 1));

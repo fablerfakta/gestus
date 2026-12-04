@@ -483,7 +483,7 @@ function refresh(resetFrame = false) {
     faceViewer.setTake(c._out);
   } else if (c.kind === 'hands') {
     c._out = { kind: 'hands', fps: c._take.fps, frameCount: M, hands: ED.retimeChannels(c._take.hands, 126, e) };
-    state.solved = { handsOnly: true, hands: c._out.hands, frameCount: M };
+    state.solved = { handsOnly: true, hands: c._out.hands, frameCount: M, handPos: c._take.handPos ? ED.retimeChannels(c._take.handPos, 6, e) : null };
     viewer.setSolved(state.solved);
   } else {
     state.solved = ED.applyEdits(state.base, e);
@@ -601,7 +601,7 @@ async function showExample() {
   const ex = {
     body: [makeThrowRaw, sv ? 'Exempel – kast' : 'Example – throw'],
     upper: [makeUpperRaw, sv ? 'Exempel – klappa, vinka, tummen upp' : 'Example – clap, wave, thumbs up'],
-    hands: [makeHandSignsRaw, sv ? 'Exempel – handtecken' : 'Example – hand signs'],
+    hands: [makeHandSignsRaw, sv ? 'Exempel – spela i luften och forma ett hjärta' : 'Example – play in the air and make a heart'],
     face: [makeFaceShowRaw, sv ? 'Exempel – blinka, le, förvånad, arg, skratta' : 'Example – wink, smile, surprise, anger, laugh'],
   }[state.mode];
   await createTake(ex[0](), ex[1]);

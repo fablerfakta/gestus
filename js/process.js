@@ -80,7 +80,20 @@ export function processRaw(raw, { fps = 30, smoothing = 0.5, swapHands = false }
   if (raw.kind === 'hands') {
     if (raw.times.length < 2) throw new Error('too-short');
     const H = processHands(raw.times, raw.hands, fps, smoothing * 0.7, swapHands);
-    return { kind: 'hands', fps, frameCount: H.count, hands: H.hands };
+    const out = { kind: 'hands', fps, frameCount: H.count, hands: H.hands };
+    // optional: where the two hands are relative to each other (examples), 6 numbers per frame
+    if (raw.handPos) {
+      const n = raw.times.length, t0 = raw.times[0], step = 1000 / fps, hp = new Float32Array(H.count * 6);
+      let k = 0;
+      for (let f = 0; f < H.count; f++) {
+        const t = t0 + f * step;
+        while (k < n - 2 && raw.times[k + 1] < t) k++;
+        const ta = raw.times[k], tb = raw.times[Math.min(k + 1, n - 1)], u = tb > ta ? Math.min(1, Math.max(0, (t - ta) / (tb - ta))) : 0;
+        for (let c = 0; c < 6; c++) hp[f * 6 + c] = raw.handPos[k * 6 + c] + (raw.handPos[Math.min(k + 1, n - 1) * 6 + c] - raw.handPos[k * 6 + c]) * u;
+      }
+      out.handPos = hp;
+    }
+    return out;
   }
   const n = raw.times.length;
   if (n < 2) throw new Error('too-short');

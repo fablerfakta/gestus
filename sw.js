@@ -1,5 +1,5 @@
 // Gestus service worker: app shell offline, tracking model cached after first use.
-const VERSION = 'gestus-v29';
+const VERSION = 'gestus-v30';
 const SHELL = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',
   'js/app.js', 'js/i18n.js', 'js/process.js', 'js/solver.js', 'js/viewer.js', 'js/sample.js', 'js/store.js', 'js/face.js', 'js/hands.js', 'js/samples.js', 'js/edit.js', 'js/timeline.js', 'js/track2d.js',

@@ -168,39 +168,57 @@ export function makeUpperRaw() {
   });
 }
 
-// ---------- Hand Mode: hand signs ----------
-const SIGNS = [
-  ['open', [0, 0, 0, 0, 0]],
-  ['peace', [0.9, 0, 0, 1, 1]],
-  ['thumbs', [0, 1, 1, 1, 1]],
-  ['ok', [0.55, 0.62, 0.05, 0, 0]],
-  ['rock', [0.85, 0, 1, 1, 0]],
-  ['point', [0.8, 0, 1, 1, 1]],
-  ['fist', [0.75, 1, 1, 1, 1]],
-  ['open', [0, 0, 0, 0, 0]],
-];
+// ---------- Hand Mode: playing in the air, then a heart ----------
+// The heart: thumbs meet pointing down (the tip of the heart), the fingers arch over the top and meet in the middle.
+function heartHand(side) {
+  const sx = side === 'L' ? 1 : -1;
+  const P = new Array(21);
+  const p = (x, y, z = 0) => [x * sx, y, z];
+  P[0] = p(0.095, -0.05);
+  P[1] = p(0.075, -0.045, 0.01); P[2] = p(0.055, -0.06, 0.012); P[3] = p(0.032, -0.075, 0.01); P[4] = p(0.006, -0.088, 0.008);
+  const finger = (base, z, s) => {
+    P[base] = p(0.075 - 0.004 * s, -0.005 - 0.01 * s, z);
+    P[base + 1] = p(0.088 - 0.006 * s, 0.045 - 0.012 * s, z);
+    P[base + 2] = p(0.064 - 0.006 * s, 0.085 - 0.014 * s, z);
+    P[base + 3] = p(0.022 - 0.004 * s, 0.075 - 0.016 * s, z);
+  };
+  finger(5, 0.0, 0); finger(9, -0.012, 1); finger(13, -0.024, 2); finger(17, -0.034, 3.2);
+  return P;
+}
 export function makeHandSignsRaw(fps = 30) {
-  const hold = 0.8, trans = 0.25;
-  const seconds = SIGNS.length * hold;
-  const n = Math.round(seconds * fps);
+  const seconds = 7.5, n = Math.round(seconds * fps);
   const raw = { kind: 'hands', times: [], ...newHandsRaw() };
-  // fingers up, palms towards the camera
-  const upL = q.mul(q.axisAngle([0, 0, 1], 90 * D), q.axisAngle([1, 0, 0], -90 * D));
-  const upR = q.mul(q.axisAngle([0, 0, 1], -90 * D), q.axisAngle([1, 0, 0], -90 * D));
+  const handPos = new Float32Array(n * 6);
+  // piano: palms down, fingers pointing forward, thumbs inwards
+  const pianoQ = { L: q.axisAngle([0, 1, 0], -90 * D), R: q.axisAngle([0, 1, 0], 90 * D) };
+  const heart = { L: heartHand('L'), R: heartHand('R') };
+  // flat MediaPipe hand -> internal points
+  const toPts = (flat) => Array.from({ length: 21 }, (_, i) => [flat[i * 3], -flat[i * 3 + 1], -flat[i * 3 + 2]]);
+  const toFlat = (P) => { const f = new Float32Array(63); P.forEach((p, i) => { f[i * 3] = p[0]; f[i * 3 + 1] = -p[1]; f[i * 3 + 2] = -p[2]; }); return f; };
   for (let i = 0; i < n; i++) {
     const t = i / fps;
-    const k = Math.min(SIGNS.length - 1, Math.floor(t / hold));
-    const u = ease(Math.min(1, ((t - k * hold) / trans)));
-    const prev = SIGNS[Math.max(0, k - 1)][1], cur = SIGNS[k][1];
-    const curls = prev.map((c, j) => c + (cur[j] - c) * u);
-    const sway = q.axisAngle([0, 1, 0], 0.25 * Math.sin(t * 1.3));
+    const h = ease(Math.min(1, Math.max(0, (t - 4.2) / 1.1))); // 0 = playing, 1 = heart
+    const frame = {}, pos = [];
+    for (const side of ['L', 'R']) {
+      const sx = side === 'L' ? 1 : -1;
+      // fingers play one after another, like on a keyboard
+      const curls = [0, 1, 2, 3, 4].map((k) => {
+        const ph = t * 9 - k * 0.9 + (side === 'R' ? 2 : 0);
+        return k === 0 ? 0.25 + 0.15 * Math.max(0, Math.sin(ph)) : 0.2 + 0.45 * Math.max(0, Math.sin(ph));
+      });
+      const centre = [sx * (0.1 + 0.015 * Math.sin(t * 2.3)), 0.03 + 0.015 * Math.sin(t * 4 + (sx > 0 ? 0 : 1.5)), 0.04];
+      const piano = toPts(rotateHand(makeHand(side, curls, 0.1), pianoQ[side])).map((p) => v.add(p, centre));
+      // blend the absolute positions, then store relative to the hand like the tracker does
+      const abs = piano.map((p, k) => v.lerp(p, heart[side][k], h));
+      const c = v.scale(v.add(abs[0], abs[9]), 0.5);
+      pos.push(...c);
+      frame[side] = toFlat(abs.map((p) => v.sub(p, c)));
+    }
     raw.times.push(t * 1000);
-    pushHands(raw, {
-      L: rotateHand(makeHand('L', curls, 0.15), q.mul(sway, upL)),
-      R: rotateHand(makeHand('R', curls, 0.15), q.mul(sway, upR)),
-    });
+    pushHands(raw, frame);
+    handPos.set(pos, i * 6);
   }
-  return { ...raw, hands: Float32Array.from(raw.hands), handsPresent: Float32Array.from(raw.handsPresent) };
+  return { ...raw, hands: Float32Array.from(raw.hands), handsPresent: Float32Array.from(raw.handsPresent), handPos };
 }
 
 // ---------- Face Mode: wink, smile, surprise, anger, laugh ----------
