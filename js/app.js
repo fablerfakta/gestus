@@ -25,7 +25,8 @@ const $ = (s) => document.querySelector(s);
 const el = {
   stage: $('#stage'), intro: $('#intro'), cam: $('#cam'), video: $('#video'), overlay: $('#overlay'),
   view: $('#view3d'), faceView: $('#faceView'), modeBody: $('#modeBody'), modeUpper: $('#modeUpper'), modeHands: $('#modeHands'), modeFace: $('#modeFace'), faceHint: $('#faceHint'), qualityWrap: $('#qualityWrap'), count: $('#countdown'), recBadge: $('#recBadge'), status: $('#status'),
-  camBtn: $('#camBtn'), flipBtn: $('#flipBtn'), recBtn: $('#recBtn'), importBtn: $('#importBtn'), fileIn: $('#fileIn'),
+  camBtn: $('#camBtn'), menuBtn: $('#menuBtn'), menu: $('#menu'), menuClose: $('#menuClose'), menuBackdrop: $('#menuBackdrop'),
+  facingSel: $('#facingSel'), camFps: $('#camFps'), recBtn: $('#recBtn'), importBtn: $('#importBtn'), fileIn: $('#fileIn'),
   viewWrap: $('#viewWrap'), lockViewBtn: $('#lockViewBtn'), markerCv: $('#markerCv'), markSec: $('#markSec'), markModeBtn: $('#markModeBtn'), markTrackBtn: $('#markTrackBtn'),
   markApplyBtn: $('#markApplyBtn'), markResetBtn: $('#markResetBtn'), markInfo: $('#markInfo'),
   sampleBtn: $('#sampleBtn'), rotoBtn: $('#rotoBtn'), rotoIn: $('#rotoIn'), refVideo: $('#refVideo'), refBtn: $('#refBtn'),
@@ -96,7 +97,7 @@ function setMode(m) {
   }
   el.qualityWrap.hidden = m === 'face' || m === 'hands';
   try { localStorage.setItem('gestus.mode', m); } catch {}
-  if (state.running) { stopCamera(); if (m === 'face') state.facing = 'user'; startCamera(); }
+  if (state.running) { stopCamera(); if (m === 'face') { state.facing = 'user'; el.facingSel.value = 'user'; } startCamera(); }
   // while an example is showing, switching mode shows that mode's example
   else if (state.current?.example && state.current.unsaved && state.current.kind !== m) showExample();
 }
@@ -269,7 +270,7 @@ async function startCamera() {
   } catch { return; }
   try {
     state.stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: state.facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false,
+      video: { facingMode: state.facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: +el.camFps.value || 30 } }, audio: false,
     });
   } catch (e) { console.error(e); toast(t('camFail'), 5000); return; }
   el.video.srcObject = state.stream;
@@ -280,7 +281,7 @@ async function startCamera() {
   stopPlayback();
   state.running = true;
   el.camBtn.dataset.t = 'camOff'; el.camBtn.textContent = t('camOff');
-  el.recBtn.disabled = false; el.flipBtn.disabled = false;
+  el.recBtn.disabled = false;
   try { state.wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
   loop();
 }
@@ -291,7 +292,7 @@ function stopCamera() {
   state.stream?.getTracks().forEach((tr) => tr.stop());
   state.stream = null;
   el.camBtn.dataset.t = 'camOn'; el.camBtn.textContent = t('camOn');
-  el.recBtn.disabled = true; el.flipBtn.disabled = true;
+  el.recBtn.disabled = true;
   setStatus('');
   try { state.wakeLock?.release(); } catch {}
   state.wakeLock = null;
@@ -416,7 +417,7 @@ async function createTake(raw, name, extra = {}) {
     id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
     kind,
     name: name || `${t({ face: 'faceTake', hands: 'handsTake', upper: 'upperTake', body: 'take' }[kind])} ${n}`,
-    created: Date.now(), raw, smoothing: face ? 0.3 : 0.5, fps: 30, rootXZ: true, rootY: true, swapLR: false,
+    created: Date.now(), raw, smoothing: face ? 0.3 : 0.5, fps: +el.camFps.value || 30, rootXZ: true, rootY: true, swapLR: false,
     unsaved: true, // only stored when the user taps Save
     ...extra,
   };
@@ -571,7 +572,25 @@ function tick(now) {
 
 // ---------- events ----------
 el.camBtn.onclick = () => (state.running ? stopCamera() : startCamera());
-el.flipBtn.onclick = async () => { state.facing = state.facing === 'user' ? 'environment' : 'user'; stopCamera(); await startCamera(); };
+// ---------- menu (☰) ----------
+function openMenu(on) {
+  el.menu.hidden = !on; el.menuBackdrop.hidden = !on;
+  document.body.classList.toggle('menu-open', on);
+}
+el.menuBtn.onclick = () => openMenu(true);
+el.menuClose.onclick = el.menuBackdrop.onclick = () => openMenu(false);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openMenu(false); });
+el.library.addEventListener('click', (e) => { if (e.target.closest('.take-item')) openMenu(false); });
+// camera settings
+el.facingSel.onchange = async () => {
+  state.facing = el.facingSel.value;
+  try { localStorage.setItem('gestus.facing', state.facing); } catch {}
+  if (state.running) { stopCamera(); await startCamera(); }
+};
+el.camFps.onchange = async () => {
+  try { localStorage.setItem('gestus.camFps', el.camFps.value); } catch {}
+  if (state.running) { stopCamera(); await startCamera(); }
+};
 el.recBtn.onclick = () => (state.recording ? stopRecording() : startRecording());
 el.importBtn.onclick = () => el.fileIn.click();
 el.fileIn.onchange = () => { const f = el.fileIn.files[0]; el.fileIn.value = ''; if (f) importVideo(f); };
@@ -662,7 +681,7 @@ el.saveBtn.onclick = async () => {
 };
 el.discardBtn.onclick = () => closeTake();
 el.langBtn.onclick = () => {
-  setLang(getLang() === 'sv' ? 'en' : 'sv'); el.langBtn.textContent = getLang() === 'sv' ? 'EN' : 'SV';
+  setLang(getLang() === 'sv' ? 'en' : 'sv'); el.langBtn.textContent = getLang() === 'sv' ? 'English' : 'Svenska';
   fillBones(); if (state.current) { fillLockParts(state.current.kind); drawTimeline(); }
   el.lockBtn.textContent = t(state.pendingLock === null ? 'lockFrom' : 'lockTo');
   renderLibrary();
@@ -1122,7 +1141,12 @@ try {
 } catch {}
 setMode(state.mode);
 apply();
-el.langBtn.textContent = getLang() === 'sv' ? 'EN' : 'SV';
+el.langBtn.textContent = getLang() === 'sv' ? 'English' : 'Svenska';
+try {
+  state.facing = localStorage.getItem('gestus.facing') || 'user';
+  el.camFps.value = localStorage.getItem('gestus.camFps') || '30';
+} catch {}
+el.facingSel.value = state.facing;
 show('intro');
 // one-time cleanup: remove takes that were stored automatically before Save/Discard existed
 (async () => {
