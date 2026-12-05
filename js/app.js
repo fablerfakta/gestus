@@ -1386,5 +1386,9 @@ show('intro');
   } catch (e) { console.error(e); }
   renderLibrary();
 })();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  // the studio site (fablerfakta.github.io) once covered every page with its own app – let Gestus be its own app
+  navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => { if (new URL(r.scope).pathname === '/') r.unregister(); })).catch(() => {});
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
 if (location.search.includes('debug')) window.__gestus = { viewer, state };
