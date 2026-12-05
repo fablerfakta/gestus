@@ -25,7 +25,7 @@ const FACE_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmar
 const $ = (s) => document.querySelector(s);
 const el = {
   stage: $('#stage'), intro: $('#intro'), cam: $('#cam'), video: $('#video'), overlay: $('#overlay'),
-  view: $('#view3d'), faceView: $('#faceView'), modeBody: $('#modeBody'), modeUpper: $('#modeUpper'), modeHands: $('#modeHands'), modeFace: $('#modeFace'), faceHint: $('#faceHint'), qualityWrap: $('#qualityWrap'), count: $('#countdown'), recBadge: $('#recBadge'), status: $('#status'),
+  view: $('#view3d'), faceView: $('#faceView'), modeBody: $('#modeBody'), modeFace: $('#modeFace'), faceHint: $('#faceHint'), qualityWrap: $('#qualityWrap'), count: $('#countdown'), recBadge: $('#recBadge'), status: $('#status'),
   camBtn: $('#camBtn'), menuBtn: $('#menuBtn'), menu: $('#menu'), menuClose: $('#menuClose'), menuBackdrop: $('#menuBackdrop'),
   facingSel: $('#facingSel'), camFps: $('#camFps'), recBtn: $('#recBtn'), importBtn: $('#importBtn'), fileIn: $('#fileIn'),
   viewWrap: $('#viewWrap'), lockViewBtn: $('#lockViewBtn'), markerCv: $('#markerCv'), markSec: $('#markSec'), markModeBtn: $('#markModeBtn'), markTrackBtn: $('#markTrackBtn'),
@@ -105,7 +105,7 @@ function show(mode) { // 'intro' | 'cam' | 'view'
 function setMode(m) {
   if (state.recording) return;
   state.mode = m;
-  for (const [k, b] of [['body', el.modeBody], ['upper', el.modeUpper], ['hands', el.modeHands], ['face', el.modeFace]]) {
+  for (const [k, b] of [['body', el.modeBody], ['face', el.modeFace]]) {
     b.classList.toggle('on', m === k); b.setAttribute('aria-pressed', m === k);
   }
   el.qualityWrap.hidden = m === 'face' || m === 'hands';
@@ -199,7 +199,8 @@ async function getTracker() {
   if (state.mode === 'face') return getFaceLandmarker();
   if (state.mode === 'hands') return getHandLandmarker();
   if (state.mode === 'upper') { await getLandmarker(); return getHandLandmarker(); }
-  return getLandmarker();
+  // body mode follows the hands and fingers too
+  await getLandmarker(); return getHandLandmarker();
 }
 
 function detectHands(source, stepMs, poseImg) {
@@ -222,21 +223,21 @@ function detectAny(src, ms) {
   if (state.mode === 'face') return detectFace(src, ms);
   if (state.mode === 'hands') { const h = detectHands(src, ms); return h && (h.L || h.R) ? { hands: h } : null; }
   const res = detect(src, ms);
-  if (state.mode === 'upper' && res) res.hands = detectHands(src, 1, res.img);
+  if ((state.mode === 'upper' || state.mode === 'body') && res && state.handLm) res.hands = detectHands(src, 1, res.img);
   return res;
 }
-const tracker = () => ({ face: state.faceLm, hands: state.handLm, upper: state.landmarker && state.handLm, body: state.landmarker })[state.mode];
+const tracker = () => ({ face: state.faceLm, hands: state.handLm, upper: state.landmarker && state.handLm, body: state.landmarker && state.handLm })[state.mode];
 function pushAny(raw, time, res) {
   if (raw.kind === 'face') return pushFaceSample(raw, time, res);
   if (raw.kind === 'hands') { raw.times.push(time); return pushHands(raw, res.hands); }
   pushSample(raw, time, res);
-  if (raw.kind === 'upper') pushHands(raw, res.hands);
+  if (raw.kind === 'upper' || raw.hands) pushHands(raw, res.hands);
 }
 function newRawFor(mode, aspect) {
   if (mode === 'face') return newFaceRaw();
   if (mode === 'hands') return { kind: 'hands', times: [], ...newHandsRaw() };
   if (mode === 'upper') return { ...newRaw(aspect), kind: 'upper', ...newHandsRaw() };
-  return newRaw(aspect);
+  return { ...newRaw(aspect), ...newHandsRaw() };
 }
 const packAny = (raw) => (raw.kind === 'face' ? packFaceRaw(raw) : packRaw(raw));
 
@@ -334,7 +335,7 @@ function loop() {
     if (m === 'face') drawFaceOverlay(ctx, res?.pts, w, h);
     else {
       drawOverlay(ctx, m === 'hands' ? null : res?.img, w, h);
-      if (m !== 'body') drawHandsOverlay(ctx, res?.hands, w, h);
+      drawHandsOverlay(ctx, res?.hands, w, h);
     }
     const okKey = { face: 'faceOk', hands: 'handsOk', upper: 'bodyOk', body: 'bodyOk' }[m];
     const noKey = { face: 'noFace', hands: 'noHands', upper: 'noBody', body: 'noBody' }[m];
@@ -425,7 +426,7 @@ async function importVideo(file, opts = {}) {
     if (r) pushAny(raw, time * 1000, r);
     const w = el.overlay.width, h = el.overlay.height;
     if (state.mode === 'face') drawFaceOverlay(octx, r?.pts, w, h);
-    else { drawOverlay(octx, state.mode === 'hands' ? null : r?.img, w, h); if (state.mode !== 'body') drawHandsOverlay(octx, r?.hands, w, h); }
+    else { drawOverlay(octx, state.mode === 'hands' ? null : r?.img, w, h); drawHandsOverlay(octx, r?.hands, w, h); }
     octx.globalCompositeOperation = 'destination-over';
     octx.drawImage(v, 0, 0, w, h);
     octx.globalCompositeOperation = 'source-over';
@@ -706,8 +707,6 @@ el.rootY.onchange = () => { if (!state.current) return; state.current.rootY = el
 el.plant.onchange = () => { if (!state.current) return; state.current.plant = el.plant.checked; debRebuild(); persist(); };
 el.swapLR.onchange = () => { if (!state.current) return; state.current.swapLR = el.swapLR.checked; debRebuild(); persist(); };
 el.modeBody.onclick = () => setMode('body');
-el.modeUpper.onclick = () => setMode('upper');
-el.modeHands.onclick = () => setMode('hands');
 el.modeFace.onclick = () => setMode('face');
 
 el.expUnity.onclick = () => {
@@ -1360,7 +1359,7 @@ try {
   el.quality.value = localStorage.getItem('gestus.quality') || 'full';
   el.countSel.value = localStorage.getItem('gestus.countdown') || '3';
   const saved = localStorage.getItem('gestus.mode');
-  state.mode = ['body', 'upper', 'hands', 'face'].includes(saved) ? saved : 'body';
+  state.mode = ['body', 'face'].includes(saved) ? saved : 'body';
 } catch {}
 setMode(state.mode);
 apply();

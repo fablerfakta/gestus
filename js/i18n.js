@@ -3,7 +3,7 @@ export const TEXT = {
   sv: {
     tagline: 'Expressive motion capture in your pocket',
     introTitle: 'Fånga en rörelse',
-    introBody: 'Välj läge: hela kroppen, överkroppen, händerna eller ansiktet. Ställ telefonen stadigt så att det du vill fånga syns och tryck på Spela in. Allt räknas ut i telefonen – ingen video lämnar enheten.',
+    introBody: 'Välj läge: kroppen – med händer och fingrar – eller ansiktet. Ställ telefonen stadigt så att det du vill fånga syns och tryck på Spela in. Allt räknas ut i telefonen – ingen video lämnar enheten.',
     camOn: 'Starta kamera', camOff: 'Stäng kamera', flip: 'Vänd kamera',
     record: 'Spela in', stop: 'Stoppa', importVideo: 'Importera video', sample: 'Prova exempel',
     quality: 'Spårning', qLite: 'Snabb', qFull: 'Standard', qHeavy: 'Noggrann',
@@ -32,9 +32,9 @@ export const TEXT = {
     faceHint: '51 uttryck med ARKit-namn (blinkningar, leenden, ögonbryn, käke …). Om ögon eller mungipor hamnar på fel sida på din figur: bocka i Byt vänster/höger.',
     unityFace: 'Ansiktstagningar blir blendshape-kurvor. Din figur behöver blendshapes med ARKit-namn (t.ex. eyeBlinkLeft, jawOpen) – vanligt i VRoid, Ready Player Me, Character Creator och många Blender-riggar.',
     modeUpper: 'Upper Body Mode', modeHands: 'Hand Mode', handsOk: 'Händerna syns', noHands: 'Inga händer syns', handsTake: 'Händer', upperTake: 'Överkropp',
-    unityHands: 'Upper Body Mode och Hand Mode: lägg klippet på ett eget lager i Animatorn med en Avatar Mask (överkropp eller bara händer), så kan det kombineras med andra rörelser.',
+    unityHands: 'Händer och fingrar följer med i klippet om din figur har fingerben i sin Humanoid-avatar. Vill du bara använda armar eller händer: lägg klippet på ett eget lager i Animatorn med en Avatar Mask.',
     blenderTitle: 'Så kommer rörelsen in i Blender',
-    blender1: 'Kropp och överkropp: exportera BVH och välj File → Import → Motion Capture (.bvh) i Blender.',
+    blender1: 'Kropp: exportera BVH och välj File → Import → Motion Capture (.bvh) i Blender.',
     blender2: 'Ansikte: ladda ner tillägget nedan och installera det under Edit → Preferences → Add-ons → Install.',
     blender3: 'Markera din figur (den behöver shape keys med ARKit-namn, t.ex. eyeBlinkLeft, jawOpen) och välj File → Import → Gestus Face CSV.',
     downloadBlender: 'Ladda ner Blender-tillägget',
@@ -73,7 +73,7 @@ export const TEXT = {
     guideTitle: 'Så gör du',
     guideIntro: 'Fyra korta guider: spela in en rörelse, animera den, rotoskopera en film och få in rörelsen i Unity och Blender.',
     gMocap: '<p><b>Motion capture</b> betyder att kameran ser hur du rör dig och gör om det till en rigg – ett digitalt skelett som en figur i Unity eller Blender kan följa.</p><ol>'
-      + '<li><b>Välj läge</b> med ikonerna: kropp, överkropp, hand eller ansikte. Vill du bara se hur det fungerar först? Tryck Prova exempel.</li>'
+      + '<li><b>Välj läge</b> med ikonerna: kropp eller ansikte. Kroppen följer även händer och fingrar. Vill du bara se hur det fungerar först? Tryck Prova exempel.</li>'
       + '<li><b>Ställ telefonerna stadigt</b>, gärna lutade mot något. För hela kroppen behövs ungefär 2–3 meter avstånd så att du syns från huvud till fötter. Jämnt ljus och kläder som syns mot bakgrunden ger bäst resultat.'
       + '<p class="note"><b>Två kameror ger bäst djup.</b> Med en kamera gissar appen hur långt fram eller bak armar och ben är. Med två telefoner ser den det på riktigt. Så här gör du:</p><ul class="note-list">'
       + '<li><b>Vinkeln:</b> ställ den andra telefonen från sidan. Bäst är rät vinkel, 90 grader, som x- och z-axeln sett uppifrån. Får det inte plats går det bra snett också, t.ex. 45 eller 60 grader – appen räknar själv ut vinkeln mellan kamerorna och räknar rätt för den. Under ungefär 25 grader ser den andra kameran nästan inget djup.</li>'
@@ -82,7 +82,7 @@ export const TEXT = {
       + '<li><b>Avstånd:</b> spelar ingen roll, och telefonerna behöver inte vara lika långt bort.</li>'
       + '<li><b>Samtidigt:</b> båda måste filma samma rörelse samtidigt. Klappa gärna händerna en gång i början för att få en gemensam referenspunkt för båda kamerorna. Appen synkar filmerna själv, men de behöver överlappa.</li>'
       + '<li><b>Sedan:</b> spela in med Gestus på den främre telefonen, öppna tagningen, tryck <b>Lägg till andra kameran (sidovy)</b> och välj filmen från den andra telefonen.</li></ul></li>'
-      + '<li><b>Tryck Starta kamera</b> och vänta tills det står att kroppen, händerna eller ansiktet syns. Prickarna i bilden visar vad appen följer.</li>'
+      + '<li><b>Tryck Starta kamera</b> och vänta tills det står att kroppen eller ansiktet syns. Prickarna i bilden visar vad appen följer.</li>'
       + '<li><b>Tryck Spela in.</b> Under nedräkningen hinner du ställa dig på plats. Stå still en sekund, gör rörelsen och stå still igen. En tagning kan vara högst 60 sekunder.</li>'
       + '<li><b>Tryck Stoppa.</b> Appen räknar ut rörelsen och visar den på riggen.</li>'
       + '<li><b>Spara eller släng.</b> Bara det du sparar hamnar i Dina sparade tagningar.</li></ol>'
@@ -112,7 +112,7 @@ export const TEXT = {
       + '<li><b>Finjustera</b> enskilda leder i nyckelrutor precis som i guide 2.</li></ol>'
       + '<p class="muted small">Hittar appen ingen person i filmen står riggen still, och du poserar den själv mot filmen ruta för ruta – klassisk rotoskopering.</p>',
     gExportT: '4. Få in rörelsen i Unity och Blender',
-    gExportIntro: 'Exportknapparna finns längst ner i tagningens inställningar. Kropp, överkropp, händer och ansikte kan gå till Unity. Allt utom ansikte och händer kan gå till Blender som BVH – även redskap.',
+    gExportIntro: 'Exportknapparna finns längst ner i tagningens inställningar. Kropp (med händer och fingrar) och ansikte kan gå till Unity. Kroppen kan gå till Blender som BVH – även redskap.',
     mBody: 'Body', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face',
     figStyle: 'Figur', styleDetailed: 'Detaljerad', styleStick: 'Streckgubbe',
     prop: 'Redskap', propNone: 'Inget', propStick: 'Stav', propSword: 'Svärd', propGolf: 'Golfklubba', propBat: 'Slagträ', propRacket: 'Racket', propHand: 'I handen', rightHand: 'Höger', leftHand: 'Vänster',
@@ -128,7 +128,7 @@ export const TEXT = {
   en: {
     tagline: 'Expressive motion capture in your pocket',
     introTitle: 'Capture a motion',
-    introBody: 'Pick a mode: whole body, upper body, hands or face. Put your phone somewhere steady so what you want to capture is visible and tap Record. Everything is computed on the phone – no video leaves the device.',
+    introBody: 'Pick a mode: the body – with hands and fingers – or the face. Put your phone somewhere steady so what you want to capture is visible and tap Record. Everything is computed on the phone – no video leaves the device.',
     camOn: 'Start camera', camOff: 'Stop camera', flip: 'Flip camera',
     record: 'Record', stop: 'Stop', importVideo: 'Import video', sample: 'Try example',
     quality: 'Tracking', qLite: 'Fast', qFull: 'Standard', qHeavy: 'Accurate',
@@ -157,9 +157,9 @@ export const TEXT = {
     faceHint: '51 expressions with ARKit names (blinks, smiles, brows, jaw …). If eyes or mouth corners end up on the wrong side of your character, tick Swap left/right.',
     unityFace: 'Face takes become blendshape curves. Your character needs blendshapes with ARKit names (e.g. eyeBlinkLeft, jawOpen) – common in VRoid, Ready Player Me, Character Creator and many Blender rigs.',
     modeUpper: 'Upper Body Mode', modeHands: 'Hand Mode', handsOk: 'Hands visible', noHands: 'No hands visible', handsTake: 'Hands', upperTake: 'Upper body',
-    unityHands: 'Upper Body Mode and Hand Mode: put the clip on its own Animator layer with an Avatar Mask (upper body or hands only) so it can be combined with other motion.',
+    unityHands: 'Hands and fingers come along in the clip if your character has finger bones in its Humanoid avatar. To use only the arms or hands: put the clip on its own Animator layer with an Avatar Mask.',
     blenderTitle: 'Getting the motion into Blender',
-    blender1: 'Body and upper body: export BVH and choose File → Import → Motion Capture (.bvh) in Blender.',
+    blender1: 'Body: export BVH and choose File → Import → Motion Capture (.bvh) in Blender.',
     blender2: 'Face: download the add-on below and install it under Edit → Preferences → Add-ons → Install.',
     blender3: 'Select your character (it needs shape keys with ARKit names, e.g. eyeBlinkLeft, jawOpen) and choose File → Import → Gestus Face CSV.',
     downloadBlender: 'Download the Blender add-on',
@@ -198,7 +198,7 @@ export const TEXT = {
     guideTitle: 'How to',
     guideIntro: 'Four short guides: record a motion, animate it, rotoscope a video and get the motion into Unity and Blender.',
     gMocap: '<p><b>Motion capture</b> means the camera sees how you move and turns it into a rig – a digital skeleton that a character in Unity or Blender can follow.</p><ol>'
-      + '<li><b>Choose a mode</b> with the icons: body, upper body, hand or face. Just want to see how it works first? Tap Try example.</li>'
+      + '<li><b>Choose a mode</b> with the icons: body or face. The body also follows the hands and fingers. Just want to see how it works first? Tap Try example.</li>'
       + '<li><b>Place the phones steadily</b>, ideally leaning against something. For the whole body you need about 2–3 metres so you are visible from head to feet. Even light and clothes that stand out from the background work best.'
       + '<p class="note"><b>Two cameras give the best depth.</b> With one camera the app guesses how far forward or back arms and legs are. With two phones it actually sees it. Here is how:</p><ul class="note-list">'
       + '<li><b>Angle:</b> put the second phone to the side. A right angle, 90 degrees, is best – like the x and z axes seen from above. If there is no room, an angle like 45 or 60 degrees works too – the app works out the angle between the cameras itself and calculates for it. Below about 25 degrees the second camera sees almost no depth.</li>'
@@ -207,7 +207,7 @@ export const TEXT = {
       + '<li><b>Distance:</b> doesn\'t matter, and the phones don\'t have to be equally far away.</li>'
       + '<li><b>At the same time:</b> both must film the same motion at the same time. Clap your hands once at the start to give both cameras a shared reference point. The app syncs the videos itself, but they need to overlap.</li>'
       + '<li><b>Then:</b> record with Gestus on the front phone, open the take, tap <b>Add second camera (side view)</b> and pick the video from the other phone.</li></ul></li>'
-      + '<li><b>Tap Start camera</b> and wait until it says the body, hands or face is visible. The dots in the picture show what the app follows.</li>'
+      + '<li><b>Tap Start camera</b> and wait until it says the body or face is visible. The dots in the picture show what the app follows.</li>'
       + '<li><b>Tap Record.</b> The countdown gives you time to get in place. Stand still for a second, do the motion and stand still again. A take can be at most 60 seconds.</li>'
       + '<li><b>Tap Stop.</b> The app works out the motion and shows it on the rig.</li>'
       + '<li><b>Save or discard.</b> Only what you save ends up in Your saved takes.</li></ol>'
@@ -237,7 +237,7 @@ export const TEXT = {
       + '<li><b>Fine-tune</b> single joints with keyframes just as in guide 2.</li></ol>'
       + '<p class="muted small">If the app finds no person in the video, the rig stands still and you pose it yourself against the video frame by frame – classic rotoscoping.</p>',
     gExportT: '4. Getting the motion into Unity and Blender',
-    gExportIntro: 'The export buttons are at the bottom of the take settings. Body, upper body, hands and face can go to Unity. Everything except face and hands can go to Blender as BVH – props too.',
+    gExportIntro: 'The export buttons are at the bottom of the take settings. Body (with hands and fingers) and face can go to Unity. The body can go to Blender as BVH – props too.',
     mBody: 'Body', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face',
     figStyle: 'Figure', styleDetailed: 'Detailed', styleStick: 'Stick figure',
     prop: 'Prop', propNone: 'None', propStick: 'Staff', propSword: 'Sword', propGolf: 'Golf club', propBat: 'Bat', propRacket: 'Racket', propHand: 'In hand', rightHand: 'Right', leftHand: 'Left',
