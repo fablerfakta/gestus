@@ -221,7 +221,7 @@ export function makeHandSignsRaw(fps = 30) {
   return { ...raw, hands: Float32Array.from(raw.hands), handsPresent: Float32Array.from(raw.handsPresent), handPos };
 }
 
-// ---------- Face Mode: wink, smile, surprise, anger ----------
+// ---------- Face Mode: wink, surprise, anger ----------
 export function makeFaceShowRaw(fps = 30) {
   const seconds = 5.8;
   const raw = newFaceRaw();
@@ -235,13 +235,9 @@ export function makeFaceShowRaw(fps = 30) {
     // natural blinks
     const blink = Math.max(bump(t, 0.35, 0.42, 0.46, 0.53), bump(t, 2.9, 2.97, 3.01, 3.08), bump(t, 5.55, 5.62, 5.66, 5.73));
     both(vals, 'eyeBlink', blink);
-    // 1. wink (left eye) with a half smile
+    // 1. wink (left eye)
     const wink = bump(t, 0.8, 1.0, 1.35, 1.55);
     set(vals, 'eyeBlinkLeft', wink); set(vals, 'cheekSquintLeft', wink * 0.6);
-    set(vals, 'mouthSmileLeft', wink * 0.7); set(vals, 'mouthSmileRight', wink * 0.25);
-    // 2. big smile
-    const smile = bump(t, 1.7, 2.1, 2.6, 2.9);
-    both(vals, 'mouthSmile', smile); both(vals, 'cheekSquint', smile * 0.6); both(vals, 'eyeSquint', smile * 0.4);
     // 3. surprise
     const sur = bump(t, 3.1, 3.35, 3.9, 4.2);
     set(vals, 'jawOpen', sur * 0.75); set(vals, 'browInnerUp', sur); both(vals, 'browOuterUp', sur * 0.9);
