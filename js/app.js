@@ -957,7 +957,7 @@ el.refOpacity.oninput = () => {
   el.refOpacityVal.textContent = el.refOpacity.value; el.refVideo.style.opacity = el.refOpacity.value / 100;
   if (state.current) { state.current.refOpacity = +el.refOpacity.value; persist(); }
 };
-el.rotoBtn.onclick = () => el.rotoIn.click();
+el.rotoBtn.onclick = () => { if (state.mode !== 'body') setMode('body'); el.rotoIn.click(); };
 el.rotoCamBtn.onclick = async () => {
   openMenu(false);
   state.rotoRec = true;
@@ -1091,6 +1091,7 @@ $('#mapReset').onclick = () => { if (!state.char) return; state.char.opts.map = 
 // a standing skeleton, just to count the recognised joints before any take is open
 function fakeBase() { return { offsets: {}, ends: {}, measures: { thigh: 0.42, shin: 0.42, ankle: 0.07 }, roots: [[0, 0.9, 0]], world: [[]] }; }
 $('#charLoadBtn').onclick = () => $('#charIn').click();
+$('#rigBtn').onclick = () => $('#charIn').click();
 $('#charIn').onchange = async () => {
   const f = $('#charIn').files[0]; $('#charIn').value = ''; if (!f) return;
   const ok = await useCharacter(await f.arrayBuffer(), f.name.replace(/\.[^.]+$/, ''), true);

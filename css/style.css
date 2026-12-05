@@ -255,3 +255,5 @@ body.menu-open { overflow: hidden; }
 .anim-sec > summary { font-size: 1.05rem; font-weight: 700; }
 .anim-sec[open] > summary { margin-bottom: 8px; }
 .anim-sec details { margin-left: 4px; }
+#sampleBtn { flex: 1; }
+.mode.action { color: var(--text); }
