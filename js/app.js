@@ -647,6 +647,10 @@ function openMenu(on) {
   document.body.classList.toggle('menu-open', on);
 }
 el.menuBtn.onclick = () => openMenu(true);
+$('#settingsToggle').onclick = () => {
+  const b = $('#settingsToggle'), body = $('#settingsBody');
+  body.hidden = !body.hidden; b.setAttribute('aria-expanded', String(!body.hidden));
+};
 for (const [btn, panel] of [['#openCamSet', '#camSet'], ['#openLibSet', '#libSet'], ['#openRotoSet', '#rotoSet']]) {
   const b = $(btn), p = $(panel);
   b.onclick = () => { p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); };

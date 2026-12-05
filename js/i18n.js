@@ -71,15 +71,15 @@ export const TEXT = {
     keepTake: 'Vill du behålla tagningen?', save: 'Spara', discard: 'Släng',
     saved: 'Sparad', soon: '',
     guideTitle: 'Så gör du',
-    guideIntro: 'Fyra korta guider: spela in en rörelse, animera den, rotoskopera en film och få in rörelsen i Unity och Blender. Vill du bara se hur det fungerar först? Tryck Prova exempel.',
+    guideIntro: 'Fyra korta guider: spela in en rörelse, animera den, rotoskopera en film och få in rörelsen i Unity och Blender.',
     gMocap: '<p><b>Motion capture</b> betyder att kameran ser hur du rör dig och gör om det till en rigg – ett digitalt skelett som en figur i Unity eller Blender kan följa.</p><ol>'
-      + '<li><b>Välj läge</b> med ikonerna: kropp, överkropp, hand, ansikte eller fyrbent djur.</li>'
-      + '<li><b>Ställ telefonen stadigt</b>, gärna lutad mot något. För hela kroppen behövs ungefär 2–3 meter avstånd så att du syns från huvud till fötter. Jämnt ljus och kläder som syns mot bakgrunden ger bäst resultat.</li>'
+      + '<li><b>Välj läge</b> med ikonerna: kropp, överkropp, hand, ansikte eller fyrbent djur. Vill du bara se hur det fungerar först? Tryck Prova exempel.</li>'
+      + '<li><b>Ställ telefonerna stadigt</b>, gärna lutade mot något. För hela kroppen behövs ungefär 2–3 meter avstånd så att du syns från huvud till fötter. Jämnt ljus och kläder som syns mot bakgrunden ger bäst resultat.'
+      + '<p class="note"><b>Två kameror ger bäst djup.</b> Med en kamera gissar appen hur långt fram eller bak armar och ben är. Har du två telefoner: ställ den ena framför dig och den andra från sidan, och filma samma rörelse samtidigt. Klappa gärna händerna en gång i början. Spela in med Gestus på den främre telefonen och öppna sedan tagningen och tryck <b>Lägg till andra kameran (sidovy)</b> och välj filmen från sidan. Appen synkar filmerna och tar djupet från sidovyn. Rörelser rakt mot kameran blir då lika säkra som rörelser i sidled.</p></li>'
       + '<li><b>Tryck Starta kamera</b> och vänta tills det står att kroppen, händerna eller ansiktet syns. Prickarna i bilden visar vad appen följer.</li>'
       + '<li><b>Tryck Spela in.</b> Under nedräkningen hinner du ställa dig på plats. Stå still en sekund, gör rörelsen och stå still igen. En tagning kan vara högst 60 sekunder.</li>'
       + '<li><b>Tryck Stoppa.</b> Appen räknar ut rörelsen och visar den på riggen.</li>'
       + '<li><b>Spara eller släng.</b> Bara det du sparar hamnar i Dina sparade tagningar.</li></ol>'
-      + '<h4>Två kameror ger bäst djup</h4><p>Med en kamera gissar appen hur långt fram eller bak armar och ben är. Har du två telefoner: ställ den ena framför dig och den andra från sidan, och filma samma rörelse samtidigt. Klappa gärna händerna en gång i början. Spela in med Gestus på den främre telefonen och öppna sedan tagningen och tryck <b>Lägg till andra kameran (sidovy)</b> och välj filmen från sidan. Appen synkar filmerna och tar djupet från sidovyn. Rörelser rakt mot kameran blir då lika säkra som rörelser i sidled.</p>'
       + '<h4>Gå på stället – gåband</h4><p>Vill du ha en figur som går eller springer på stället, som du sedan lägger mot en bakgrund som rör sig (som i ett spel eller en scrollande film)? Gå på ett gåband och filma från sidan eller framifrån. Bocka i <b>Gåband</b> i tagningens inställningar om du vill göra om det till gång framåt – låt den vara urbockad så går figuren kvar på samma ställe.</p>'
       + '<p class="muted small">Kort är bra: en rörelse per tagning är lättare att rätta och återanvända än en lång film.</p>',
     gAnim: '<p>Inspelningen är din <b>råanimation</b>. Nu gör du den till din egen: rätta det som blev fel, förstärk det som ska synas och ändra timingen.</p><ol>'
@@ -193,15 +193,15 @@ export const TEXT = {
     keepTake: 'Keep this take?', save: 'Save', discard: 'Discard',
     saved: 'Saved', soon: '',
     guideTitle: 'How to',
-    guideIntro: 'Four short guides: record a motion, animate it, rotoscope a video and get the motion into Unity and Blender. Just want to see how it works first? Tap Try example.',
+    guideIntro: 'Four short guides: record a motion, animate it, rotoscope a video and get the motion into Unity and Blender.',
     gMocap: '<p><b>Motion capture</b> means the camera sees how you move and turns it into a rig – a digital skeleton that a character in Unity or Blender can follow.</p><ol>'
-      + '<li><b>Choose a mode</b> with the icons: body, upper body, hand, face or four-legged animal.</li>'
-      + '<li><b>Place the phone steadily</b>, ideally leaning against something. For the whole body you need about 2–3 metres so you are visible from head to feet. Even light and clothes that stand out from the background work best.</li>'
+      + '<li><b>Choose a mode</b> with the icons: body, upper body, hand, face or four-legged animal. Just want to see how it works first? Tap Try example.</li>'
+      + '<li><b>Place the phones steadily</b>, ideally leaning against something. For the whole body you need about 2–3 metres so you are visible from head to feet. Even light and clothes that stand out from the background work best.'
+      + '<p class="note"><b>Two cameras give the best depth.</b> With one camera the app guesses how far forward or back arms and legs are. If you have two phones: put one in front of you and the other to the side, and film the same motion at the same time. A single clap at the start helps. Record with Gestus on the front phone, then open the take, tap <b>Add second camera (side view)</b> and pick the side video. The app syncs the videos and takes the depth from the side view, so motion straight towards the camera becomes as reliable as sideways motion.</p></li>'
       + '<li><b>Tap Start camera</b> and wait until it says the body, hands or face is visible. The dots in the picture show what the app follows.</li>'
       + '<li><b>Tap Record.</b> The countdown gives you time to get in place. Stand still for a second, do the motion and stand still again. A take can be at most 60 seconds.</li>'
       + '<li><b>Tap Stop.</b> The app works out the motion and shows it on the rig.</li>'
       + '<li><b>Save or discard.</b> Only what you save ends up in Your saved takes.</li></ol>'
-      + '<h4>Two cameras give the best depth</h4><p>With one camera the app guesses how far forward or back arms and legs are. If you have two phones: put one in front of you and the other to the side, and film the same motion at the same time. A single clap at the start helps. Record with Gestus on the front phone, then open the take, tap <b>Add second camera (side view)</b> and pick the side video. The app syncs the videos and takes the depth from the side view, so motion straight towards the camera becomes as reliable as sideways motion.</p>'
       + '<h4>Walking on the spot – treadmill</h4><p>Want a character that walks or runs on the spot, to put against a moving background (as in a game or a scrolling film)? Walk on a treadmill and film it from the side or the front. Tick <b>Treadmill</b> in the take settings to turn it into walking forward – leave it unticked and the character stays on the spot.</p>'
       + '<p class="muted small">Short is good: one motion per take is easier to fix and reuse than one long video.</p>',
     gAnim: '<p>The recording is your <b>raw animation</b>. Now make it your own: fix what went wrong, push what should read, and change the timing.</p><ol>'

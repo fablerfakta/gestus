@@ -274,39 +274,9 @@
       </div>
       <button id="menuClose" class="ghost small" type="button" aria-label="Close">✕</button>
     </div>
-    <section class="panel hub guide">
-      <h3 class="hub-title"><span class="gear" aria-hidden="true">📖</span> <span data-t="guideTitle"></span></h3>
-      <p class="muted small" data-t="guideIntro"></p>
-      <button class="hub-btn" type="button" aria-expanded="false" data-open="gMocap"><span data-t="gMocapT"></span><i>▾</i></button>
-      <div id="gMocap" class="sub guide-text" hidden data-t-html="gMocap"></div>
-      <button class="hub-btn" type="button" aria-expanded="false" data-open="gAnim"><span data-t="gAnimT"></span><i>▾</i></button>
-      <div id="gAnim" class="sub guide-text" hidden data-t-html="gAnim"></div>
-      <button class="hub-btn" type="button" aria-expanded="false" data-open="gRoto"><span data-t="gRotoT"></span><i>▾</i></button>
-      <div id="gRoto" class="sub guide-text" hidden data-t-html="gRoto"></div>
-      <button class="hub-btn" type="button" aria-expanded="false" data-open="gExport"><span data-t="gExportT"></span><i>▾</i></button>
-      <div id="gExport" class="sub guide-text" hidden>
-        <p data-t-html="gExportIntro"></p>
-        <h4 data-t="unityTitle"></h4>
-        <ol>
-          <li data-t="unity1"></li>
-          <li data-t="unity2"></li>
-          <li data-t="unity3"></li>
-          <li data-t="unity4"></li>
-        </ol>
-        <p class="muted small" data-t="unityHands"></p>
-        <p class="muted small" data-t="unityFace"></p>
-        <a class="button ghost" href="unity/GestusImporter.cs" download data-t="downloadScript"></a>
-        <h4 data-t="blenderTitle"></h4>
-        <ol>
-          <li data-t="blender1"></li>
-          <li data-t="blender2"></li>
-          <li data-t="blender3"></li>
-        </ol>
-        <a class="button ghost" href="blender/gestus_face_import.py" download data-t="downloadBlender"></a>
-      </div>
-    </section>
     <section class="panel hub">
-      <h3 class="hub-title"><span class="gear" aria-hidden="true">⚙</span> <span data-t="settings"></span></h3>
+      <button id="settingsToggle" class="hub-title hub-toggle" type="button" aria-expanded="false" aria-controls="settingsBody"><span class="gear" aria-hidden="true">⚙</span> <span data-t="settings"></span><i>▾</i></button>
+      <div id="settingsBody" hidden>
       <button id="openRotoSet" class="hub-btn" type="button" aria-expanded="false"><span data-t="rotoImport"></span><i>▾</i></button>
       <div id="rotoSet" class="sub" hidden>
         <p class="muted small" data-t="rotoExplain"></p>
@@ -357,6 +327,38 @@
       <button id="openLibSet" class="hub-btn" type="button" aria-expanded="false"><span data-t="library"></span><i>▾</i></button>
       <div id="libSet" class="sub" hidden>
         <div id="library" class="library"></div>
+      </div>
+      </div>
+    </section>
+    <section class="panel hub guide">
+      <h3 class="hub-title"><span class="gear" aria-hidden="true">📖</span> <span data-t="guideTitle"></span></h3>
+      <p class="muted small" data-t="guideIntro"></p>
+      <button class="hub-btn" type="button" aria-expanded="false" data-open="gMocap"><span data-t="gMocapT"></span><i>▾</i></button>
+      <div id="gMocap" class="sub guide-text" hidden data-t-html="gMocap"></div>
+      <button class="hub-btn" type="button" aria-expanded="false" data-open="gAnim"><span data-t="gAnimT"></span><i>▾</i></button>
+      <div id="gAnim" class="sub guide-text" hidden data-t-html="gAnim"></div>
+      <button class="hub-btn" type="button" aria-expanded="false" data-open="gRoto"><span data-t="gRotoT"></span><i>▾</i></button>
+      <div id="gRoto" class="sub guide-text" hidden data-t-html="gRoto"></div>
+      <button class="hub-btn" type="button" aria-expanded="false" data-open="gExport"><span data-t="gExportT"></span><i>▾</i></button>
+      <div id="gExport" class="sub guide-text" hidden>
+        <p data-t-html="gExportIntro"></p>
+        <h4 data-t="unityTitle"></h4>
+        <ol>
+          <li data-t="unity1"></li>
+          <li data-t="unity2"></li>
+          <li data-t="unity3"></li>
+          <li data-t="unity4"></li>
+        </ol>
+        <p class="muted small" data-t="unityHands"></p>
+        <p class="muted small" data-t="unityFace"></p>
+        <a class="button ghost" href="unity/GestusImporter.cs" download data-t="downloadScript"></a>
+        <h4 data-t="blenderTitle"></h4>
+        <ol>
+          <li data-t="blender1"></li>
+          <li data-t="blender2"></li>
+          <li data-t="blender3"></li>
+        </ol>
+        <a class="button ghost" href="blender/gestus_face_import.py" download data-t="downloadBlender"></a>
       </div>
     </section>
 
