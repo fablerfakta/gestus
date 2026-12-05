@@ -52,10 +52,6 @@ export class Viewer {
         const [x, y] = px(e);
         const j = this.pickJoint(x, y);
         if (j) bone = { joint: j.id, startW: j.w, startP: [x, y], start: [e.clientX, e.clientY], moved: false };
-        else {
-          const hit = this.pickBone(x, y);
-          if (hit >= 0) bone = { seg: hit, start: [e.clientX, e.clientY], moved: false };
-        }
       }
     });
     this.c.addEventListener('pointermove', (e) => {
@@ -160,7 +156,7 @@ export class Viewer {
 
   // nearest joint (or tip) to a canvas pixel position
   pickJoint(x, y) {
-    let best = null, bd = 20 * (this.dpr || 1);
+    let best = null, bd = 22 * (this.dpr || 1);
     for (const j of this._joints || []) {
       const d = Math.hypot(j.p[0] - x, j.p[1] - y);
       if (d < bd) { bd = d; best = j; }
@@ -270,13 +266,13 @@ export class Viewer {
     if (this.style === 'detailed') this._drawDetailed(S, sk, pos, W, L, proj, tipOf);
     else {
       proj.sort((s1, s2) => (s1[0][2] + s1[1][2]) - (s2[0][2] + s2[1][2]));
-      const headItem = sk.human && S.ends.Head ? this._headEgg(pos[I.Head], tipOf('Head'), W[I.Head], I.Head === this.highlight) : null;
+      const headItem = sk.human && S.ends.Head ? this._headEgg(pos[I.Head], tipOf('Head'), W[I.Head], false) : null;
       let headDone = !headItem;
       for (const [a, b, n, owner] of proj) {
         // the head itself is drawn as a head shape (in depth order)
         if (!headDone && (a[2] + b[2]) / 2 > headItem.z) { headItem.draw(); headDone = true; }
         if (headItem && n === 'Head' && owner === I.Head) continue;
-        const hi = owner === this.highlight && this.highlight >= 0;
+        const hi = false; // the selected joint is marked, not the limb
         ctx.strokeStyle = hi ? '#ffffff' : n === 'Prop' ? '#d9d2c5' : COLORS[SIDE(n)];
         // squash & stretch: a stretched bone gets thinner, a squashed one thicker
         const thick = L && owner >= 0 ? 1 / Math.sqrt(Math.max(0.2, L[owner])) : 1;
@@ -285,11 +281,14 @@ export class Viewer {
       }
       if (!headDone) headItem.draw();
     }
-    for (const p of pos) {
-      const s = this._project(p);
-      ctx.fillStyle = '#0E2124';
-      ctx.beginPath(); ctx.arc(s[0], s[1], (this.editable ? 4.5 : 2.5) * this.dpr, 0, Math.PI * 2); ctx.fill();
-      if (this.editable) { ctx.strokeStyle = 'rgba(239,232,220,0.7)'; ctx.lineWidth = 1.2 * this.dpr; ctx.stroke(); }
+    // joints: the selected one gets a clear ring
+    for (const j of this._joints) {
+      const s = j.p, sel = this.editable && j.id === this.highlightId;
+      if (!this.editable && j.id.startsWith('end:')) continue;
+      ctx.fillStyle = sel ? '#f2b84b' : '#0E2124';
+      ctx.beginPath(); ctx.arc(s[0], s[1], (sel ? 6.5 : this.editable ? 4.5 : 2.5) * this.dpr, 0, Math.PI * 2); ctx.fill();
+      if (this.editable) { ctx.strokeStyle = sel ? '#ffffff' : 'rgba(239,232,220,0.7)'; ctx.lineWidth = (sel ? 2 : 1.2) * this.dpr; ctx.stroke(); }
+      if (sel) { ctx.strokeStyle = 'rgba(242,184,75,0.55)'; ctx.lineWidth = 2 * this.dpr; ctx.beginPath(); ctx.arc(s[0], s[1], 12 * this.dpr, 0, Math.PI * 2); ctx.stroke(); }
     }
     if (S.hands && sk.human) {
       for (const [side, bone] of [['L', 'LeftHand'], ['R', 'RightHand']]) {
