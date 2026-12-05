@@ -296,6 +296,21 @@
           <input id="charIn" type="file" accept=".glb,model/gltf-binary" hidden>
         </div>
         <label class="check"><input id="charSkel" type="checkbox" checked> <span data-t="charSkeleton"></span></label>
+        <div id="charOpts" hidden>
+          <div class="row settings">
+            <label><span data-t="charFacing"></span>
+              <select id="charFacing"><option value="auto" data-t="facingAuto"></option><option value="front" data-t="facingFront"></option><option value="back" data-t="facingBack"></option></select>
+            </label>
+          </div>
+          <label class="field"><span><span data-t="rootScale"></span> <b id="rootScaleVal">100</b> %</span><input id="rootScale" type="range" min="0" max="200" step="5" value="100"></label>
+          <p class="muted small" data-t="rootScaleHint"></p>
+          <details class="mapping">
+            <summary data-t="boneMapping"></summary>
+            <p class="muted small" data-t="boneMappingHint"></p>
+            <div id="boneMap" class="bone-map"></div>
+            <button id="mapReset" class="ghost small" type="button" data-t="mapReset"></button>
+          </details>
+        </div>
       </div>
       <button id="openCamSet" class="hub-btn" type="button" aria-expanded="false"><span data-t="camSettings"></span><i>▾</i></button>
       <div id="camSet" class="sub" hidden>
@@ -364,6 +379,8 @@
         </ol>
         <a class="button ghost" href="blender/gestus_face_import.py" download data-t="downloadBlender"></a>
       </div>
+      <button class="hub-btn" type="button" aria-expanded="false" data-open="gChar"><span data-t="gCharT"></span><i>▾</i></button>
+      <div id="gChar" class="sub guide-text" hidden data-t-html="gChar"></div>
     </section>
 
     <section class="panel feedback">

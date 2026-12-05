@@ -68,13 +68,28 @@ export function mapRig(model) {
 }
 
 // Everything needed to pose the character from a Gestus skeleton.
-export function prepareRig(model, S) {
-  const { map, spines, found, total } = mapRig(model);
+export const RIG_BONES = ['Hips', 'Spine', 'Spine1', 'Neck', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand',
+  'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase'];
+// opts: { map: {GestusBone: nodeIndex or -1 (none)}, facing: 'auto' | 'front' | 'back', rootScale: 1 }
+export function prepareRig(model, S, opts = {}) {
+  const auto = mapRig(model);
+  const map = { ...auto.map };
+  for (const [b, ni] of Object.entries(opts.map || {})) { if (ni === -1 || ni === null) delete map[b]; else if (model.nodes[ni]) map[b] = ni; }
+  // spine bones between the lower and the upper spine bone follow a blend of the two
+  let spines = auto.spines;
+  if (map.Spine !== undefined && map.Spine1 !== undefined) {
+    const chain = []; let i = map.Spine1;
+    while (i >= 0 && i !== map.Spine) { chain.unshift(i); i = model.nodes[i].parent; }
+    spines = i === map.Spine ? [map.Spine, ...chain] : [map.Spine, map.Spine1];
+  }
+  const found = ['Hips', 'Spine1', 'Neck', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand',
+    'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot', 'Spine'].filter((k) => map[k] !== undefined).length, total = 17;
   const rest = worldMatrices(model);
   const restRot = rest.map((m) => rotationOfMatrix(m));
   const pos = rest.map((m) => [m[12], m[13], m[14]]);
   // a character facing -Z: turn the motion round to match it
-  const flip = map.LeftArm !== undefined && map.RightArm !== undefined && pos[map.LeftArm][0] < pos[map.RightArm][0];
+  const autoFlip = map.LeftArm !== undefined && map.RightArm !== undefined && pos[map.LeftArm][0] < pos[map.RightArm][0];
+  const flip = opts.facing === 'back' ? true : opts.facing === 'front' ? false : autoFlip;
   const Y = flip ? [0, 1, 0, 0] : [0, 0, 0, 1];
   // the Gestus bone a character bone follows, and the bone it points at (for the rest direction)
   const CHILD = { Hips: 'Spine', Spine: 'Spine1', Spine1: 'Neck', Neck: 'Head', LeftArm: 'LeftForeArm', LeftForeArm: 'LeftHand', RightArm: 'RightForeArm', RightForeArm: 'RightHand',
@@ -110,8 +125,10 @@ export function prepareRig(model, S) {
   const hipRestY = (map.Hips !== undefined ? pos[map.Hips][1] : 1) || 1;
   const legs = S.measures ? (S.measures.thigh || 0) + (S.measures.shin || 0) + (S.measures.ankle || 0) : 0;
   const gestusHipY = legs > 0.3 ? legs : 0.9;
-  const k = hipRestY / gestusHipY; // character meters per Gestus meter
-  return { model, map, bones, mids, restRot, rest, pos, flip, Y, k, found, total, gIndex: skelOf(S).index, hipRest: map.Hips !== undefined ? pos[map.Hips] : [0, hipRestY, 0] };
+  const kBody = hipRestY / gestusHipY; // character meters per Gestus meter
+  const k = kBody;
+  const rootScale = opts.rootScale ?? 1;
+  return { model, map, auto: auto.map, bones, mids, restRot, rest, pos, flip, autoFlip, Y, k, rootScale, found, total, gIndex: skelOf(S).index, hipRest: map.Hips !== undefined ? pos[map.Hips] : [0, hipRestY, 0] };
 }
 
 // Pose for one frame: local rotations and the hip translation, in the model's node space.
@@ -142,7 +159,9 @@ export function poseCharacter(R, W, root) {
   const trans = {};
   if (map.Hips !== undefined) {
     const p = q.rotate(Y, root);
-    const target = [R.hipRest[0] + p[0] * k, p[1] * k, R.hipRest[2] + p[2] * k];
+    // height follows the character's size; moving around can be scaled (root motion)
+    const rs = R.rootScale ?? 1;
+    const target = [R.hipRest[0] + p[0] * k * rs, R.hipRest[1] + (p[1] * k - R.hipRest[1]) * rs, R.hipRest[2] + p[2] * k * rs];
     const n = model.nodes[map.Hips];
     if (n.parent >= 0) {
       // into the parent's space (parents keep their rest pose)

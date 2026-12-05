@@ -245,3 +245,8 @@ body.menu-open { overflow: hidden; }
 .guide-text .note-list { margin: 4px 0 4px; padding-left: 18px; list-style: disc; }
 .guide-text .note-list li { margin-bottom: 5px; }
 .char-cv { pointer-events: none; }
+.bone-map { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; margin: 8px 0; font-size: 0.85rem; }
+.bone-map select { min-width: 0; width: 100%; font-size: 0.8rem; padding: 6px; }
+.bone-map .miss { color: var(--red); }
+.mapping { margin-top: 10px; }
+.mapping summary { font-weight: 600; cursor: pointer; }

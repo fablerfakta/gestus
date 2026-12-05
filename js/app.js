@@ -11,7 +11,7 @@ import { mergeSideView } from './twocam.js';
 import { makeThrowRaw, makeUpperRaw, makeHandSignsRaw, makeFaceShowRaw, makeRotoRaw } from './samples.js';
 import { saveTake, getTake, deleteTake, listTakes, saveChar, getChar, deleteChar } from './store.js';
 import { loadCharacter, worldMatrices, exportAnimatedGLB } from './glb.js';
-import { prepareRig, poseCharacter, charJoints } from './charrig.js';
+import { prepareRig, poseCharacter, charJoints, RIG_BONES } from './charrig.js';
 import { CharView } from './charview.js';
 import { readHands, newHandsRaw, pushHands, drawHandsOverlay } from './hands.js';
 import { readFaceResult, newFaceRaw, pushFaceSample, packFaceRaw, processFace, toFaceJSON, toFaceCSV, FaceViewer, drawFaceOverlay } from './face.js';
@@ -762,7 +762,7 @@ el.langSv.onclick = () => chooseLang('sv');
 el.langEn.onclick = () => chooseLang('en');
 function chooseLang(l) {
   if (getLang() === l) return;
-  setLang(l); markLang();
+  setLang(l); markLang(); fillCharOpts(); showCharInfo();
   fillBones(); if (state.current) { fillLockParts(state.current.kind); drawTimeline(); }
   el.lockBtn.textContent = t(state.pendingLock === null ? 'lockFrom' : 'lockTo');
   renderLibrary();
@@ -1011,7 +1011,7 @@ function charRig() {
   // the rig depends on the take's skeleton (sizes), so it is prepared again when the take changes
   const ch = state.char, S = state.base;
   if (!ch || !S || !S.world || S.handsOnly) return null;
-  if (ch.rigFor !== S) { ch.rig = prepareRig(ch.model, S); ch.rigFor = S; }
+  if (ch.rigFor !== S) { ch.rig = prepareRig(ch.model, S, ch.opts); ch.rigFor = S; }
   return ch.rig;
 }
 viewer.char = {
@@ -1038,7 +1038,7 @@ function showCharInfo() {
   $('#charInfo').textContent = ch ? `${t('charLoaded')}: ${ch.name}${ch.found ? ` · ${ch.found}/${ch.total} ${t('charFound')}` : ''}` : t('charNone');
   el.expGlb.hidden = !(ch && state.current && (state.current.kind === 'body' || state.current.kind === 'upper'));
 }
-async function useCharacter(buf, name, save) {
+async function useCharacter(buf, name, save, opts = null) {
   try {
     if (!charView) charView = new CharView(charCv);
   } catch { toast(t('noWebgl'), 5000); return false; }
@@ -1046,13 +1046,47 @@ async function useCharacter(buf, name, save) {
   try { model = await loadCharacter(buf); } catch (e) { console.error(e); toast(t('charFail'), 5000); return false; }
   if (!model.skins.length) { toast(t('charNoRig'), 5000); return false; }
   charView.setModel(model);
-  state.char = { model, name, rig: null, rigFor: null };
-  // how many of the main joints were recognised
-  try { const R = prepareRig(model, state.base?.world ? state.base : fakeBase()); state.char.found = R.found; state.char.total = R.total; } catch (e) { console.error(e); }
-  if (save) await saveChar({ name, glb: new Blob([buf], { type: 'model/gltf-binary' }) });
-  showCharInfo();
+  state.char = { model, name, rig: null, rigFor: null, opts: opts || { map: {}, facing: 'auto', rootScale: 1 }, glb: new Blob([buf], { type: 'model/gltf-binary' }) };
+  countJoints();
+  if (save) await storeChar();
+  showCharInfo(); fillCharOpts();
   return true;
 }
+// how many of the main joints are recognised (with the user's own bone mapping)
+function countJoints() {
+  const ch = state.char; if (!ch) return;
+  try { const R = prepareRig(ch.model, state.base?.world && !state.base.handsOnly ? state.base : fakeBase(), ch.opts); ch.found = R.found; ch.total = R.total; ch.autoMap = R.auto; ch.flipAuto = R.autoFlip; } catch (e) { console.error(e); }
+}
+const storeChar = () => { const ch = state.char; return ch ? saveChar({ name: ch.name, glb: ch.glb, opts: ch.opts }) : null; };
+function charChanged() {
+  const ch = state.char; if (!ch) return;
+  ch.rigFor = null; countJoints(); showCharInfo(); storeChar(); viewer.draw();
+}
+// settings for the character: which way it faces, root motion, bone mapping (retargeting)
+function fillCharOpts() {
+  const ch = state.char;
+  $('#charOpts').hidden = !ch;
+  if (!ch) return;
+  $('#charFacing').value = ch.opts.facing || 'auto';
+  $('#rootScale').value = Math.round((ch.opts.rootScale ?? 1) * 100); $('#rootScaleVal').textContent = $('#rootScale').value;
+  const joints = [...new Set(ch.model.skins.flatMap((sk) => sk.joints))];
+  const box = $('#boneMap'); box.innerHTML = '';
+  for (const b of RIG_BONES) {
+    const lab = document.createElement('span'); lab.textContent = jointLabel(b);
+    const sel = document.createElement('select');
+    const none = document.createElement('option'); none.value = '-1'; none.textContent = t('mapNone'); sel.appendChild(none);
+    for (const j of joints) { const o = document.createElement('option'); o.value = String(j); o.textContent = ch.model.nodes[j].name; sel.appendChild(o); }
+    const cur = ch.opts.map?.[b] !== undefined ? ch.opts.map[b] : ch.autoMap?.[b];
+    sel.value = cur === undefined || cur === null ? '-1' : String(cur);
+    lab.classList.toggle('miss', sel.value === '-1');
+    sel.onchange = () => { ch.opts.map = { ...(ch.opts.map || {}), [b]: +sel.value }; lab.classList.toggle('miss', sel.value === '-1'); charChanged(); };
+    box.append(lab, sel);
+  }
+}
+$('#charFacing').onchange = () => { if (!state.char) return; state.char.opts.facing = $('#charFacing').value; charChanged(); };
+$('#rootScale').oninput = () => { if (!state.char) return; $('#rootScaleVal').textContent = $('#rootScale').value; state.char.opts.rootScale = +$('#rootScale').value / 100; state.char.rigFor = null; viewer.draw(); };
+$('#rootScale').onchange = () => storeChar();
+$('#mapReset').onclick = () => { if (!state.char) return; state.char.opts.map = {}; charChanged(); fillCharOpts(); };
 // a standing skeleton, just to count the recognised joints before any take is open
 function fakeBase() { return { offsets: {}, ends: {}, measures: { thigh: 0.42, shin: 0.42, ankle: 0.07 }, roots: [[0, 0.9, 0]], world: [[]] }; }
 $('#charLoadBtn').onclick = () => $('#charIn').click();
@@ -1064,7 +1098,7 @@ $('#charIn').onchange = async () => {
 $('#charDelBtn').onclick = async () => {
   await deleteChar(); state.char = null; charView?.setModel(null); charCv.hidden = true;
   if (state.charStyle) setStyle('stick');
-  showCharInfo(); viewer.draw();
+  showCharInfo(); fillCharOpts(); viewer.draw();
 };
 $('#charSkel').onchange = () => { viewer.charSkeleton = $('#charSkel').checked; try { localStorage.setItem('gestus.charSkel', viewer.charSkeleton ? '1' : '0'); } catch {} viewer.draw(); };
 el.expGlb.onclick = () => {
@@ -1450,7 +1484,7 @@ try { viewer.charSkeleton = localStorage.getItem('gestus.charSkel') !== '0'; $('
     const ch = await getChar();
     if (ch?.glb) {
       const want = localStorage.getItem('gestus.style2');
-      if (await useCharacter(await ch.glb.arrayBuffer(), ch.name, false)) { setStyle(want === 'char' ? 'char' : want || 'stick'); viewer.draw(); }
+      if (await useCharacter(await ch.glb.arrayBuffer(), ch.name, false, ch.opts || null)) { setStyle(want === 'char' ? 'char' : want || 'stick'); viewer.draw(); }
     } else showCharInfo();
   } catch (e) { console.error(e); showCharInfo(); }
 })();
