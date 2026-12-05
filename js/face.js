@@ -38,14 +38,48 @@ export function readFaceResult(r) {
     // column-major 4x4; columns 0..2 are the rotated axes
     head = q.fromMatrix(norm3([m[0], m[1], m[2]]), norm3([m[4], m[5], m[6]]), norm3([m[8], m[9], m[10]]));
   }
-  const pts = r.faceLandmarks?.[0]?.map((p) => ({ x: p.x, y: p.y })) || null;
-  return { vals, head, pts };
+  const L = r.faceLandmarks?.[0];
+  const pts = L?.map((p) => ({ x: p.x, y: p.y })) || null;
+  const raw3 = L ? L.map((p) => [p.x, p.y, p.z]) : null;
+  return { vals, head, pts, raw3 };
+}
+
+// Points around the eyebrows and the mouth that the planar head follows directly (MediaPipe face mesh indices).
+// Left / Right = the person's own left and right.
+export const FACE_MARKS = [
+  ['browInLeft', 336], ['browMidLeft', 334], ['browOutLeft', 300], ['browInRight', 107], ['browMidRight', 105], ['browOutRight', 70],
+  ['lipTop', 0], ['lipUpMid', 13], ['lipLoMid', 14], ['lipLoBot', 17],
+  ['lipPeakLeft', 267], ['lipPeakRight', 37], ['lipUpOutLeft', 270], ['lipUpOutRight', 40],
+  ['cornerLeft', 291], ['cornerRight', 61], ['lipUpEdgeLeft', 311], ['lipUpEdgeRight', 81],
+  ['lipLoEdgeLeft', 402], ['lipLoEdgeRight', 178], ['lipLoOutLeft', 321], ['lipLoOutRight', 91], ['lipLoBLeft', 314], ['lipLoBRight', 84],
+];
+const NM = FACE_MARKS.length;
+const MARK_MIRROR = FACE_MARKS.map(([n]) => {
+  const m = n.endsWith('Left') ? n.slice(0, -4) + 'Right' : n.endsWith('Right') ? n.slice(0, -5) + 'Left' : n;
+  return FACE_MARKS.findIndex(([k]) => k === m);
+});
+// the marks in the face's own frame: x = towards the person's left, y = up, z = out of the face;
+// one unit = the distance between the outer eye corners
+function faceLocal(P, aspect) {
+  const at = (i) => [P[i][0] * aspect, P[i][1], P[i][2] * aspect];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const o = at(168), xr = sub(at(263), at(33)), iod = Math.hypot(...xr) || 1;
+  const ex = xr.map((c) => c / iod);
+  const u = sub(at(10), at(152)), uu = sub(u, ex.map((c) => c * dot(u, ex))), ul = Math.hypot(...uu) || 1;
+  const ey = uu.map((c) => c / ul);
+  const ez = [ex[1] * ey[2] - ex[2] * ey[1], ex[2] * ey[0] - ex[0] * ey[2], ex[0] * ey[1] - ex[1] * ey[0]];
+  const out = new Array(NM * 3);
+  FACE_MARKS.forEach(([, i], k) => { const d = sub(at(i), o); out[k * 3] = dot(d, ex) / iod; out[k * 3 + 1] = dot(d, ey) / iod; out[k * 3 + 2] = dot(d, ez) / iod; });
+  return out;
 }
 function norm3(a) { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
 
-export function newFaceRaw() { return { kind: 'face', times: [], vals: [], head: [] }; }
+export function newFaceRaw(aspect = 16 / 9) { return { kind: 'face', times: [], vals: [], head: [], marks: [], aspect }; }
 export function pushFaceSample(raw, time, res) {
   raw.times.push(time);
+  if (raw.marks && res.raw3 && res.raw3.length > 400) raw.marks.push(...faceLocal(res.raw3, raw.aspect || 16 / 9));
+  else if (raw.marks) raw.marks = null; // only when every sample has them
   for (let i = 0; i < NF; i++) raw.vals.push(res.vals[i]);
   // keep quaternion signs continuous
   let h = res.head;
@@ -57,7 +91,9 @@ export function pushFaceSample(raw, time, res) {
   raw.head.push(...h);
 }
 export function packFaceRaw(raw) {
-  return { kind: 'face', times: raw.times.slice(), vals: Float32Array.from(raw.vals), head: Float32Array.from(raw.head) };
+  const out = { kind: 'face', times: raw.times.slice(), vals: Float32Array.from(raw.vals), head: Float32Array.from(raw.head) };
+  if (raw.marks && raw.marks.length === raw.times.length * NM * 3) out.marks = Float32Array.from(raw.marks);
+  return out;
 }
 
 function resample(times, data, width, fps) {
@@ -92,7 +128,26 @@ export function processFace(raw, { fps = 30, smoothing = 0.3, swapLR = false } =
     for (let f = 0; f < V.count; f++) for (let i = 0; i < NF; i++) sw[f * NF + i] = vals[f * NF + MIRROR[i]];
     vals = sw;
   }
-  return { kind: 'face', fps, frameCount: V.count, names: FACE_NAMES, values: vals, head };
+  let marks = null;
+  if (raw.marks && raw.marks.length === raw.times.length * NM * 3) {
+    const M = resample(raw.times, raw.marks, NM * 3, fps);
+    marks = smoothChannels(M.out, NM * 3, M.count, fps, Math.min(1, smoothing + 0.1));
+    // movement relative to the face at rest (the middle value of each point over the take)
+    for (let c = 0; c < NM * 3; c++) {
+      const col = []; for (let f = 0; f < M.count; f++) col.push(marks[f * NM * 3 + c]);
+      col.sort((a, b) => a - b); const med = col[col.length >> 1];
+      for (let f = 0; f < M.count; f++) marks[f * NM * 3 + c] -= med;
+    }
+    if (swapLR) {
+      const sw = new Float32Array(marks.length);
+      for (let f = 0; f < M.count; f++) for (let k = 0; k < NM; k++) {
+        const j = MARK_MIRROR[k];
+        sw[(f * NM + k) * 3] = -marks[(f * NM + j) * 3]; sw[(f * NM + k) * 3 + 1] = marks[(f * NM + j) * 3 + 1]; sw[(f * NM + k) * 3 + 2] = marks[(f * NM + j) * 3 + 2];
+      }
+      marks = sw;
+    }
+  }
+  return { kind: 'face', fps, frameCount: V.count, names: FACE_NAMES, values: vals, head, marks };
 }
 
 // head quaternion -> yaw / pitch / roll in degrees (for preview and export)
@@ -188,7 +243,8 @@ export class FaceViewer {
       const sx = side === 'Left' ? 1 : -1;
       return [(V('eyeLookOut' + side) - V('eyeLookIn' + side)) * sx, V('eyeLookDown' + side) - V('eyeLookUp' + side)];
     };
-    drawPlanarHead(ctx, c.width, c.height, V, yaw, pitch, roll, look);
+    const marks = take.marks ? Object.fromEntries(FACE_MARKS.map(([n], k) => [n, Array.from(take.marks.subarray((f * NM + k) * 3, (f * NM + k) * 3 + 3))])) : null;
+    drawPlanarHead(ctx, c.width, c.height, V, yaw, pitch, roll, look, marks);
   }
 }
 

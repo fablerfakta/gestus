@@ -234,7 +234,7 @@ function pushAny(raw, time, res) {
   if (raw.kind === 'upper' || raw.hands) pushHands(raw, res.hands);
 }
 function newRawFor(mode, aspect) {
-  if (mode === 'face') return newFaceRaw();
+  if (mode === 'face') return newFaceRaw(aspect);
   if (mode === 'hands') return { kind: 'hands', times: [], ...newHandsRaw() };
   if (mode === 'upper') return { ...newRaw(aspect), kind: 'upper', ...newHandsRaw() };
   return { ...newRaw(aspect), ...newHandsRaw() };
@@ -528,7 +528,8 @@ function refresh(resetFrame = false) {
   if (c.kind === 'face') {
     const head = ED.retimeChannels(c._take.head, 4, e);
     for (let i = 0; i < head.length; i += 4) { const l = Math.hypot(head[i], head[i + 1], head[i + 2], head[i + 3]) || 1; for (let k = 0; k < 4; k++) head[i + k] /= l; }
-    c._out = { ...c._take, frameCount: M, values: ED.retimeChannels(c._take.values, c._take.names.length, e), head };
+    const marks = c._take.marks ? ED.retimeChannels(c._take.marks, c._take.marks.length / c._take.frameCount, e) : null;
+    c._out = { ...c._take, frameCount: M, values: ED.retimeChannels(c._take.values, c._take.names.length, e), head, marks };
     faceViewer.setTake(c._out);
   } else if (c.kind === 'hands') {
     c._out = { kind: 'hands', fps: c._take.fps, frameCount: M, hands: ED.retimeChannels(c._take.hands, 126, e) };

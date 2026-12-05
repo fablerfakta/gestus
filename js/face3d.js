@@ -10,11 +10,11 @@ const MID = {
 };
 const SIDE = {
   crown: [0.46, 1.06, 0.02], fhSide: [0.44, 0.86, 0.46], temple1: [0.64, 0.7, 0.12], temple2: [0.66, 0.36, 0.2],
-  browIn: [0.13, 0.43, 0.72], browOut: [0.5, 0.42, 0.56], crease: [0.3, 0.35, 0.62],
+  browIn: [0.13, 0.43, 0.72], browMid: [0.31, 0.46, 0.67], browOut: [0.5, 0.42, 0.56], crease: [0.3, 0.35, 0.62],
   eyeIn: [0.12, 0.24, 0.63], lidUp: [0.3, 0.3, 0.62], eyeOut: [0.47, 0.24, 0.53], lidLo: [0.3, 0.165, 0.61],
   noseSide: [0.09, 0.18, 0.72], wing: [0.17, -0.12, 0.78], nostril: [0.1, -0.2, 0.82],
   cheekHi: [0.48, 0.06, 0.56], cheekIn: [0.24, 0.06, 0.68], cheekLo: [0.4, -0.36, 0.56], zyg: [0.66, 0.06, 0.2],
-  lipPeak: [0.09, -0.29, 0.855], corner: [0.25, -0.395, 0.74], lipUpEdge: [0.11, -0.38, 0.85], lipLoEdge: [0.11, -0.4, 0.84], lipLoB: [0.13, -0.5, 0.8],
+  lipPeak: [0.09, -0.29, 0.855], lipUpOut: [0.18, -0.335, 0.8], lipLoOut: [0.19, -0.455, 0.77], corner: [0.25, -0.395, 0.74], lipUpEdge: [0.11, -0.38, 0.85], lipLoEdge: [0.11, -0.4, 0.84], lipLoB: [0.13, -0.5, 0.8],
   chinSide: [0.2, -0.78, 0.62], jawMid: [0.42, -0.64, 0.36], jawAng: [0.6, -0.38, 0.0],
   ear1: [0.68, 0.26, 0.0], ear2: [0.88, 0.24, -0.1], ear3: [0.86, -0.15, -0.12], ear4: [0.68, -0.27, -0.04],
   backSide: [0.55, 0.55, -0.5], backSideLow: [0.5, -0.05, -0.5], neckS: [0.36, -0.72, -0.2], neckSL: [0.34, -1.5, -0.05], neckSF: [0.3, -1.5, 0.22], neckFU: [0.2, -0.95, 0.3],
@@ -22,18 +22,18 @@ const SIDE = {
 // polygons of one half: [vertex names, kind]
 const FACES = [
   [['top', 'crown', 'fhSide', 'fhTop']], [['crown', 'temple1', 'fhSide']],
-  [['fhTop', 'fhSide', 'browOut', 'crease', 'browIn', 'glab']], [['fhSide', 'temple1', 'temple2', 'browOut']],
-  [['browIn', 'crease', 'eyeIn']], [['crease', 'browOut', 'eyeOut']],
+  [['fhTop', 'fhSide', 'browOut', 'browMid', 'browIn', 'glab']], [['fhSide', 'temple1', 'temple2', 'browOut']],
+  [['browIn', 'browMid', 'crease', 'eyeIn']], [['browMid', 'browOut', 'eyeOut', 'crease']],
   [['glab', 'browIn', 'eyeIn', 'noseSide', 'bridge']],
   [['eyeIn', 'lidLo', 'cheekIn', 'noseSide']], [['lidLo', 'eyeOut', 'cheekHi', 'cheekIn']],
   [['browOut', 'temple2', 'zyg', 'cheekHi', 'eyeOut']],
   [['bridge', 'noseSide', 'wing', 'tip']], [['tip', 'wing', 'nostril', 'nbase']],
   [['noseSide', 'cheekIn', 'wing']], [['cheekIn', 'cheekHi', 'cheekLo', 'corner', 'wing']],
-  [['nbase', 'nostril', 'wing', 'corner', 'lipPeak', 'lipTop']],
-  [['lipTop', 'lipPeak', 'corner', 'lipUpEdge', 'lipUpMid'], 'lip'],
-  [['lipLoMid', 'lipLoEdge', 'corner', 'lipLoB', 'lipLoBot'], 'lip'],
+  [['nbase', 'nostril', 'wing', 'corner', 'lipUpOut', 'lipPeak', 'lipTop']],
+  [['lipTop', 'lipPeak', 'lipUpOut', 'corner', 'lipUpEdge', 'lipUpMid'], 'lip'],
+  [['lipLoMid', 'lipLoEdge', 'corner', 'lipLoOut', 'lipLoB', 'lipLoBot'], 'lip'],
   [['lipLoBot', 'lipLoB', 'chinSide', 'chinBot', 'chinTop']],
-  [['corner', 'cheekLo', 'jawMid', 'chinSide', 'lipLoB']], [['cheekLo', 'cheekHi', 'zyg', 'jawAng', 'jawMid']],
+  [['corner', 'cheekLo', 'jawMid', 'chinSide', 'lipLoB', 'lipLoOut']], [['cheekLo', 'cheekHi', 'zyg', 'jawAng', 'jawMid']],
   [['chinBot', 'chinSide', 'jawMid', 'neckFU', 'chinUnder']], [['jawMid', 'jawAng', 'neckS', 'neckFU']],
   [['chinUnder', 'neckFU', 'neckSF', 'neckF']], [['neckFU', 'neckS', 'neckSL', 'neckSF']],
   [['temple1', 'backSide', 'ear2', 'ear1', 'temple2']], [['temple2', 'ear1', 'ear4', 'jawAng', 'zyg']],
@@ -45,7 +45,7 @@ const FACES = [
   [['eyeIn', 'lidUp0', 'eyeOut', 'lidLo'], 'eyeball'],
   [['eyeIn', 'crease', 'eyeOut', 'lidUp'], 'lid'],
 ];
-const JAW = new Set(['lipLoMid', 'lipLoBot', 'chinTop', 'chinBot', 'chinUnder', 'lipLoEdge', 'lipLoB', 'chinSide', 'jawMid']);
+const JAW = new Set(['lipLoMid', 'lipLoBot', 'chinTop', 'chinBot', 'chinUnder', 'lipLoEdge', 'lipLoB', 'lipLoOut', 'chinSide', 'jawMid']);
 const NECK = new Set(['neckF', 'neckB', 'neckS', 'neckSL', 'neckSF', 'neckFU']);
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -63,7 +63,7 @@ function euler(p, yaw, pitch, roll) {
 }
 
 // vertex positions for one frame (V(name) gives an ARKit value 0..1)
-function shape(V) {
+function shape(V, marks) {
   const P = {};
   for (const [n, p] of Object.entries(MID)) P[n] = p.slice();
   for (const [side, sx] of [['Left', 1], ['Right', -1]]) {
@@ -73,6 +73,7 @@ function shape(V) {
       const d = [0, 0, 0];
       if (n === 'browIn') { d[1] += 0.09 * V('browInnerUp') - 0.06 * L('browDown'); d[0] -= 0.02 * L('browDown'); }
       if (n === 'crease') { d[1] += 0.05 * V('browInnerUp') + 0.04 * L('browOuterUp') - 0.05 * L('browDown'); }
+      if (n === 'browMid') { d[1] += 0.05 * V('browInnerUp') + 0.07 * L('browOuterUp') - 0.055 * L('browDown'); }
       if (n === 'browOut') { d[1] += 0.09 * L('browOuterUp') - 0.05 * L('browDown'); }
       if (n === 'lidUp') { d[1] += -0.135 * L('eyeBlink') + 0.04 * L('eyeWide') - 0.035 * L('eyeSquint'); d[2] += 0.01 * L('eyeBlink'); }
       if (n === 'lidLo') { d[1] += 0.035 * L('eyeSquint') + 0.03 * L('cheekSquint'); }
@@ -85,6 +86,8 @@ function shape(V) {
         d[2] += -0.04 * L('mouthSmile') + 0.04 * V('mouthPucker');
       }
       if (n === 'lipPeak' || n === 'lipUpEdge') { d[1] += 0.05 * L('mouthUpperUp'); d[2] += 0.05 * Math.max(V('mouthPucker'), V('mouthFunnel')); d[0] -= 0.03 * V('mouthPucker'); }
+      if (n === 'lipUpOut') { d[0] += 0.03 * L('mouthSmile') - 0.05 * V('mouthPucker'); d[1] += 0.04 * L('mouthSmile') + 0.03 * L('mouthUpperUp'); }
+      if (n === 'lipLoOut') { d[0] += 0.03 * L('mouthSmile') - 0.05 * V('mouthPucker'); d[1] += 0.03 * L('mouthSmile') - 0.04 * L('mouthLowerDown'); }
       if (n === 'lipLoEdge' || n === 'lipLoB') { d[1] -= 0.05 * L('mouthLowerDown'); d[2] += 0.05 * Math.max(V('mouthPucker'), V('mouthFunnel')); d[0] -= 0.03 * V('mouthPucker'); }
       x += sx * d[0]; y += d[1]; z += d[2];
       P[n + side] = [sx * x, y, z];
@@ -103,6 +106,17 @@ function shape(V) {
     const r = rotX(P[n], Math.max(0, open), [0, -0.15, -0.15]);
     P[n] = [r[0] + jx, r[1], r[2] + jz];
   }
+  // tracked points around the eyebrows and the mouth: they replace the coarse expression values there
+  if (marks) {
+    const K = 0.94; // the head's outer eye corners are 0.94 apart; the marks are measured in that distance
+    const rest = { ...MID };
+    for (const [n, p] of Object.entries(SIDE)) { rest[n + 'Left'] = p; rest[n + 'Right'] = [-p[0], p[1], p[2]]; }
+    // the tracked movement already includes the jaw, so the points start from the face at rest
+    for (const [n, d] of Object.entries(marks)) {
+      const r = rest[n]; if (!r || !P[n]) continue;
+      P[n] = [r[0] + d[0] * K, r[1] + d[1] * K, r[2] + d[2] * K * 0.6];
+    }
+  }
   return P;
 }
 
@@ -119,8 +133,8 @@ function tone(n, kind) {
 }
 
 // draw the head for one frame. V(name) -> value, angles in degrees
-export function drawPlanarHead(ctx, W, H, V, yawDeg, pitchDeg, rollDeg, look) {
-  const P = shape(V);
+export function drawPlanarHead(ctx, W, H, V, yawDeg, pitchDeg, rollDeg, look, marks = null) {
+  const P = shape(V, marks);
   const yaw = yawDeg * Math.PI / 180, pitch = pitchDeg * Math.PI / 180, roll = rollDeg * Math.PI / 180;
   const s = Math.min(W / 2.6, H / 3.9);
   const cx = W / 2, cy = H * 0.37;
