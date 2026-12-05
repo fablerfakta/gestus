@@ -131,6 +131,12 @@ footer a { color: var(--muted); }
   background: #000d; border: 1px solid var(--line); padding: 10px 16px; border-radius: 12px; max-width: 90vw; z-index: 10;
 }
 
+.modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+.mode { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 1px 5px; white-space: nowrap; letter-spacing: -0.01em; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: 0.62rem; font-weight: 600; min-height: 0; }
+.mode svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mode svg .dot { fill: currentColor; stroke: none; }
+.mode.on { background: var(--amber); border-color: var(--amber); color: #20180c; }
+.side-cam { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 3px; margin-bottom: 10px; }
 .seg button { flex: 1; background: transparent; border: 0; color: var(--muted); padding: 9px; border-radius: 9px; font-weight: 600; }
 .seg button.on { background: var(--amber); color: #20180c; }
@@ -146,7 +152,7 @@ footer a { color: var(--muted); }
 .savebar button { flex: 1; }
 
 .edit { padding-top: 10px; }
-.timeline { position: absolute; left: 8px; right: 8px; bottom: 8px; width: calc(100% - 16px); height: 64px; display: block; touch-action: none;
+.timeline { position: absolute; left: 8px; right: 8px; bottom: 8px; width: calc(100% - 16px); height: 72px; border-radius: 10px; display: block; touch-action: none;
   background: rgba(21,18,14,0.82); border: 1px solid var(--line); border-radius: 10px; z-index: 2; }
 .stage.editing { aspect-ratio: auto; height: min(56vh, 520px); }
 .pick-hint { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: #000a; color: var(--muted);
@@ -207,9 +213,27 @@ body.menu-open { overflow: hidden; }
 .guide-text { font-size: 0.92rem; }
 
 /* transport inside the picture, just above the timeline */
-.stage .transport { position: absolute; left: 8px; right: 8px; bottom: 78px; z-index: 3; padding: 0; display: flex; align-items: center; gap: 4px; }
+.stage .transport { position: absolute; left: 8px; right: 8px; bottom: 86px; z-index: 3; padding: 0; display: flex; align-items: center; gap: 4px; }
 .tbtn { width: 34px; height: 34px; padding: 0; border-radius: 9px; background: rgba(21,18,14,0.82); color: var(--text); border: 1px solid var(--line); font-size: 1rem; font-weight: 600; }
 #playBtn.tbtn, #pauseBtn.tbtn, #stopBtn.tbtn { color: var(--amber); }
 .tbtn.on { border-color: var(--teal); color: var(--teal); }
 .stage .time { background: rgba(21,18,14,0.82); border-radius: 9px; padding: 6px 8px; min-width: 0; font-size: 0.75rem; text-align: left; }
 .tspacer { flex: 1; }
+.guide-text h4 { margin: 14px 0 6px; font-size: 0.95rem; color: var(--amber); }
+.guide-text ol, .guide-text ul { margin-bottom: 8px; }
+.feedback .button { width: 100%; justify-content: center; }
+
+/* half circle of choices around a key in the timeline */
+.key-menu { position: absolute; z-index: 6; width: 0; height: 0; }
+.key-menu button { position: absolute; width: 42px; height: 42px; margin: -21px 0 0 -21px; padding: 0; border-radius: 50%;
+  background: #2a231b; border: 1.5px solid var(--amber); color: var(--text); box-shadow: 0 4px 14px #000a; transform: scale(0.4); opacity: 0;
+  transition: transform 0.14s ease, opacity 0.14s ease; }
+.key-menu.open button { transform: scale(1); opacity: 1; }
+.key-menu button[data-act="delete"] { border-color: var(--red); color: var(--red); }
+.key-menu button:disabled { opacity: 0.35 !important; }
+.key-menu svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.key-menu .km-label { position: absolute; transform: translate(-50%, 8px); white-space: nowrap; font-size: 0.72rem; color: var(--text); background: #000b; padding: 2px 7px; border-radius: 8px; }
+.tbtn.step { width: 30px; }
+.stage .time { white-space: nowrap; display: flex; flex-direction: column; line-height: 1.1; padding: 3px 7px; font-variant-numeric: tabular-nums; }
+.stage .time small { font-size: 0.62rem; color: var(--muted); }
+.key-menu::before { content: ""; position: absolute; width: 190px; height: 104px; left: -95px; top: -98px; border-radius: 95px 95px 0 0; background: radial-gradient(circle at 50% 100%, #000c, #0006 70%, transparent 72%); pointer-events: none; }

@@ -15,6 +15,11 @@ En app från Fabler & Fakta Studio. Öppna den på **https://fablerfakta.github.
   - **Unity**: `.gestus.json` + importskriptet `unity/GestusImporter.cs`, som blir en Humanoid-`.anim`
   - **Blender med flera**: `.bvh` med ett skelett i Mixamo-stil
 - Tagningarna sparas på enheten (IndexedDB)
+- Lägen: kropp, överkropp, händer, ansikte och fyrbent (katt, hund, häst – poseras för hand över filmen)
+- Två kameror: en sidovy av samma rörelse synkas automatiskt och ger djupet
+- Redskap i handen (stav, svärd, golfklubba, slagträ, racket), detaljerad figur eller streckgubbe
+- Tidslinje med sekunder, ruta-för-ruta, dragbara nycklar och halvcirkelmeny (radera, kopiera, klistra in, flytta)
+- Högst 60 sekunder per tagning
 
 ## Unity
 

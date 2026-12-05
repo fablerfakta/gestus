@@ -1,9 +1,15 @@
 // Gestus – lightweight 3D skeleton viewer on a 2D canvas (no libraries).
-import { BONES, BONE_INDEX, fk, q, v } from './solver.js';
+import { fk, q, v, skelOf } from './solver.js';
 import { HAND_LINKS, handPoints } from './hands.js';
 
 const SIDE = (name) => (name.startsWith('Left') ? 'L' : name.startsWith('Right') ? 'R' : 'C');
 const COLORS = { L: '#f2b84b', R: '#5fc3d6', C: '#efe8dc' };
+// thickness (meters) of each drawn segment in the detailed figure; a segment is named after the bone it ends at
+const HUMAN_W = {
+  Spine: 0.24, Spine1: 0.26, Neck: 0.26, Head: 0.09,
+  LeftArm: 0.08, RightArm: 0.08, LeftForeArm: 0.095, RightForeArm: 0.095, LeftHand: 0.075, RightHand: 0.075,
+  LeftUpLeg: 0.13, RightUpLeg: 0.13, LeftLeg: 0.15, RightLeg: 0.15, LeftFoot: 0.1, RightFoot: 0.1, LeftToeBase: 0.08, RightToeBase: 0.08,
+};
 
 export class Viewer {
   constructor(canvas) {
@@ -182,8 +188,8 @@ export class Viewer {
     const { ctx, c } = this;
     ctx.clearRect(0, 0, c.width, c.height);
     const handsOnly = !!this.solved?.handsOnly;
-    this.target = handsOnly ? [0, 1.0, 0.15] : [0, 0.85, 0];
-    this.zoomMul = handsOnly ? 5 : 1;
+    this.target = handsOnly ? [0, 1.0, 0.15] : (this.solved?.viewTarget || [0, 0.85, 0]);
+    this.zoomMul = handsOnly ? 5 : (this.solved?.viewZoom || 1);
     // floor grid
     ctx.lineWidth = 1 * this.dpr;
     ctx.strokeStyle = 'rgba(239,232,220,0.12)';
@@ -208,11 +214,13 @@ export class Viewer {
       return;
     }
     const f = Math.max(0, Math.min(this.frame | 0, S.world.length - 1));
+    const sk = skelOf(S), I = sk.index;
     const W = S.world[f];
     const L = S.lens ? S.lens[f] : null;
-    const pos = fk(W, S.offsets, S.roots[f], L);
+    const pos = fk(W, S.offsets, S.roots[f], L, sk);
+    const tipOf = (name) => { const i = I[name], e = S.ends[name]; return v.add(pos[i], q.rotate(W[i], L ? v.scale(e, L[i]) : e)); };
 
-    if (this.showPoints && S.frames) {
+    if (this.showPoints && S.frames && S.frames[f]) {
       ctx.fillStyle = 'rgba(239,232,220,0.28)';
       const P = S.frames[f], r = S.roots[f];
       for (let i = 11; i < (S.upper ? 23 : 33); i++) {
@@ -221,36 +229,44 @@ export class Viewer {
       }
     }
 
+    // segments: [from, to, colour name, owner bone index]
     const segs = [];
-    BONES.forEach(([name, parent], i) => { if (parent) segs.push([pos[BONE_INDEX[parent]], pos[i], name, BONE_INDEX[parent]]); });
-    for (const [name, end] of Object.entries(S.ends)) {
-      const i = BONE_INDEX[name];
-      segs.push([pos[i], v.add(pos[i], q.rotate(W[i], L ? v.scale(end, L[i]) : end)), name, i]);
+    sk.bones.forEach(([name, parent], i) => {
+      if (!parent) return;
+      // shoulders go straight out from the base of the neck, like real shoulders
+      const from = sk.human && (name === 'LeftArm' || name === 'RightArm') ? pos[I.Neck] : pos[I[parent]];
+      segs.push([from, pos[i], name, I[parent]]);
+    });
+    for (const name of Object.keys(S.ends)) if (I[name] !== undefined) segs.push([pos[I[name]], tipOf(name), name, I[name]]);
+    if (sk.human) {
+      // feet: draw the heel too, so the whole sole rests on the floor
+      for (const side of ['Left', 'Right']) {
+        const fi = I[side + 'Foot'], ti = I[side + 'ToeBase'];
+        const heel = v.add(pos[fi], q.rotate(W[fi], [0, -S.measures.ankle, -0.05]));
+        segs.push([pos[fi], heel, side + 'Foot', fi]);
+        segs.push([heel, tipOf(side + 'ToeBase'), side + 'Foot', fi]);
+      }
     }
-    // feet: draw the heel too, so the whole sole rests on the floor
-    for (const side of ['Left', 'Right']) {
-      const fi = BONE_INDEX[side + 'Foot'], ti = BONE_INDEX[side + 'ToeBase'];
-      const heel = v.add(pos[fi], q.rotate(W[fi], [0, -S.measures.ankle, -0.05]));
-      const tip = v.add(pos[ti], q.rotate(W[ti], S.ends[side + 'ToeBase']));
-      segs.push([pos[fi], heel, side + 'Foot', fi]);
-      segs.push([heel, tip, side + 'Foot', fi]);
-    }
-    const proj = segs.map(([a, b, n, owner]) => [this._project(a), this._project(b), n, owner]);
-    proj.sort((s1, s2) => (s1[0][2] + s1[1][2]) - (s2[0][2] + s2[1][2]));
+    const proj = segs.map(([a, b, n, owner]) => [this._project(a), this._project(b), n, owner, a, b]);
     this._segs = proj.map(([pa, pb, , owner]) => ({ a: pa, b: pb, owner }));
-    this._joints = BONES.map(([name], i) => ({ id: name, w: pos[i], p: this._project(pos[i]) }));
-    for (const [name, end] of Object.entries(S.ends)) {
-      const i = BONE_INDEX[name], w = v.add(pos[i], q.rotate(W[i], L ? v.scale(end, L[i]) : end));
+    this._joints = sk.bones.map(([name], i) => ({ id: name, w: pos[i], p: this._project(pos[i]) }));
+    for (const name of Object.keys(S.ends)) {
+      if (I[name] === undefined) continue;
+      const w = tipOf(name);
       this._joints.push({ id: 'end:' + name, w, p: this._project(w) });
     }
-    ctx.lineCap = 'round';
-    for (const [a, b, n, owner] of proj) {
-      const hi = owner === this.highlight && this.highlight >= 0;
-      ctx.strokeStyle = hi ? '#ffffff' : COLORS[SIDE(n)];
-      // squash & stretch: a stretched bone gets thinner, a squashed one thicker
-      const thick = L && owner >= 0 ? 1 / Math.sqrt(Math.max(0.2, L[owner])) : 1;
-      ctx.lineWidth = (n === 'Head' ? 9 : hi ? 8 : 5) * thick * this.dpr;
-      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (this.style === 'detailed') this._drawDetailed(S, sk, pos, W, L, proj, tipOf);
+    else {
+      proj.sort((s1, s2) => (s1[0][2] + s1[1][2]) - (s2[0][2] + s2[1][2]));
+      for (const [a, b, n, owner] of proj) {
+        const hi = owner === this.highlight && this.highlight >= 0;
+        ctx.strokeStyle = hi ? '#ffffff' : n === 'Prop' ? '#d9d2c5' : COLORS[SIDE(n)];
+        // squash & stretch: a stretched bone gets thinner, a squashed one thicker
+        const thick = L && owner >= 0 ? 1 / Math.sqrt(Math.max(0.2, L[owner])) : 1;
+        ctx.lineWidth = (n === 'Head' ? 9 : n === 'Prop' ? 3.5 : hi ? 8 : 5) * thick * this.dpr;
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      }
     }
     for (const p of pos) {
       const s = this._project(p);
@@ -258,13 +274,108 @@ export class Viewer {
       ctx.beginPath(); ctx.arc(s[0], s[1], (this.editable ? 4.5 : 2.5) * this.dpr, 0, Math.PI * 2); ctx.fill();
       if (this.editable) { ctx.strokeStyle = 'rgba(239,232,220,0.7)'; ctx.lineWidth = 1.2 * this.dpr; ctx.stroke(); }
     }
-    if (S.hands) {
+    if (S.hands && sk.human) {
       for (const [side, bone] of [['L', 'LeftHand'], ['R', 'RightHand']]) {
         const P = handPoints(S.hands, f, side);
-        const at = pos[BONE_INDEX[bone]];
-        this._drawHand(P, v.sub(at, P[0]), COLORS[side], 1.6);
+        const at = pos[I[bone]];
+        this._drawHand(P, v.sub(at, P[0]), COLORS[side], this.style === 'detailed' ? 3 : 1.6);
       }
     }
+  }
+
+  // Detailed figure: limbs with volume, a torso, a head and a shaped prop.
+  _drawDetailed(S, sk, pos, W, L, proj, tipOf) {
+    const { ctx } = this, I = sk.index;
+    const widths = sk.widths || HUMAN_W;
+    const items = [];
+    const fill = (n) => ({ L: '#c99636', R: '#3f9aac', C: '#d8cfc0' })[SIDE(n)];
+    const edge = (n) => COLORS[SIDE(n)];
+    // the human trunk is drawn as one torso shape instead of spine segments
+    const skip = sk.human ? new Set(['Spine', 'Spine1', 'Neck']) : new Set();
+    for (const [a, b, n, owner, wa, wb] of proj) {
+      if (n === 'Prop' || skip.has(n)) continue;
+      if (n === 'Head' && sk.human && owner === I.Head) continue; // the head itself is the oval below
+      const hi = owner === this.highlight && this.highlight >= 0;
+      const thick = L && owner >= 0 ? 1 / Math.sqrt(Math.max(0.2, L[owner])) : 1;
+      const wm = (widths[n] ?? 0.06) * thick;
+      const px = wm * this._scaleAt(v.mid(wa, wb));
+      items.push({ z: (a[2] + b[2]) / 2, draw: () => {
+        ctx.strokeStyle = hi ? '#ffffff' : edge(n); ctx.lineWidth = px + 2.5 * this.dpr;
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        ctx.strokeStyle = hi ? '#f4efe6' : fill(n); ctx.lineWidth = Math.max(1, px - 1.5 * this.dpr);
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      } });
+    }
+    if (sk.human) {
+      // torso: shoulders down to hips
+      // torso: shoulders, a narrower waist, hips
+      const sideOf = (bone, k) => v.add(pos[I[bone]], q.rotate(W[I[bone]], [k, 0, 0]));
+      const quad = [pos[I.LeftArm], sideOf('Spine1', 0.13), sideOf('Hips', 0.13), sideOf('Hips', -0.13), sideOf('Spine1', -0.13), pos[I.RightArm]].map((p) => this._project(p));
+      const round = 0.07 * this._scaleAt(pos[I.Spine1]);
+      const hi = [I.Hips, I.Spine, I.Spine1, I.Neck].includes(this.highlight);
+      items.push({ z: quad.reduce((s, p) => s + p[2], 0) / quad.length - 0.02, draw: () => {
+        ctx.fillStyle = hi ? '#f4efe6' : '#d8cfc0'; ctx.strokeStyle = hi ? '#fff' : COLORS.C;
+        ctx.beginPath(); quad.forEach((p, k) => (k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
+        ctx.lineWidth = round + 2.5 * this.dpr; ctx.stroke(); ctx.fill();
+        ctx.strokeStyle = hi ? '#f4efe6' : '#d8cfc0'; ctx.lineWidth = Math.max(1, round - 1.5 * this.dpr); ctx.stroke();
+        // neck
+        const n0 = this._project(pos[I.Neck]), n1 = this._project(pos[I.Head]), nw = 0.09 * this._scaleAt(pos[I.Neck]);
+        ctx.strokeStyle = COLORS.C; ctx.lineWidth = nw + 2.5 * this.dpr; ctx.beginPath(); ctx.moveTo(n0[0], n0[1]); ctx.lineTo(n1[0], n1[1]); ctx.stroke();
+        ctx.strokeStyle = '#d8cfc0'; ctx.lineWidth = nw - 1.5 * this.dpr; ctx.stroke();
+      } });
+    }
+    // head
+    if (I.Head !== undefined && S.ends.Head) {
+      const h0 = pos[I.Head], h1 = tipOf('Head');
+      const c = sk.human ? v.lerp(h0, h1, 0.55) : v.lerp(h0, h1, 0.4);
+      const r = (sk.headR ?? 0.85) * v.len(v.sub(h1, h0)) * this._scaleAt(c);
+      const pc = this._project(c), p1 = this._project(h1);
+      items.push({ z: pc[2] + 0.01, draw: () => {
+        const hi = I.Head === this.highlight;
+        ctx.fillStyle = hi ? '#f4efe6' : '#d8cfc0'; ctx.strokeStyle = hi ? '#fff' : COLORS.C; ctx.lineWidth = 2 * this.dpr;
+        ctx.beginPath();
+        if (sk.human) ctx.ellipse(pc[0], pc[1], r * 0.82, r, Math.atan2(p1[1] - pc[1], p1[0] - pc[0]) + Math.PI / 2, 0, Math.PI * 2);
+        else ctx.ellipse(pc[0], pc[1], r, r * 0.62, Math.atan2(p1[1] - pc[1], p1[0] - pc[0]), 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      } });
+    }
+    if (I.Prop !== undefined) items.push(this._propItem(S, pos[I.Prop], tipOf('Prop'), W[I.Prop]));
+    items.sort((a, b) => a.z - b.z);
+    for (const it of items) it.draw();
+  }
+
+  // a prop (stick, sword, golf club …) held in the hand
+  _propItem(S, gripW, tipW, R) {
+    const { ctx } = this;
+    const kind = S.prop?.kind || 'stick';
+    const g = this._project(gripW), t = this._project(tipW);
+    const k = this._scaleAt(v.mid(gripW, tipW));
+    const at = (u) => [g[0] + (t[0] - g[0]) * u, g[1] + (t[1] - g[1]) * u];
+    const side = q.rotate(R, [1, 0, 0]);
+    const sp = this._project(v.add(gripW, v.scale(side, 0.1)));
+    let nx = sp[0] - g[0], ny = sp[1] - g[1]; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+    const line = (a, b, w, col) => { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5 * this.dpr, w * k); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); };
+    const hi = this.highlight >= 0 && skelOf(S).index.Prop === this.highlight;
+    return { z: (g[2] + t[2]) / 2 + 0.005, draw: () => {
+      const metal = hi ? '#ffffff' : '#cfd6dc', wood = hi ? '#ffffff' : '#a9794a', dark = '#3a3128';
+      if (kind === 'sword') {
+        line(at(-0.12), at(0.02), 0.035, dark);
+        const gd = at(0.02); line([gd[0] - nx * 0.09 * k, gd[1] - ny * 0.09 * k], [gd[0] + nx * 0.09 * k, gd[1] + ny * 0.09 * k], 0.025, '#b8963e');
+        line(at(0.03), at(0.97), 0.045, metal); line(at(0.9), at(1), 0.02, metal);
+      } else if (kind === 'golf') {
+        line(at(-0.05), at(0.25), 0.03, dark); line(at(0.25), at(1), 0.014, metal);
+        const e = at(1); ctx.fillStyle = metal; ctx.beginPath(); ctx.ellipse(e[0] + nx * 0.04 * k, e[1] + ny * 0.04 * k, 0.06 * k, 0.025 * k, Math.atan2(ny, nx), 0, Math.PI * 2); ctx.fill();
+      } else if (kind === 'racket') {
+        line(at(-0.05), at(0.42), 0.03, dark);
+        const c = at(0.72); const a = Math.atan2(t[1] - g[1], t[0] - g[0]);
+        ctx.strokeStyle = metal; ctx.lineWidth = Math.max(2, 0.018 * k); ctx.beginPath(); ctx.ellipse(c[0], c[1], Math.hypot(t[0] - g[0], t[1] - g[1]) * 0.29, 0.12 * k, a, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(207,214,220,0.35)'; ctx.lineWidth = 1; ctx.stroke();
+      } else if (kind === 'bat') {
+        for (let i = 0; i < 6; i++) line(at(-0.08 + i * 0.18), at(0.1 + i * 0.18), 0.03 + i * 0.008, wood);
+      } else {
+        line(at(-0.1), at(1), 0.035, wood);
+      }
+    } };
   }
 
   _drawHand(P, offset, color, scaleWidth = 3) {

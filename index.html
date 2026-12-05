@@ -19,7 +19,7 @@
   </div>
   <header class="top">
     <div class="brand">
-      <img src="icons/icon.svg" alt="" class="mark" width="40" height="40">
+      <img src="icons/logo.png" alt="" class="mark" width="40" height="40">
       <div>
         <h1>Gestus</h1>
         <p class="tagline" data-t="tagline">Expressive motion capture in your pocket</p>
@@ -50,6 +50,8 @@
         <button id="playBtn" class="tbtn" type="button" aria-label="Play">▷</button>
         <button id="stopBtn" class="tbtn" type="button" aria-label="Stop">□</button>
         <button id="pauseBtn" class="tbtn" type="button" aria-label="Pause">‖</button>
+        <button id="frameBack" class="tbtn step" type="button" data-t-aria="frameBack">◂</button>
+        <button id="frameFwd" class="tbtn step" type="button" data-t-aria="frameFwd">▸</button>
         <span id="timeLabel" class="time"></span>
         <input id="scrub" type="range" min="0" max="0" value="0" step="1" hidden>
         <span class="tspacer"></span>
@@ -60,6 +62,14 @@
         <button id="resetViewBtn" class="tbtn" type="button" data-t-aria="resetView">⟲</button>
       </div>
       <canvas id="timeline" class="timeline" hidden></canvas>
+      <div id="keyMenu" class="key-menu" hidden>
+        <button type="button" data-act="delete" data-t-aria="kmDelete"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13M10.5 10.5v6M13.5 10.5v6"/></svg></button>
+        <button type="button" data-act="copy" data-t-aria="kmCopy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 16V6a2 2 0 0 1 2-2h8"/></svg></button>
+        <button type="button" data-act="paste" data-t-aria="kmPaste"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3.5h6V5M9 11h6M9 15h4"/></svg></button>
+        <button type="button" data-act="left" data-t-aria="oneBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" data-act="right" data-t-aria="oneFwd"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <span class="km-label"></span>
+      </div>
       <div id="pickHint" class="pick-hint" hidden data-t="pickHint"></div>
       <div id="status" class="status" hidden></div>
       <div id="progress" class="progress" hidden>
@@ -156,11 +166,17 @@
     </section>
 
     <section class="controls">
-      <div class="seg" role="group">
-        <button id="modeBody" type="button" class="on" aria-pressed="true" data-t="modeBody"></button>
-        <button id="modeUpper" type="button" aria-pressed="false" data-t="modeUpper"></button>
-        <button id="modeHands" type="button" aria-pressed="false" data-t="modeHands"></button>
-        <button id="modeFace" type="button" aria-pressed="false" data-t="modeFace"></button>
+      <div class="modes" role="group">
+        <button id="modeBody" type="button" class="mode on" aria-pressed="true" data-t-aria="modeBody">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="2.3"/><path d="M12 7v7M6 9.5l6-1.5 6 1.5M12 14l-3.5 7M12 14l3.5 7"/></svg><span data-t="mBody"></span></button>
+        <button id="modeUpper" type="button" class="mode" aria-pressed="false" data-t-aria="modeUpper">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.4"/><path d="M4 21c0-5 3.5-7.5 8-7.5s8 2.5 8 7.5"/></svg><span data-t="mUpper"></span></button>
+        <button id="modeHands" type="button" class="mode" aria-pressed="false" data-t-aria="modeHands">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.4 1.4 0 0 1 2.8 0V12M10.8 11V4a1.4 1.4 0 0 1 2.8 0v7M13.6 11V5a1.4 1.4 0 0 1 2.8 0v7.5M16.4 12V8a1.4 1.4 0 0 1 2.8 0v6c0 4.2-2.8 7.5-6.8 7.5-2.6 0-4-1.2-5.4-3L4.6 15a1.5 1.5 0 0 1 2.3-1.9L8 14.3"/></svg><span data-t="mHands"></span></button>
+        <button id="modeFace" type="button" class="mode" aria-pressed="false" data-t-aria="modeFace">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r=".9" class="dot"/><circle cx="15" cy="10" r=".9" class="dot"/><path d="M8.5 14.5c1.9 2 5.1 2 7 0"/></svg><span data-t="mFace"></span></button>
+        <button id="modeAnimal" type="button" class="mode" aria-pressed="false" data-t-aria="modeAnimal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10h9.5l1.5-3.5 2-.5 2.5 1.6-.5 1.2-2.6.4-1.4 3.3H7.5c-1 0-1.5-.8-1.5-2.5zM17.6 6.2l-.6-1.9 1.6 1.4M16.4 12.5V19M14.6 12.5V19M8.4 12.5L8 19M6.6 12.2L5.8 19M6 10L3.2 7.4"/></svg><span data-t="mAnimal"></span></button>
       </div>
       <div class="row">
         <button id="camBtn" type="button" data-t="camOn"></button>
@@ -198,6 +214,25 @@
           <option value="2d" data-t="rig2d"></option>
         </select>
       </label>
+      <div class="row settings">
+        <label id="animalWrap" hidden><span data-t="animalType"></span>
+          <select id="animalSel"><option value="cat" data-t="cat"></option><option value="dog" data-t="dog"></option><option value="horse" data-t="horse"></option></select>
+        </label>
+        <label id="styleWrap"><span data-t="figStyle"></span>
+          <select id="styleSel"><option value="detailed" data-t="styleDetailed"></option><option value="stick" data-t="styleStick"></option></select>
+        </label>
+      </div>
+      <div id="propWrap" class="row settings">
+        <label><span data-t="prop"></span>
+          <select id="propSel">
+            <option value="" data-t="propNone"></option><option value="stick" data-t="propStick"></option><option value="sword" data-t="propSword"></option>
+            <option value="golf" data-t="propGolf"></option><option value="bat" data-t="propBat"></option><option value="racket" data-t="propRacket"></option>
+          </select>
+        </label>
+        <label><span data-t="propHand"></span>
+          <select id="propHand"><option value="R" data-t="rightHand"></option><option value="L" data-t="leftHand"></option></select>
+        </label>
+      </div>
       <div id="bodyOpts">
         <label class="check"><input id="rootXZ" type="checkbox" checked> <span data-t="rootXZ"></span></label>
         <label class="check"><input id="rootY" type="checkbox" checked> <span data-t="rootY"></span></label>
@@ -206,6 +241,11 @@
           <label class="check"><input id="treadmill" type="checkbox"> <span data-t="treadmill"></span></label>
           <label class="field"><span data-t="beltSpeed"></span><input id="beltKmh" type="number" min="0" max="30" step="0.1" inputmode="decimal" placeholder="auto"></label>
           <p id="beltInfo" class="muted small"></p>
+        </div>
+        <div id="sideWrap" class="side-cam">
+          <button id="sideBtn" class="ghost small" type="button" data-t="addSide"></button>
+          <input id="sideIn" type="file" accept="video/*" hidden>
+          <p id="sideInfo" class="muted small" data-t="addSideHint"></p>
         </div>
       </div>
       <div id="faceOpts" hidden>
@@ -243,9 +283,46 @@
       <div id="gAnim" class="sub guide-text" hidden data-t-html="gAnim"></div>
       <button class="hub-btn" type="button" aria-expanded="false" data-open="gRoto"><span data-t="gRotoT"></span><i>▾</i></button>
       <div id="gRoto" class="sub guide-text" hidden data-t-html="gRoto"></div>
+      <button class="hub-btn" type="button" aria-expanded="false" data-open="gExport"><span data-t="gExportT"></span><i>▾</i></button>
+      <div id="gExport" class="sub guide-text" hidden>
+        <p data-t-html="gExportIntro"></p>
+        <h4 data-t="unityTitle"></h4>
+        <ol>
+          <li data-t="unity1"></li>
+          <li data-t="unity2"></li>
+          <li data-t="unity3"></li>
+          <li data-t="unity4"></li>
+        </ol>
+        <p class="muted small" data-t="unityHands"></p>
+        <p class="muted small" data-t="unityFace"></p>
+        <a class="button ghost" href="unity/GestusImporter.cs" download data-t="downloadScript"></a>
+        <h4 data-t="blenderTitle"></h4>
+        <ol>
+          <li data-t="blender1"></li>
+          <li data-t="blender2"></li>
+          <li data-t="blender3"></li>
+        </ol>
+        <a class="button ghost" href="blender/gestus_face_import.py" download data-t="downloadBlender"></a>
+      </div>
     </section>
     <section class="panel hub">
       <h3 class="hub-title"><span class="gear" aria-hidden="true">⚙</span> <span data-t="settings"></span></h3>
+      <button id="openRotoSet" class="hub-btn" type="button" aria-expanded="false"><span data-t="rotoImport"></span><i>▾</i></button>
+      <div id="rotoSet" class="sub" hidden>
+        <p class="muted small" data-t="rotoExplain"></p>
+        <label class="field"><span data-t="rigType"></span>
+          <select id="rotoFig">
+            <option value="3d" data-t="rig3d"></option>
+            <option value="2d" data-t="rig2d"></option>
+          </select>
+        </label>
+        <div class="row">
+          <button id="rotoCamBtn" type="button" data-t="rotoFilm"></button>
+          <button id="importBtn" class="ghost" type="button" data-t="importVideo"></button>
+          <input id="fileIn" type="file" accept="video/*" hidden>
+        </div>
+        <p class="muted small" data-t="importHint"></p>
+      </div>
       <button id="openCamSet" class="hub-btn" type="button" aria-expanded="false"><span data-t="camSettings"></span><i>▾</i></button>
       <div id="camSet" class="sub" hidden>
       <div class="row settings">
@@ -281,51 +358,12 @@
       <div id="libSet" class="sub" hidden>
         <div id="library" class="library"></div>
       </div>
-      <button id="openRotoSet" class="hub-btn" type="button" aria-expanded="false"><span data-t="rotoImport"></span><i>▾</i></button>
-      <div id="rotoSet" class="sub" hidden>
-        <p class="muted small" data-t="rotoExplain"></p>
-        <label class="field"><span data-t="rigType"></span>
-          <select id="rotoFig">
-            <option value="3d" data-t="rig3d"></option>
-            <option value="2d" data-t="rig2d"></option>
-          </select>
-        </label>
-        <div class="row">
-          <button id="rotoCamBtn" type="button" data-t="rotoFilm"></button>
-          <button id="importBtn" class="ghost" type="button" data-t="importVideo"></button>
-          <input id="fileIn" type="file" accept="video/*" hidden>
-        </div>
-        <p class="muted small" data-t="importHint"></p>
-      </div>
-      <button class="hub-btn" type="button" aria-expanded="false" data-open="unitySet"><span data-t="unityTitle"></span><i>▾</i></button>
-      <div id="unitySet" class="sub" hidden>
-        <ol>
-          <li data-t="unity1"></li>
-          <li data-t="unity2"></li>
-          <li data-t="unity3"></li>
-          <li data-t="unity4"></li>
-        </ol>
-        <p class="muted small" data-t="unityHands"></p>
-        <p class="muted small" data-t="unityFace"></p>
-        <a class="button ghost" href="unity/GestusImporter.cs" download data-t="downloadScript"></a>
-      </div>
-      <button class="hub-btn" type="button" aria-expanded="false" data-open="blenderSet"><span data-t="blenderTitle"></span><i>▾</i></button>
-      <div id="blenderSet" class="sub" hidden>
-        <ol>
-          <li data-t="blender1"></li>
-          <li data-t="blender2"></li>
-          <li data-t="blender3"></li>
-        </ol>
-        <a class="button ghost" href="blender/gestus_face_import.py" download data-t="downloadBlender"></a>
-      </div>
-      <button class="hub-btn" type="button" aria-expanded="false" data-open="tipsSet"><span data-t="tips"></span><i>▾</i></button>
-      <div id="tipsSet" class="sub" hidden>
-        <ul>
-          <li data-t="tip1"></li><li data-t="tip2"></li><li data-t="tip3"></li><li data-t="tip4"></li>
-        </ul>
-      </div>
     </section>
 
+    <section class="panel feedback">
+      <a class="button ghost" href="mailto:fablerfakta@proton.me?subject=Gestus%20feedback" data-t="feedback"></a>
+      <p class="muted small" data-t="feedbackHint"></p>
+    </section>
   <footer class="drawer-foot">
     <p data-t="privacy"></p>
     <p>Fabler &amp; Fakta Studio · <a href="NOTICES.md">Licenses</a></p>

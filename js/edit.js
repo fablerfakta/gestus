@@ -1,6 +1,6 @@
 // Gestus – editing: trim, retime (time keys, holds, easing), joint keys (additive layer), locks (IK).
 // Pure functions. Frames: "o" = output frame (after retime), "s" = source frame (in the processed take).
-import { BONES, BONE_INDEX, q, v, fk, twoBoneIK, LEGS } from './solver.js';
+import { q, v, fk, twoBoneIK, LEGS, HUMAN, skelOf, makeSkel } from './solver.js';
 
 const D = Math.PI / 180;
 export const EASES = ['linear', 'in', 'out', 'inout'];
@@ -17,7 +17,8 @@ export const ARMS = {
   R: { up: 'RightArm', mid: 'RightForeArm', end: 'RightHand' },
 };
 export const LOCK_PARTS = {
-  LeftFoot: LEGS.L, RightFoot: LEGS.R, LeftHand: ARMS.L, RightHand: ARMS.R,
+  LeftFoot: { ...LEGS.L, hint: [0, 0, 1] }, RightFoot: { ...LEGS.R, hint: [0, 0, 1] },
+  LeftHand: { ...ARMS.L, hint: [0, 0, -1] }, RightHand: { ...ARMS.R, hint: [0, 0, -1] },
 };
 
 export function defaultEdits(n) {
@@ -180,11 +181,11 @@ function sampleBase(S, s) {
   const root = v.lerp(S.roots[i], S.roots[j], u);
   return { W, root, i: u < 0.5 ? i : j };
 }
-function applyLayer(e, W, s) {
+function applyLayer(e, W, s, sk) {
   if (!e.poseKeys.length) return W;
   const out = new Array(W.length);
-  BONES.forEach(([name, parent], b) => {
-    const pb = parent ? BONE_INDEX[parent] : -1;
+  sk.bones.forEach(([name, parent], b) => {
+    const pb = parent ? sk.index[parent] : -1;
     let local = parent ? q.mul(q.inv(W[pb]), W[b]) : W[b];
     const d = layerAt(e, name, s);
     if (d) local = q.mul(local, d);
@@ -215,15 +216,38 @@ export function setLenKey(e, bone, s, len, falloff) {
   k.len = Math.round(Math.max(0.2, Math.min(4, len)) * 1000) / 1000;
 }
 const hasStretch = (e) => e.poseKeys.some((k) => k.len !== undefined && k.len !== 1);
-function lensAt(e, s) { return BONES.map(([n]) => lenAt(e, n, s)); }
+function lensAt(e, s, sk) { return sk.bones.map(([n]) => lenAt(e, n, s)); }
 
 function poseAt(S, e, s) {
+  const sk = skelOf(S);
   const b = sampleBase(S, s);
-  return { W: applyLayer(e, b.W, s), root: v.add(b.root, rootAt(e, s)), i: b.i, lens: hasStretch(e) ? lensAt(e, s) : null };
+  return { W: applyLayer(e, b.W, s, sk), root: v.add(b.root, rootAt(e, s)), i: b.i, lens: hasStretch(e) ? lensAt(e, s, sk) : null };
 }
 
-// Edited skeleton take (body / upper body).
+// ---------- what each joint does, per skeleton ----------
+// Joint ids are bone names, or 'end:Bone' for tips (head top, hand, toes).
+const HUMAN_DRAG = {
+  Hips: { move: true }, Spine: { move: true }, LeftUpLeg: { move: true }, RightUpLeg: { move: true },
+  Spine1: { rotate: 'Spine' }, Neck: { rotate: 'Spine1' }, Head: { rotate: 'Neck' }, 'end:Head': { rotate: 'Head' },
+  LeftArm: { rotate: 'Spine1' }, RightArm: { rotate: 'Spine1' },
+  LeftForeArm: { mid: 'LA' }, RightForeArm: { mid: 'RA' }, LeftHand: { end: 'LA' }, RightHand: { end: 'RA' },
+  'end:LeftHand': { rotate: 'LeftHand' }, 'end:RightHand': { rotate: 'RightHand' },
+  LeftLeg: { mid: 'LL' }, RightLeg: { mid: 'RL' }, LeftFoot: { end: 'LL' }, RightFoot: { end: 'RL' },
+  LeftToeBase: { rotate: 'LeftFoot' }, RightToeBase: { rotate: 'RightFoot' }, 'end:LeftToeBase': { rotate: 'LeftFoot' }, 'end:RightToeBase': { rotate: 'RightFoot' },
+  Prop: { rotate: 'Prop' }, 'end:Prop': { rotate: 'Prop' },
+};
+const HUMAN_RIG = {
+  drag: HUMAN_DRAG,
+  chains: { LA: { ...ARMS.L, hint: [0, 0, -1] }, RA: { ...ARMS.R, hint: [0, 0, -1] }, LL: { ...LEGS.L, hint: [0, 0, 1] }, RL: { ...LEGS.R, hint: [0, 0, 1] } },
+  legs: ['LL', 'RL'],
+  locks: LOCK_PARTS,
+};
+const rigOf = (sk) => sk.rig || HUMAN_RIG;
+export function lockParts(S) { return rigOf(skelOf(S)).locks; }
+
+// Edited skeleton take (body / upper body / animal).
 export function applyEdits(S, e) {
+  const sk = skelOf(S), rig = rigOf(sk), I = sk.index;
   const M = outCount(e);
   const world = [], roots = [], frames = [], src = [];
   const stretch = hasStretch(e);
@@ -237,24 +261,22 @@ export function applyEdits(S, e) {
   // locks: keep a hand or foot where it was at the start of the lock
   const BL = 3;
   for (const lk of e.locks) {
-    const chain = LOCK_PARTS[lk.part];
+    const chain = rig.locks[lk.part];
     if (!chain) continue;
     const start = poseAt(S, e, lk.s0);
-    const ie = BONE_INDEX[chain.end];
-    const target = fk(start.W, S.offsets, start.root, start.lens)[ie];
-    const rot = start.W[ie];
-    const arm = !chain.toe;
+    const ie = I[chain.end];
+    const target = fk(start.W, S.offsets, start.root, start.lens, sk)[ie];
+    const endRots = sk.desc[chain.end].map((n) => start.W[I[n]]);
     for (let o = 0; o < M; o++) {
       const s = src[o];
       const w = s < lk.s0 ? 1 - (lk.s0 - s) / (BL + 1) : s > lk.s1 ? 1 - (s - lk.s1) / (BL + 1) : 1;
       if (w <= 0) continue;
       const ww = smooth(w);
       const W = world[o];
-      const cur = fk(W, S.offsets, roots[o], lens ? lens[o] : null)[ie];
-      const hint = q.rotate(W[BONE_INDEX.Hips], arm ? [0, 0, -1] : [0, 0, 1]);
-      twoBoneIK(W, S.offsets, roots[o], chain, v.lerp(cur, target, ww), hint);
-      W[ie] = q.slerp(W[ie], rot, ww);
-      if (chain.toe) W[BONE_INDEX[chain.toe]] = W[ie];
+      const cur = fk(W, S.offsets, roots[o], lens ? lens[o] : null, sk)[ie];
+      const hint = q.rotate(W[I[sk.root]], chain.hint || [0, 0, 1]);
+      twoBoneIK(W, S.offsets, roots[o], chain, v.lerp(cur, target, ww), hint, sk);
+      sk.desc[chain.end].forEach((n, k) => { W[I[n]] = q.slerp(W[I[n]], endRots[k], ww); });
     }
   }
   let hands = null;
@@ -280,77 +302,50 @@ export function retimeChannels(data, width, e) {
   return out;
 }
 
-// Key value (euler, degrees) that makes a bone's edited world rotation become R * current.
-// Used when dragging a joint in the 3D view.
-export function keyFromWorldRotation(S, e, boneName, s, editedW, R) {
-  const b = BONE_INDEX[boneName];
-  const parent = BONES[b][1];
-  const base = sampleBase(S, s).W;
-  const target = q.mul(R, editedW[b]);
-  let d;
-  if (parent) {
-    const pb = BONE_INDEX[parent];
-    const localBase = q.mul(q.inv(base[pb]), base[b]);
-    d = q.mul(q.inv(localBase), q.mul(q.inv(editedW[pb]), target));
-  } else d = q.mul(q.inv(base[b]), target);
-  return quatToEulerYXZ(q.norm(d));
-}
-
 // ---------- moving joints directly (IK-style) ----------
-const CHILDREN = {};
-BONES.forEach(([n, p]) => { if (p) (CHILDREN[p] ||= []).push(n); });
-function descendants(name) { const out = [name]; for (const c of CHILDREN[name] || []) out.push(...descendants(c)); return out; }
-function rotateSubtree(W, name, R) { for (const n of descendants(name)) W[BONE_INDEX[n]] = q.mul(R, W[BONE_INDEX[n]]); }
+function rotateSubtree(sk, W, name, R) { for (const n of sk.desc[name]) W[sk.index[n]] = q.mul(R, W[sk.index[n]]); }
 
 // Write pose keys so that the listed bones get exactly the world rotations in Wnew.
 export function keysFromWorld(S, e, s, Wnew, bones, falloff) {
+  const sk = skelOf(S);
   const base = sampleBase(S, s).W;
   for (const name of bones) {
-    const b = BONE_INDEX[name], parent = BONES[b][1];
+    const b = sk.index[name], parent = sk.bones[b][1];
     let d;
     if (parent) {
-      const pb = BONE_INDEX[parent];
+      const pb = sk.index[parent];
       d = q.mul(q.inv(q.mul(q.inv(base[pb]), base[b])), q.mul(q.inv(Wnew[pb]), Wnew[b]));
     } else d = q.mul(q.inv(base[b]), Wnew[b]);
     setPoseKey(e, name, s, quatToEulerYXZ(q.norm(d)), falloff);
   }
 }
 
-// What happens when a joint is dragged. Joint ids are bone names, or 'end:Bone' for tips (head top, hand, toes).
-const DRAG = {
-  Hips: { move: true }, Spine: { move: true }, LeftUpLeg: { move: true }, RightUpLeg: { move: true },
-  Spine1: { rotate: 'Spine' }, Neck: { rotate: 'Spine1' }, Head: { rotate: 'Neck' }, 'end:Head': { rotate: 'Head' },
-  LeftArm: { rotate: 'Spine1' }, RightArm: { rotate: 'Spine1' },
-  LeftForeArm: { mid: 'LA' }, RightForeArm: { mid: 'RA' }, LeftHand: { end: 'LA' }, RightHand: { end: 'RA' },
-  'end:LeftHand': { rotate: 'LeftHand' }, 'end:RightHand': { rotate: 'RightHand' },
-  LeftLeg: { mid: 'LL' }, RightLeg: { mid: 'RL' }, LeftFoot: { end: 'LL' }, RightFoot: { end: 'RL' },
-  LeftToeBase: { rotate: 'LeftFoot' }, RightToeBase: { rotate: 'RightFoot' }, 'end:LeftToeBase': { rotate: 'LeftFoot' }, 'end:RightToeBase': { rotate: 'RightFoot' },
-};
-const CHAINS = { LA: ARMS.L, RA: ARMS.R, LL: LEGS.L, RL: LEGS.R };
 // which bone the sliders should show when a joint is grabbed
-export function boneForJoint(id) {
-  const d = DRAG[id]; if (!d) return null;
-  if (d.move) return 'Hips';
+export function boneForJoint(id, S) {
+  const rig = rigOf(skelOf(S));
+  const d = rig.drag[id]; if (!d) return null;
+  if (d.move) return skelOf(S).root;
   if (d.rotate) return d.rotate;
-  const c = CHAINS[d.mid || d.end];
+  const c = rig.chains[d.mid || d.end];
   return d.mid ? c.up : c.end;
 }
 
 // Squash & stretch: the bone that ends at the joint turns towards the target and changes length to reach it.
 export function stretchJoint(S, E, e, o, s, id, jointPos, target, falloff) {
+  const sk = skelOf(S), rig = rigOf(sk);
   const W = E.world[o].slice(), root = E.roots[o], lens = E.lens ? E.lens[o] : null;
-  const pos = fk(W, S.offsets, root, lens);
+  const pos = fk(W, S.offsets, root, lens, sk);
   let bone, restLen;
   if (id.startsWith('end:')) { bone = id.slice(4); restLen = v.len(S.ends[bone] || [0, 0.05, 0]); }
   else {
-    const b = BONE_INDEX[id], parent = BONES[b]?.[1];
-    if (!parent || id === 'Spine' || id === 'LeftUpLeg' || id === 'RightUpLeg') return dragJoint(S, E, e, o, s, 'Hips', jointPos, target, falloff);
+    const b = sk.index[id], parent = sk.bones[b]?.[1];
+    if (!parent || rig.drag[id]?.move) return dragJoint(S, E, e, o, s, sk.root, jointPos, target, falloff);
     bone = parent; restLen = v.len(S.offsets[id]);
   }
-  const base = pos[BONE_INDEX[bone]];
+  const base = pos[sk.index[bone]];
   const a = v.sub(jointPos, base), t = v.sub(target, base);
   if (v.len(a) < 1e-5 || v.len(t) < 1e-5 || restLen < 1e-5) return;
-  rotateSubtree(W, bone, q.fromUnitVectors(v.norm(a), v.norm(t)));
+  rotateSubtree(sk, W, bone, q.fromUnitVectors(v.norm(a), v.norm(t)));
   keysFromWorld(S, e, s, W, [bone], falloff);
   setLenKey(e, bone, s, v.len(t) / restLen, falloff);
   return bone;
@@ -358,33 +353,38 @@ export function stretchJoint(S, E, e, o, s, id, jointPos, target, falloff) {
 
 // Move joint `id` to world point `target` on frame o (source frame s). Changes e (keys) in place.
 export function dragJoint(S, E, e, o, s, id, jointPos, target, falloff) {
-  const d = DRAG[id]; if (!d) return;
+  const sk = skelOf(S), rig = rigOf(sk), I = sk.index;
+  const d = rig.drag[id]; if (!d) return;
   const W = E.world[o].slice(), root = E.roots[o];
-  const pos = fk(W, S.offsets, root, E.lens ? E.lens[o] : null);
+  const pos = fk(W, S.offsets, root, E.lens ? E.lens[o] : null, sk);
+  const fwd = (hint) => q.rotate(W[I[sk.root]], hint || [0, 0, 1]);
   if (d.move) {
-    // move the whole body, but keep the feet where they are (the legs bend)
+    // move the whole body, but keep the feet (paws) where they are (the legs bend)
     const delta = v.sub(target, jointPos);
     setRootKey(e, s, v.add(rootAt(e, s), delta), falloff);
     const newRoot = v.add(root, delta);
-    for (const leg of [LEGS.L, LEGS.R]) {
-      twoBoneIK(W, S.offsets, newRoot, leg, pos[BONE_INDEX[leg.end]], q.rotate(W[BONE_INDEX.Hips], [0, 0, 1]));
+    const bones = [];
+    for (const k of rig.legs) {
+      const leg = rig.chains[k];
+      twoBoneIK(W, S.offsets, newRoot, leg, pos[I[leg.end]], fwd(leg.hint), sk);
+      bones.push(leg.up, leg.mid, leg.end);
     }
-    keysFromWorld(S, e, s, W, [LEGS.L.up, LEGS.L.mid, LEGS.L.end, LEGS.R.up, LEGS.R.mid, LEGS.R.end], falloff);
+    keysFromWorld(S, e, s, W, bones, falloff);
     return;
   }
   if (d.rotate) {
-    const base = pos[BONE_INDEX[d.rotate]];
+    const base = pos[I[d.rotate]];
     const a = v.sub(jointPos, base), b = v.sub(target, base);
     if (v.len(a) < 1e-5 || v.len(b) < 1e-5) return;
-    rotateSubtree(W, d.rotate, q.fromUnitVectors(v.norm(a), v.norm(b)));
+    rotateSubtree(sk, W, d.rotate, q.fromUnitVectors(v.norm(a), v.norm(b)));
     keysFromWorld(S, e, s, W, [d.rotate], falloff);
     return;
   }
-  const chain = CHAINS[d.mid || d.end];
-  const iu = BONE_INDEX[chain.up], im = BONE_INDEX[chain.mid], ie = BONE_INDEX[chain.end];
+  const chain = rig.chains[d.mid || d.end];
+  const iu = I[chain.up], im = I[chain.mid], ie = I[chain.end];
   const bones = [chain.up, chain.mid, chain.end];
   if (d.end) {
-    twoBoneIK(W, S.offsets, root, chain, target, q.rotate(W[BONE_INDEX.Hips], [0, 0, 1]));
+    twoBoneIK(W, S.offsets, root, chain, target, fwd(chain.hint), sk);
   } else {
     // move the elbow / knee, keeping the hand / foot where it is
     const A = pos[iu], K = pos[im], Ep = pos[ie];
@@ -397,14 +397,13 @@ export function dragJoint(S, E, e, o, s, id, jointPos, target, falloff) {
     pole = v.norm(pole);
     const aa = (l1 * l1 - l2 * l2 + dd * dd) / (2 * dd), h = Math.sqrt(Math.max(0, l1 * l1 - aa * aa));
     const K2 = v.add(A, v.add(v.scale(dir, aa), v.scale(pole, h)));
-    const endRot = W[ie];
+    const endRots = sk.desc[chain.end].map((n) => W[I[n]]);
     const r1 = q.fromUnitVectors(v.norm(v.sub(K, A)), v.norm(v.sub(K2, A)));
-    rotateSubtree(W, chain.up, r1);
+    rotateSubtree(sk, W, chain.up, r1);
     const E1 = v.add(K2, q.rotate(r1, v.sub(Ep, K)));
     const r2 = q.fromUnitVectors(v.norm(v.sub(E1, K2)), v.norm(v.sub(v.add(A, v.scale(dir, dd)), K2)));
-    rotateSubtree(W, chain.mid, r2);
-    W[ie] = endRot;
-    if (chain.toe) W[BONE_INDEX[chain.toe]] = endRot;
+    rotateSubtree(sk, W, chain.mid, r2);
+    sk.desc[chain.end].forEach((n, k) => { W[I[n]] = endRots[k]; });
   }
   keysFromWorld(S, e, s, W, bones, falloff);
 }
@@ -413,52 +412,67 @@ export function dragJoint(S, E, e, o, s, id, jointPos, target, falloff) {
 // Presses the edited skeleton into the picture plane. Every bone keeps its full length and only turns
 // around the axis towards the camera; the left side sits a little in front, the right side a little behind
 // (layers), which suits cut-out animation in Blender.
-const FLAT_DIR = {
+const HUMAN_FLAT = {
   Hips: 'Spine', Spine: 'Spine1', Spine1: 'Neck', Neck: 'Head', Head: 'end:Head',
   LeftArm: 'LeftForeArm', LeftForeArm: 'LeftHand', LeftHand: 'end:LeftHand',
   RightArm: 'RightForeArm', RightForeArm: 'RightHand', RightHand: 'end:RightHand',
   LeftUpLeg: 'LeftLeg', LeftLeg: 'LeftFoot', RightUpLeg: 'RightLeg', RightLeg: 'RightFoot',
+  Prop: 'end:Prop',
 };
 const rotZ = (a) => q.axisAngle([0, 0, 1], a);
 export function flatten(S, layer = 0.06) {
+  const sk = skelOf(S), I = sk.index;
+  // generic rule: each bone points at its first child (or its tip)
+  const FLAT = sk.human ? HUMAN_FLAT : Object.fromEntries(sk.bones.map(([n]) => [n, sk.children[n] ? sk.children[n][0] : 'end:' + n]));
   const offsets = { ...S.offsets };
-  offsets.LeftArm = [offsets.LeftArm[0], offsets.LeftArm[1], layer];
-  offsets.RightArm = [offsets.RightArm[0], offsets.RightArm[1], -layer];
-  offsets.LeftUpLeg = [offsets.LeftUpLeg[0], offsets.LeftUpLeg[1], layer];
-  offsets.RightUpLeg = [offsets.RightUpLeg[0], offsets.RightUpLeg[1], -layer];
+  for (const [n] of sk.bones) {
+    const o = offsets[n]; if (!o) continue;
+    // limbs straight off the trunk get a layer: left in front, right behind
+    const par = sk.bones[I[n]][1];
+    if (sk.human && par && (n.startsWith('Left') || n.startsWith('Right')) && !(par.startsWith('Left') || par.startsWith('Right'))) {
+      offsets[n] = [o[0], o[1], n.startsWith('Left') ? layer : -layer];
+    }
+  }
   const restAng = {};
-  for (const [b, c] of Object.entries(FLAT_DIR)) {
+  for (const [b, c] of Object.entries(FLAT)) {
+    if (I[b] === undefined) continue;
     const o = c.startsWith('end:') ? S.ends[c.slice(4)] : S.offsets[c];
-    restAng[b] = Math.atan2(o[1], o[0]);
+    if (!o) continue;
+    restAng[b] = Math.atan2(o[1], sk.human ? o[0] : o[2]);
   }
   const prev = {};
   const world = [], roots = [];
   for (let f = 0; f < S.world.length; f++) {
     const W = S.world[f], L = S.lens ? S.lens[f] : null;
-    const pos = fk(W, S.offsets, S.roots[f], L);
+    const pos = fk(W, S.offsets, S.roots[f], L, sk);
     const at = (id) => {
-      if (!id.startsWith('end:')) return pos[BONE_INDEX[id]];
-      const n = id.slice(4), i = BONE_INDEX[n];
+      if (!id.startsWith('end:')) return pos[I[id]];
+      const n = id.slice(4), i = I[n];
       return v.add(pos[i], q.rotate(W[i], L ? v.scale(S.ends[n], L[i]) : S.ends[n]));
     };
-    const F = new Array(BONES.length);
-    for (const [b, c] of Object.entries(FLAT_DIR)) {
+    const F = sk.bones.map(() => q.id());
+    for (const [b, c] of Object.entries(FLAT)) {
+      if (restAng[b] === undefined) continue;
       const a = at(b), d = v.sub(at(c), a);
       let ang = Math.hypot(d[0], d[1]) > 1e-4 ? Math.atan2(d[1], d[0]) : prev[b];
       if (ang === undefined) ang = restAng[b];
       prev[b] = ang;
-      F[BONE_INDEX[b]] = rotZ(ang - restAng[b]);
+      // animals stand side-on: their rest pose points along +Z, so turn them to face the camera's side first
+      const sideOn = !sk.human || b === 'Prop'; // rest pose points along +Z: turn it into the picture plane first
+      F[I[b]] = sideOn ? q.mul(rotZ(ang - (b === 'Prop' ? 0 : restAng[b])), q.axisAngle([0, 1, 0], Math.PI / 2)) : rotZ(ang - restAng[b]);
     }
-    // feet: sole flat in the picture plane, pointing left or right
-    for (const side of ['Left', 'Right']) {
-      const fi = BONE_INDEX[side + 'Foot'];
-      const fw = q.rotate(W[fi], [0, 0, 1]);
-      let ang = Math.hypot(fw[0], fw[1]) > 0.05 ? Math.atan2(fw[1], fw[0]) : (prev[side + 'Foot'] ?? 0);
-      prev[side + 'Foot'] = ang;
-      const right = Math.cos(ang) >= 0;
-      const turn = q.axisAngle([0, 1, 0], (right ? 90 : -90) * Math.PI / 180);
-      F[fi] = q.mul(rotZ(right ? ang : ang - Math.PI), turn);
-      F[BONE_INDEX[side + 'ToeBase']] = F[fi];
+    if (sk.human) {
+      // feet: sole flat in the picture plane, pointing left or right
+      for (const side of ['Left', 'Right']) {
+        const fi = I[side + 'Foot'];
+        const fw = q.rotate(W[fi], [0, 0, 1]);
+        let ang = Math.hypot(fw[0], fw[1]) > 0.05 ? Math.atan2(fw[1], fw[0]) : (prev[side + 'Foot'] ?? 0);
+        prev[side + 'Foot'] = ang;
+        const right = Math.cos(ang) >= 0;
+        const turn = q.axisAngle([0, 1, 0], (right ? 90 : -90) * Math.PI / 180);
+        F[fi] = q.mul(rotZ(right ? ang : ang - Math.PI), turn);
+        F[I[side + 'ToeBase']] = F[fi];
+      }
     }
     world.push(F);
     roots.push([S.roots[f][0], S.roots[f][1], 0]);
@@ -468,9 +482,68 @@ export function flatten(S, layer = 0.06) {
 
 // world position of a joint in an (edited) skeleton
 export function jointWorld(S, o, id) {
+  const sk = skelOf(S);
   const W = S.world[o], L = S.lens ? S.lens[o] : null;
-  const pos = fk(W, S.offsets, S.roots[o], L);
-  if (!id.startsWith('end:')) return pos[BONE_INDEX[id]];
-  const n = id.slice(4), i = BONE_INDEX[n];
+  const pos = fk(W, S.offsets, S.roots[o], L, sk);
+  if (!id.startsWith('end:')) return pos[sk.index[id]];
+  const n = id.slice(4), i = sk.index[n];
   return v.add(pos[i], q.rotate(W[i], L ? v.scale(S.ends[n], L[i]) : S.ends[n]));
+}
+
+// ---------- props (stick, sword, golf club …) held in one hand ----------
+export const PROPS = { stick: 1.4, sword: 0.95, golf: 1.05, bat: 0.85, racket: 0.68 };
+// Adds a 'Prop' bone to the hand: it follows the hand, and its tip can be dragged like any joint.
+export function addProp(S, prop) {
+  if (!prop || !PROPS[prop.kind] || skelOf(S) !== HUMAN) return S;
+  const hand = prop.hand === 'L' ? 'LeftHand' : 'RightHand', sgn = prop.hand === 'L' ? 1 : -1;
+  const len = PROPS[prop.kind] * (prop.scale || 1);
+  const skel = makeSkel([...HUMAN.bones, ['Prop', hand]], {
+    id: 'human+prop', human: true,
+    rig: { ...HUMAN_RIG, drag: { ...HUMAN_DRAG, Prop: { end: prop.hand === 'L' ? 'LA' : 'RA' } } },
+  });
+  const hi = HUMAN.index[hand];
+  const handLen = (S.measures && S.measures.hand) || 0.08;
+  return {
+    ...S, skel,
+    offsets: { ...S.offsets, Prop: [sgn * handLen * 0.45, -0.01, 0.01] },
+    ends: { ...S.ends, Prop: [0, 0, len] },
+    world: S.world.map((W) => [...W, W[hi]]),
+    prop: { ...prop, len },
+  };
+}
+
+// ---------- moving, copying and pasting whole poses ----------
+// move every key at source frame s (one bone, or all bones and the body position) to source frame s2
+export function movePoseKeys(e, s, s2, bone = null) {
+  const at = (k) => Math.abs(k.s - s) < 0.5 && (!bone || k.bone === bone);
+  const moving = e.poseKeys.filter(at);
+  const bones = new Set(moving.map((k) => k.bone));
+  e.poseKeys = e.poseKeys.filter((k) => at(k) || !(bones.has(k.bone) && Math.abs(k.s - s2) < 0.5));
+  for (const k of moving) k.s = s2;
+  if (!bone) {
+    const r = (e.rootKeys || []).filter((k) => Math.abs(k.s - s) < 0.5);
+    if (r.length) { e.rootKeys = e.rootKeys.filter((k) => r.includes(k) || Math.abs(k.s - s2) >= 0.5); for (const k of r) k.s = s2; }
+  }
+}
+export function deletePoseKeysAt(e, s, bone = null) {
+  e.poseKeys = e.poseKeys.filter((k) => !(Math.abs(k.s - s) < 0.5 && (!bone || k.bone === bone)));
+  if (!bone) e.rootKeys = (e.rootKeys || []).filter((k) => Math.abs(k.s - s) >= 0.5);
+}
+// the whole pose (rotations, body position, lengths) on output frame o of the edited take
+export function copyPose(E, o) {
+  const sk = skelOf(E);
+  return { skel: sk.id, n: sk.bones.length, W: E.world[o].slice(), root: E.roots[o].slice(), lens: E.lens ? E.lens[o].slice() : null };
+}
+// make output frame o (source frame s) show the copied pose, with keys for every bone
+export function pastePose(S, E, e, o, s, clip, falloff) {
+  const sk = skelOf(S);
+  if (!clip || clip.skel !== sk.id || clip.n !== sk.bones.length) return false;
+  keysFromWorld(S, e, s, clip.W, sk.bones.map(([n]) => n), falloff);
+  const cur = E.roots[o];
+  setRootKey(e, s, v.add(rootAt(e, s), v.sub(clip.root, cur)), falloff);
+  sk.bones.forEach(([n], i) => {
+    const want = clip.lens ? clip.lens[i] : 1, now = lenAt(e, n, s);
+    if (Math.abs(want - now) > 1e-3) setLenKey(e, n, s, want, falloff);
+  });
+  return true;
 }

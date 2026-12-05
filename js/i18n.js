@@ -3,7 +3,7 @@ export const TEXT = {
   sv: {
     tagline: 'Expressive motion capture in your pocket',
     introTitle: 'Fånga en rörelse',
-    introBody: 'Välj läge: hela kroppen, överkroppen, händerna eller ansiktet. Ställ telefonen stadigt så att det du vill fånga syns och tryck på Spela in. Allt räknas ut i telefonen – ingen video lämnar enheten.',
+    introBody: 'Välj läge: hela kroppen, överkroppen, händerna, ansiktet eller ett fyrbent djur. Ställ telefonen stadigt så att det du vill fånga syns och tryck på Spela in. Allt räknas ut i telefonen – ingen video lämnar enheten.',
     camOn: 'Starta kamera', camOff: 'Stäng kamera', flip: 'Vänd kamera',
     record: 'Spela in', stop: 'Stoppa', importVideo: 'Importera video', sample: 'Prova exempel',
     quality: 'Spårning', qLite: 'Snabb', qFull: 'Standard', qHeavy: 'Noggrann',
@@ -71,43 +71,61 @@ export const TEXT = {
     keepTake: 'Vill du behålla tagningen?', save: 'Spara', discard: 'Släng',
     saved: 'Sparad', soon: '',
     guideTitle: 'Så gör du',
-    guideIntro: 'Tre korta guider: spela in en rörelse, animera den och rotoskopera en film. Vill du bara se hur det fungerar först? Tryck Prova exempel.',
-    gMocapT: '1. Spela in motion capture',
+    guideIntro: 'Fyra korta guider: spela in en rörelse, animera den, rotoskopera en film och få in rörelsen i Unity och Blender. Vill du bara se hur det fungerar först? Tryck Prova exempel.',
     gMocap: '<p><b>Motion capture</b> betyder att kameran ser hur du rör dig och gör om det till en rigg – ett digitalt skelett som en figur i Unity eller Blender kan följa.</p><ol>'
-      + '<li><b>Välj läge.</b> Body Mode för hela kroppen, Upper Body Mode för överkroppen, Hand Mode för fingrarna och Face Mode för ansiktsuttryck.</li>'
-      + '<li><b>Ställ telefonen stadigt</b>, gärna lutad mot något. För hela kroppen behövs ungefär 2–3 meter avstånd så att du syns från huvud till fötter.</li>'
+      + '<li><b>Välj läge</b> med ikonerna: kropp, överkropp, hand, ansikte eller fyrbent djur.</li>'
+      + '<li><b>Ställ telefonen stadigt</b>, gärna lutad mot något. För hela kroppen behövs ungefär 2–3 meter avstånd så att du syns från huvud till fötter. Jämnt ljus och kläder som syns mot bakgrunden ger bäst resultat.</li>'
       + '<li><b>Tryck Starta kamera</b> och vänta tills det står att kroppen, händerna eller ansiktet syns. Prickarna i bilden visar vad appen följer.</li>'
-      + '<li><b>Tryck Spela in.</b> Under nedräkningen hinner du ställa dig på plats. Stå still en sekund, gör rörelsen och stå still igen.</li>'
+      + '<li><b>Tryck Spela in.</b> Under nedräkningen hinner du ställa dig på plats. Stå still en sekund, gör rörelsen och stå still igen. En tagning kan vara högst 60 sekunder.</li>'
       + '<li><b>Tryck Stoppa.</b> Appen räknar ut rörelsen och visar den på riggen.</li>'
       + '<li><b>Spara eller släng.</b> Bara det du sparar hamnar i Dina sparade tagningar.</li></ol>'
+      + '<h4>Två kameror ger bäst djup</h4><p>Med en kamera gissar appen hur långt fram eller bak armar och ben är. Har du två telefoner: ställ den ena framför dig och den andra från sidan, och filma samma rörelse samtidigt. Klappa gärna händerna en gång i början. Spela in med Gestus på den främre telefonen och öppna sedan tagningen och tryck <b>Lägg till andra kameran (sidovy)</b> och välj filmen från sidan. Appen synkar filmerna och tar djupet från sidovyn. Rörelser rakt mot kameran blir då lika säkra som rörelser i sidled.</p>'
+      + '<h4>Gå på stället – gåband</h4><p>Vill du ha en figur som går eller springer på stället, som du sedan lägger mot en bakgrund som rör sig (som i ett spel eller en scrollande film)? Gå på ett gåband och filma från sidan eller framifrån. Bocka i <b>Gåband</b> i tagningens inställningar om du vill göra om det till gång framåt – låt den vara urbockad så går figuren kvar på samma ställe.</p>'
       + '<p class="muted small">Kort är bra: en rörelse per tagning är lättare att rätta och återanvända än en lång film.</p>',
-    gAnimT: '2. Animera det du har spelat in',
     gAnim: '<p>Inspelningen är din <b>råanimation</b>. Nu gör du den till din egen: rätta det som blev fel, förstärk det som ska synas och ändra timingen.</p><ol>'
-      + '<li><b>Titta igenom.</b> ▷ spelar, ‖ pausar och □ går tillbaka till början. Dra i tidslinjen för att spola. Ett finger snurrar vyn, två fingrar zoomar och flyttar. ⟲ återställer vyn.</li>'
+      + '<li><b>Titta igenom.</b> ▷ spelar, ‖ pausar och □ går tillbaka till början. ◂ och ▸ stegar en ruta i taget. Dra i tidslinjen för att spola – sekunderna står ovanför. Ett finger snurrar vyn, två fingrar zoomar och flyttar. ⟲ återställer vyn.</li>'
       + '<li><b>Rätta en led.</b> Pausa på rätt ruta och tryck på leden i bilden – namnet, t.ex. Höger axelled, visas under bilden. Dra leden dit du vill, eller vrid med reglagen X, Y och Z.</li>'
-      + '<li><b>Det blir en nyckelruta.</b> Ändringen sparas som en prick i tidslinjen och tonas mjukt in och ut. <i>Utfas.</i> (utfasning) bestämmer över hur många rutor. ◀ Nyckel och Nyckel ▶ hoppar mellan dina nycklar.</li>'
+      + '<li><b>Det blir en nyckelruta.</b> Ändringen sparas som en prick i tidslinjen och tonas mjukt in och ut. <i>Utfas.</i> (utfasning) bestämmer över hur många rutor.</li>'
+      + '<li><b>Tryck på en nyckel i tidslinjen</b> så kommer en halvcirkel med val upp runt den: radera, kopiera, klistra in och flytta en ruta åt vänster eller höger. Du kan också dra nyckeln längs tidslinjen. Kopiera en pose och klistra in den på en annan nyckel – bra för loopar och för att hålla en pose.</li>'
       + '<li><b>Fast eller squash &amp; stretch.</b> Fast håller armar och ben lika långa. Squash &amp; stretch låter dem töjas och tryckas ihop – bra för tecknad, överdriven rörelse.</li>'
       + '<li><b>Flytta hela kroppen</b> genom att välja höften och dra, eller med reglagen Sida, Höjd och Djup.</li>'
       + '<li><b>Ändra timingen</b> under Nyckelpositioner. Sätt + Nyckelposition på viktiga ögonblick, t.ex. där kastet släpps, och dra dem i tidslinjen: rörelsen mellan dem sträcks ut eller trycks ihop. Välj Övergång för mjuk start och inbromsning, Håll pose för en paus, och klipp bort början och slutet.</li>'
       + '<li><b>Lås händer och fötter</b> när de ska stå still, t.ex. en hand mot ett bord eller en fot i marken.</li>'
+      + '<li><b>Ge figuren ett redskap.</b> Under Redskap i tagningens inställningar väljer du stav, svärd, golfklubba, slagträ eller racket och vilken hand som håller det. Dra i redskapets spets för att vinkla det.</li>'
+      + '<li><b>Figur:</b> välj Detaljerad för en figur med kropp och huvud, eller Streckgubbe för en enkel rigg.</li>'
       + '<li><b>Ångra</b> med ↶ om något blev fel.</li>'
-      + '<li><b>Exportera.</b> I tagningens inställningar: Exportera till Unity eller BVH för Blender. Se Inställningar för hur du tar in filen.</li></ol>'
+      + '<li><b>Exportera</b> – se guide 4.</li></ol>'
       + '<p class="muted small">Animatörstips: tryck inte in för många nycklar. Rätta de viktigaste poserna först och låt inspelningen sköta resten.</p>',
-    gRotoT: '3. Rotoskopera – egen film eller importerad video',
-    gRoto: '<p><b>Rotoskopering</b> betyder att du lägger riggen över en film och ser till att den följer personen. Det fungerar precis likadant om du filmar själv i appen eller importerar en video.</p><ol>'
+    gRoto: '<p><b>Rotoskopering</b> betyder att du lägger riggen över en film och ser till att den följer personen eller djuret. Det fungerar precis likadant om du filmar själv i appen eller importerar en video.</p><ol>'
       + '<li><b>Öppna ☰ → Inställningar → Rotoskopering / import.</b></li>'
       + '<li><b>Välj rigg.</b> 3D-rigg ger en vanlig figur. 2D-rigg (platt, i lager) trycker ihop figuren i bildplanet med vänster sida framför och höger bakom – perfekt för cutout-animation i Blender.</li>'
-      + '<li><b>Filma eller importera.</b> Filma med kameran startar kameran: tryck Spela in och sedan Stoppa. Importera video låter dig välja en film från telefonen.</li>'
+      + '<li><b>Filma eller importera.</b> Filma med kameran startar kameran: tryck Spela in och sedan Stoppa. Importera video låter dig välja en film från telefonen. Högst 60 sekunder används.</li>'
       + '<li><b>Appen spårar filmen</b> och lägger riggen ovanpå. 🎞 tänder och släcker filmen bakom riggen.</li>'
       + '<li><b>Passa in.</b> Nyp och dra för att zooma och flytta så att riggen ligger över personen. 🔗 låser riggen mot filmen så att de zoomas tillsammans.</li>'
       + '<li><b>Sätt egna markörer</b> för bäst resultat. Under Markörer och spårning: tryck Visa markörer och dra dem till huvud, axlar, armbågar, händer, höfter, knän och fötter. Tryck Spåra härifrån så följer de filmen. Halkar en markör: spola dit, dra den rätt och spåra igen. Tryck sist Använd på riggen.</li>'
       + '<li><b>Finjustera</b> enskilda leder i nyckelrutor precis som i guide 2.</li></ol>'
+      + '<h4>Djur</h4><p>Välj det fyrbenta läget och sedan katt, hund eller häst i tagningens inställningar. Kameran kan inte spåra djur, så du poserar riggen själv över filmen: dra tassar, knän, rygg, huvud och svans, sätt nycklar på de viktiga poserna och låt appen fylla i mellan dem. Filma djuret från sidan så blir det lättast. Prova exemplet med den gående hunden.</p>'
       + '<p class="muted small">Hittar appen ingen person i filmen står riggen still, och du poserar den själv mot filmen ruta för ruta – klassisk rotoskopering.</p>',
+    gExportT: '4. Få in rörelsen i Unity och Blender',
+    gExportIntro: 'Exportknapparna finns längst ner i tagningens inställningar. Kropp, överkropp, händer och ansikte kan gå till Unity. Allt utom ansikte och händer kan gå till Blender som BVH – även djur och redskap.',
+    mBody: 'Body', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face', mAnimal: 'Four-legged', modeAnimal: 'Four-legged Mode',
+    animalType: 'Djur', cat: 'Katt', dog: 'Hund', horse: 'Häst', animalTake: 'Djur',
+    figStyle: 'Figur', styleDetailed: 'Detaljerad', styleStick: 'Streckgubbe',
+    prop: 'Redskap', propNone: 'Inget', propStick: 'Stav', propSword: 'Svärd', propGolf: 'Golfklubba', propBat: 'Slagträ', propRacket: 'Racket', propHand: 'I handen', rightHand: 'Höger', leftHand: 'Vänster',
+    addSide: 'Lägg till andra kameran (sidovy)', addSideHint: 'Har du filmat samma rörelse samtidigt med en andra telefon från sidan? Välj den filmen så tar appen djupet från den.',
+    sideAnalysing: 'Analyserar sidovyn', sideDone: 'Sidovyn är tillagd – djupet kommer nu från den andra kameran.', sideFail: 'Kunde inte synka sidovyn med tagningen. Filmade båda kamerorna samma rörelse samtidigt?', sideOn: 'Två kameror används',
+    animalCam: 'Fyrbent läge: filma djuret från sidan. Riggen läggs över filmen och du poserar den själv.', animalExample: 'Exempel – hund som går',
+    maxLen: 'Max 60 sekunder – inspelningen stoppades.', maxImport: 'Bara de första 60 sekunderna av filmen används.',
+    feedback: '✉ Skicka feedback', feedbackHint: 'Hittat ett fel eller har en idé? Mejla fablerfakta@proton.me.',
+    kmDelete: 'Radera', kmCopy: 'Kopiera', kmPaste: 'Klistra in', copied: 'Posen är kopierad', pasted: 'Posen är inklistrad', frameBack: 'En ruta bakåt', frameFwd: 'En ruta framåt',
+    gMocapT: '1. Spela in motion capture',
+    gAnimT: '2. Animera det du har spelat in',
+    gRotoT: '3. Rotoskopera – egen film eller importerad video',
   },
   en: {
     tagline: 'Expressive motion capture in your pocket',
     introTitle: 'Capture a motion',
-    introBody: 'Pick a mode: whole body, upper body, hands or face. Put your phone somewhere steady so what you want to capture is visible and tap Record. Everything is computed on the phone – no video leaves the device.',
+    introBody: 'Pick a mode: whole body, upper body, hands, face or a four-legged animal. Put your phone somewhere steady so what you want to capture is visible and tap Record. Everything is computed on the phone – no video leaves the device.',
     camOn: 'Start camera', camOff: 'Stop camera', flip: 'Flip camera',
     record: 'Record', stop: 'Stop', importVideo: 'Import video', sample: 'Try example',
     quality: 'Tracking', qLite: 'Fast', qFull: 'Standard', qHeavy: 'Accurate',
@@ -175,38 +193,56 @@ export const TEXT = {
     keepTake: 'Keep this take?', save: 'Save', discard: 'Discard',
     saved: 'Saved', soon: '',
     guideTitle: 'How to',
-    guideIntro: 'Three short guides: record a motion, animate it and rotoscope a video. Just want to see how it works first? Tap Try example.',
-    gMocapT: '1. Record motion capture',
+    guideIntro: 'Four short guides: record a motion, animate it, rotoscope a video and get the motion into Unity and Blender. Just want to see how it works first? Tap Try example.',
     gMocap: '<p><b>Motion capture</b> means the camera sees how you move and turns it into a rig – a digital skeleton that a character in Unity or Blender can follow.</p><ol>'
-      + '<li><b>Choose a mode.</b> Body Mode for the whole body, Upper Body Mode for the upper body, Hand Mode for the fingers and Face Mode for facial expressions.</li>'
-      + '<li><b>Place the phone steadily</b>, ideally leaning against something. For the whole body you need about 2–3 metres so you are visible from head to feet.</li>'
+      + '<li><b>Choose a mode</b> with the icons: body, upper body, hand, face or four-legged animal.</li>'
+      + '<li><b>Place the phone steadily</b>, ideally leaning against something. For the whole body you need about 2–3 metres so you are visible from head to feet. Even light and clothes that stand out from the background work best.</li>'
       + '<li><b>Tap Start camera</b> and wait until it says the body, hands or face is visible. The dots in the picture show what the app follows.</li>'
-      + '<li><b>Tap Record.</b> The countdown gives you time to get in place. Stand still for a second, do the motion and stand still again.</li>'
+      + '<li><b>Tap Record.</b> The countdown gives you time to get in place. Stand still for a second, do the motion and stand still again. A take can be at most 60 seconds.</li>'
       + '<li><b>Tap Stop.</b> The app works out the motion and shows it on the rig.</li>'
       + '<li><b>Save or discard.</b> Only what you save ends up in Your saved takes.</li></ol>'
+      + '<h4>Two cameras give the best depth</h4><p>With one camera the app guesses how far forward or back arms and legs are. If you have two phones: put one in front of you and the other to the side, and film the same motion at the same time. A single clap at the start helps. Record with Gestus on the front phone, then open the take, tap <b>Add second camera (side view)</b> and pick the side video. The app syncs the videos and takes the depth from the side view, so motion straight towards the camera becomes as reliable as sideways motion.</p>'
+      + '<h4>Walking on the spot – treadmill</h4><p>Want a character that walks or runs on the spot, to put against a moving background (as in a game or a scrolling film)? Walk on a treadmill and film it from the side or the front. Tick <b>Treadmill</b> in the take settings to turn it into walking forward – leave it unticked and the character stays on the spot.</p>'
       + '<p class="muted small">Short is good: one motion per take is easier to fix and reuse than one long video.</p>',
-    gAnimT: '2. Animate what you recorded',
     gAnim: '<p>The recording is your <b>raw animation</b>. Now make it your own: fix what went wrong, push what should read, and change the timing.</p><ol>'
-      + '<li><b>Watch it.</b> ▷ plays, ‖ pauses and □ goes back to the start. Drag the timeline to scrub. One finger orbits the view, two fingers zoom and pan. ⟲ resets the view.</li>'
-      + '<li><b>Fix a joint.</b> Pause on the right frame and tap the joint in the picture – its name, e.g. Right shoulder joint, shows below the picture. Drag the joint where you want it, or turn it with the X, Y and Z sliders.</li>'
-      + '<li><b>It becomes a keyframe.</b> The change is stored as a dot in the timeline and blends smoothly in and out. <i>Falloff</i> sets over how many frames. ◀ Key and Key ▶ jump between your keys.</li>'
+      + '<li><b>Watch it.</b> ▷ plays, ‖ pauses and □ goes back to the start. ◂ and ▸ step one frame at a time. Drag the timeline to scrub – the seconds are shown above it. One finger orbits the view, two fingers zoom and pan. ⟲ resets the view.</li>'
+      + '<li><b>Fix a joint.</b> Pause on the right frame and tap the joint in the picture – its name, e.g. Right shoulder, shows below the picture. Drag the joint where you want it, or turn it with the X, Y and Z sliders.</li>'
+      + '<li><b>It becomes a keyframe.</b> The change is stored as a dot in the timeline and blends smoothly in and out. <i>Falloff</i> sets over how many frames.</li>'
+      + '<li><b>Tap a key in the timeline</b> and a half circle of choices opens around it: delete, copy, paste and move one frame left or right. You can also drag the key along the timeline. Copy a pose and paste it on another key – great for loops and holds.</li>'
       + '<li><b>Fixed or squash &amp; stretch.</b> Fixed keeps arms and legs the same length. Squash &amp; stretch lets them stretch and squash – great for cartoony, exaggerated motion.</li>'
       + '<li><b>Move the whole body</b> by picking the hips and dragging, or with the Side, Height and Depth sliders.</li>'
       + '<li><b>Change the timing</b> under Key positions. Add + Key position at important moments, e.g. where the throw is released, and drag them in the timeline: the motion between them is stretched or squeezed. Pick a Transition for soft starts and stops, Hold pose for a pause, and trim the start and end.</li>'
       + '<li><b>Lock hands and feet</b> when they should stay put, e.g. a hand on a table or a foot on the ground.</li>'
+      + '<li><b>Give the character a prop.</b> Under Prop in the take settings, pick a staff, sword, golf club, bat or racket and which hand holds it. Drag the tip of the prop to angle it.</li>'
+      + '<li><b>Figure:</b> pick Detailed for a figure with a body and head, or Stick figure for a simple rig.</li>'
       + '<li><b>Undo</b> with ↶ if something went wrong.</li>'
-      + '<li><b>Export.</b> In the take settings: Export to Unity or BVH for Blender. See Settings for how to bring the file in.</li></ol>'
+      + '<li><b>Export</b> – see guide 4.</li></ol>'
       + '<p class="muted small">Animator tip: don\'t add too many keys. Fix the most important poses first and let the recording handle the rest.</p>',
-    gRotoT: '3. Rotoscope – your own video or an imported one',
-    gRoto: '<p><b>Rotoscoping</b> means laying the rig over a video and making it follow the person. It works exactly the same whether you film in the app or import a video.</p><ol>'
+    gRoto: '<p><b>Rotoscoping</b> means laying the rig over a video and making it follow the person or animal. It works exactly the same whether you film in the app or import a video.</p><ol>'
       + '<li><b>Open ☰ → Settings → Rotoscoping / import.</b></li>'
       + '<li><b>Choose a rig.</b> 3D rig gives a normal character. 2D rig (flat, in layers) flattens the figure into the picture plane with the left side in front and the right side behind – perfect for cutout animation in Blender.</li>'
-      + '<li><b>Film or import.</b> Film with the camera starts the camera: tap Record and then Stop. Import video lets you pick a video from your phone.</li>'
+      + '<li><b>Film or import.</b> Film with the camera starts the camera: tap Record and then Stop. Import video lets you pick a video from your phone. At most 60 seconds are used.</li>'
       + '<li><b>The app tracks the video</b> and puts the rig on top. 🎞 shows and hides the video behind the rig.</li>'
       + '<li><b>Line it up.</b> Pinch and drag to zoom and move so the rig sits over the person. 🔗 locks the rig to the video so they zoom together.</li>'
       + '<li><b>Place your own markers</b> for the best result. Under Markers and tracking: tap Show markers and drag them to the head, shoulders, elbows, hands, hips, knees and feet. Tap Track from here and they follow the video. If a marker slips: scrub there, drag it right and track again. Finally tap Use on the rig.</li>'
       + '<li><b>Fine-tune</b> single joints with keyframes just as in guide 2.</li></ol>'
+      + '<h4>Animals</h4><p>Pick the four-legged mode, then cat, dog or horse in the take settings. The camera can\'t track animals, so you pose the rig yourself over the video: drag paws, knees, back, head and tail, key the important poses and let the app fill in between them. Filming the animal from the side is easiest. Try the example with the walking dog.</p>'
       + '<p class="muted small">If the app finds no person in the video, the rig stands still and you pose it yourself against the video frame by frame – classic rotoscoping.</p>',
+    gExportT: '4. Getting the motion into Unity and Blender',
+    gExportIntro: 'The export buttons are at the bottom of the take settings. Body, upper body, hands and face can go to Unity. Everything except face and hands can go to Blender as BVH – animals and props too.',
+    mBody: 'Body', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face', mAnimal: 'Four-legged', modeAnimal: 'Four-legged Mode',
+    animalType: 'Animal', cat: 'Cat', dog: 'Dog', horse: 'Horse', animalTake: 'Animal',
+    figStyle: 'Figure', styleDetailed: 'Detailed', styleStick: 'Stick figure',
+    prop: 'Prop', propNone: 'None', propStick: 'Staff', propSword: 'Sword', propGolf: 'Golf club', propBat: 'Bat', propRacket: 'Racket', propHand: 'In hand', rightHand: 'Right', leftHand: 'Left',
+    addSide: 'Add second camera (side view)', addSideHint: 'Filmed the same motion at the same time with a second phone from the side? Pick that video and the app takes the depth from it.',
+    sideAnalysing: 'Analysing side view', sideDone: 'Side view added – the depth now comes from the second camera.', sideFail: 'Could not sync the side view with the take. Did both cameras film the same motion at the same time?', sideOn: 'Two cameras in use',
+    animalCam: 'Four-legged mode: film the animal from the side. The rig is laid over the video and you pose it yourself.', animalExample: 'Example – walking dog',
+    maxLen: 'Max 60 seconds – recording stopped.', maxImport: 'Only the first 60 seconds of the video are used.',
+    feedback: '✉ Send feedback', feedbackHint: 'Found a bug or have an idea? Email fablerfakta@proton.me.',
+    kmDelete: 'Delete', kmCopy: 'Copy', kmPaste: 'Paste', copied: 'Pose copied', pasted: 'Pose pasted', frameBack: 'One frame back', frameFwd: 'One frame forward',
+    gMocapT: '1. Record motion capture',
+    gAnimT: '2. Animate what you recorded',
+    gRotoT: '3. Rotoscope – your own video or an imported one',
   },
 };
 

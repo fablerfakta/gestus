@@ -129,6 +129,20 @@ export const BONES = [
 ];
 export const BONE_INDEX = Object.fromEntries(BONES.map((b, i) => [b[0], i]));
 
+// A skeleton description: bones (name, parent), index, children, descendants.
+// The human skeleton is the default; animals and props make their own.
+export function makeSkel(bones, extra = {}) {
+  const index = Object.fromEntries(bones.map((b, i) => [b[0], i]));
+  const children = {};
+  bones.forEach(([n, p]) => { if (p) (children[p] ||= []).push(n); });
+  const desc = {};
+  const d = (n) => (desc[n] ||= [n, ...(children[n] || []).flatMap(d)]);
+  bones.forEach(([n]) => d(n));
+  return { bones, index, children, desc, root: bones[0][0], ...extra };
+}
+export const HUMAN = makeSkel(BONES, { id: 'human', human: true });
+export const skelOf = (S) => (S && S.skel) || HUMAN;
+
 function median(arr) {
   const s = arr.filter(Number.isFinite).sort((a, b) => a - b);
   return s.length ? s[Math.floor(s.length / 2)] : 0;
@@ -282,11 +296,11 @@ export function solveFrame(P, opts = {}) {
 
 // Forward kinematics: world joint positions for drawing.
 // lens (optional): length factor per bone index (squash & stretch); it scales the offsets of that bone's children.
-export function fk(world, offsets, rootPos, lens = null) {
-  const pos = new Array(BONES.length);
-  BONES.forEach(([name, parent], i) => {
+export function fk(world, offsets, rootPos, lens = null, sk = HUMAN) {
+  const pos = new Array(sk.bones.length);
+  sk.bones.forEach(([name, parent], i) => {
     if (!parent) { pos[i] = rootPos; return; }
-    const pi = BONE_INDEX[parent];
+    const pi = sk.index[parent];
     const o = lens && lens[pi] !== 1 ? v.scale(offsets[name], lens[pi]) : offsets[name];
     pos[i] = v.add(pos[pi], q.rotate(world[pi], o));
   });
@@ -339,10 +353,14 @@ function footLow(W, pos, S, leg) {
 }
 
 // Two-bone IK: move the end joint of up->mid->end to target (world rotations W are changed in place).
-export function twoBoneIK(W, offsets, root, leg, target, bendHint) {
-  const iu = BONE_INDEX[leg.up], im = BONE_INDEX[leg.mid], ie = BONE_INDEX[leg.end];
-  const kids = [iu, im, ie, ...(leg.toe ? [BONE_INDEX[leg.toe]] : [])];
-  const pos = fk(W, offsets, root);
+export function twoBoneIK(W, offsets, root, leg, target, bendHint, sk = HUMAN) {
+  const I = sk.index;
+  const iu = I[leg.up], im = I[leg.mid], ie = I[leg.end];
+  const kids = sk.desc[leg.up].map((n) => I[n]);
+  const midKids = new Set(sk.desc[leg.mid].map((n) => I[n]));
+  const endKids = sk.desc[leg.end].map((n) => I[n]);
+  const endRots = endKids.map((i) => W[i]);
+  const pos = fk(W, offsets, root, null, sk);
   const A = pos[iu], K = pos[im], E = pos[ie];
   const l1 = v.len(v.sub(K, A)), l2 = v.len(v.sub(E, K));
   const AT = v.sub(target, A);
@@ -355,15 +373,14 @@ export function twoBoneIK(W, offsets, root, leg, target, bendHint) {
   const h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
   const K2 = v.add(A, v.add(v.scale(dir, a), v.scale(pole, h)));
   const E2 = v.add(A, v.scale(dir, d));
-  const endRot = W[ie];
   const d1 = q.fromUnitVectors(v.norm(v.sub(K, A)), v.norm(v.sub(K2, A)));
-  for (const i of kids.slice(0)) W[i] = q.mul(d1, W[i]);
+  for (const i of kids) W[i] = q.mul(d1, W[i]);
   const E1 = v.add(K2, q.rotate(d1, v.sub(E, K)));
   const d2 = q.fromUnitVectors(v.norm(v.sub(E1, K2)), v.norm(v.sub(E2, K2)));
-  for (const i of kids.slice(1)) W[i] = q.mul(d2, W[i]);
-  // keep the foot's own orientation
-  W[ie] = endRot;
-  if (leg.toe) W[BONE_INDEX[leg.toe]] = endRot;
+  for (const i of kids) if (midKids.has(i)) W[i] = q.mul(d2, W[i]);
+  // keep the foot's (hand's, paw's) own orientation
+  endKids.forEach((i, k) => { W[i] = endRots[k]; });
+  void ie;
 }
 
 // 1) put the feet on the floor (y = 0) while still allowing jumps,
@@ -544,15 +561,15 @@ export function toBVH(take, opts = {}, solved = null) {
   const S = solved || solveTake(take, opts);
   const cm = 100;
   const f2 = (n) => (Math.abs(n) < 5e-5 ? '0.0000' : n.toFixed(4));
-  const children = {};
-  BONES.forEach(([n, p]) => { if (p) (children[p] ||= []).push(n); });
+  const sk = skelOf(S);
+  const children = sk.children, ROOT = sk.root;
   const stretch = !!S.lens;
   const lines = ['HIERARCHY'];
   const write = (name, depth) => {
     const ind = '  '.repeat(depth);
-    const o = name === 'Hips' ? [0, 0, 0] : S.offsets[name];
-    const pos6 = name === 'Hips' || stretch;
-    lines.push(`${ind}${name === 'Hips' ? 'ROOT' : 'JOINT'} ${name}`);
+    const o = name === ROOT ? [0, 0, 0] : S.offsets[name];
+    const pos6 = name === ROOT || stretch;
+    lines.push(`${ind}${name === ROOT ? 'ROOT' : 'JOINT'} ${name}`);
     lines.push(`${ind}{`);
     lines.push(`${ind}  OFFSET ${o.map((c) => f2(c * cm)).join(' ')}`);
     lines.push(`${ind}  CHANNELS ${pos6 ? '6 Xposition Yposition Zposition ' : '3 '}Zrotation Xrotation Yrotation`);
@@ -563,23 +580,23 @@ export function toBVH(take, opts = {}, solved = null) {
     }
     lines.push(`${ind}}`);
   };
-  write('Hips', 0);
+  write(ROOT, 0);
   // order of channels = depth-first order of write()
   const order = [];
   const walk = (n) => { order.push(n); for (const c of children[n] || []) walk(c); };
-  walk('Hips');
+  walk(ROOT);
   lines.push('MOTION', `Frames: ${S.world.length}`, `Frame Time: ${(1 / take.fps).toFixed(6)}`);
   for (let f = 0; f < S.world.length; f++) {
     const W = S.world[f];
     const vals = S.roots[f].map((c) => c * cm);
     for (const name of order) {
-      const i = BONE_INDEX[name];
-      const parent = BONES[i][1];
+      const i = sk.index[name];
+      const parent = sk.bones[i][1];
       if (stretch && parent) {
-        const k = S.lens[f] ? S.lens[f][BONE_INDEX[parent]] : 1;
+        const k = S.lens[f] ? S.lens[f][sk.index[parent]] : 1;
         vals.push(...S.offsets[name].map((c) => c * k * cm));
       }
-      const local = parent ? q.mul(q.inv(W[BONE_INDEX[parent]]), W[i]) : W[i];
+      const local = parent ? q.mul(q.inv(W[sk.index[parent]]), W[i]) : W[i];
       vals.push(...quatToEulerZXY(local));
     }
     lines.push(vals.map(f2).join(' '));

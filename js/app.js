@@ -6,7 +6,9 @@ import { Viewer, drawOverlay } from './viewer.js';
 import * as ED from './edit.js';
 import { Timeline } from './timeline.js';
 import * as TR from './track2d.js';
-import { BONE_INDEX, BONES } from './solver.js';
+import { skelOf } from './solver.js';
+import { solveAnimal, ANIMAL_LABELS } from './animal.js';
+import { mergeSideView } from './twocam.js';
 import { makeThrowRaw, makeUpperRaw, makeHandSignsRaw, makeFaceShowRaw, makeRotoRaw } from './samples.js';
 import { saveTake, getTake, deleteTake, listTakes } from './store.js';
 import { readHands, newHandsRaw, pushHands, drawHandsOverlay } from './hands.js';
@@ -24,7 +26,7 @@ const FACE_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmar
 const $ = (s) => document.querySelector(s);
 const el = {
   stage: $('#stage'), intro: $('#intro'), cam: $('#cam'), video: $('#video'), overlay: $('#overlay'),
-  view: $('#view3d'), faceView: $('#faceView'), modeBody: $('#modeBody'), modeUpper: $('#modeUpper'), modeHands: $('#modeHands'), modeFace: $('#modeFace'), faceHint: $('#faceHint'), qualityWrap: $('#qualityWrap'), count: $('#countdown'), recBadge: $('#recBadge'), status: $('#status'),
+  view: $('#view3d'), faceView: $('#faceView'), modeBody: $('#modeBody'), modeUpper: $('#modeUpper'), modeHands: $('#modeHands'), modeFace: $('#modeFace'), modeAnimal: $('#modeAnimal'), faceHint: $('#faceHint'), qualityWrap: $('#qualityWrap'), count: $('#countdown'), recBadge: $('#recBadge'), status: $('#status'),
   camBtn: $('#camBtn'), menuBtn: $('#menuBtn'), menu: $('#menu'), menuClose: $('#menuClose'), menuBackdrop: $('#menuBackdrop'),
   facingSel: $('#facingSel'), camFps: $('#camFps'), recBtn: $('#recBtn'), importBtn: $('#importBtn'), fileIn: $('#fileIn'),
   viewWrap: $('#viewWrap'), lockViewBtn: $('#lockViewBtn'), markerCv: $('#markerCv'), markSec: $('#markSec'), markModeBtn: $('#markModeBtn'), markTrackBtn: $('#markTrackBtn'),
@@ -45,17 +47,28 @@ const el = {
   treadOpts: $('#treadOpts'), treadmill: $('#treadmill'), beltKmh: $('#beltKmh'), beltInfo: $('#beltInfo'), saveBar: $('#saveBar'), saveBtn: $('#saveBtn'), discardBtn: $('#discardBtn'), takeName: $('#takeName'), smooth: $('#smooth'), smoothVal: $('#smoothVal'), fpsSel: $('#fpsSel'),
   rootXZ: $('#rootXZ'), rootY: $('#rootY'), plant: $('#plant'), swapLR: $('#swapLR'), bodyOpts: $('#bodyOpts'), faceOpts: $('#faceOpts'),
   expUnity: $('#expUnity'), expBvh: $('#expBvh'), expCsv: $('#expCsv'), delBtn: $('#delBtn'),
+  animalWrap: $('#animalWrap'), animalSel: $('#animalSel'), styleSel: $('#styleSel'), propWrap: $('#propWrap'), propSel: $('#propSel'), propHand: $('#propHand'),
+  sideWrap: $('#sideWrap'), sideBtn: $('#sideBtn'), sideIn: $('#sideIn'), sideInfo: $('#sideInfo'),
   library: $('#library'), langSv: $('#langSv'), langEn: $('#langEn'), toast: $('#toast'),
 };
 
 const viewer = new Viewer(el.view);
 const faceViewer = new FaceViewer(el.faceView);
 const timeline = new Timeline(el.timelineCv, {
-  onSeek: (o) => { stopPlayback(); el.scrub.value = o; drawFrame(o); updateTime(o); syncJointSliders(); drawTimeline(); },
+  onPointer: () => closeKeyMenu(),
+  onSeek: (o) => { stopPlayback(); timeline.selectedPose = null; el.scrub.value = o; drawFrame(o); updateTime(o); syncJointSliders(); drawTimeline(); },
   onSelectKey: () => drawTimeline(),
-  onDragStart: () => pushUndo(),
+  onDragStart: () => { stopPlayback(); pushUndo(); },
   onMoveKey: (i, o) => { ED.moveKey(state.current.edits, i, o); refresh(); },
+  // drag a joint-key dot: all keys on that frame move together
+  onMovePose: (s, o) => {
+    const e = state.current.edits, s2 = ED.mapTime(e, o);
+    ED.movePoseKeys(e, s, s2, el.boneSel.value || null);
+    el.scrub.value = o; refresh();
+    return s2;
+  },
   onDragEnd: () => persist(),
+  onKeyMenu: (hit, x, y) => openKeyMenu(hit, x, y),
 });
 const state = {
   mode: 'body', landmarker: null, modelKey: null, loading: null, faceLm: null, faceLoading: null, handLm: null, handLoading: null,
@@ -81,7 +94,7 @@ function show(mode) { // 'intro' | 'cam' | 'view'
   el.timelineCv.hidden = mode !== 'view';
   el.stage.classList.toggle('editing', mode === 'view');
   const k = state.current?.kind;
-  el.jointDock.hidden = !(mode === 'view' && (k === 'body' || k === 'upper'));
+  el.jointDock.hidden = !(mode === 'view' && (k === 'body' || k === 'upper' || k === 'animal'));
   el.pickHint.hidden = el.jointDock.hidden;
   if (!el.jointDock.hidden && typeof syncJointSliders === 'function') syncJointSliders();
   viewer.centerY = mode === 'view' ? 0.47 : 0.55;
@@ -93,10 +106,10 @@ function show(mode) { // 'intro' | 'cam' | 'view'
 function setMode(m) {
   if (state.recording) return;
   state.mode = m;
-  for (const [k, b] of [['body', el.modeBody], ['upper', el.modeUpper], ['hands', el.modeHands], ['face', el.modeFace]]) {
+  for (const [k, b] of [['body', el.modeBody], ['upper', el.modeUpper], ['hands', el.modeHands], ['face', el.modeFace], ['animal', el.modeAnimal]]) {
     b.classList.toggle('on', m === k); b.setAttribute('aria-pressed', m === k);
   }
-  el.qualityWrap.hidden = m === 'face' || m === 'hands';
+  el.qualityWrap.hidden = m === 'face' || m === 'hands' || m === 'animal';
   try { localStorage.setItem('gestus.mode', m); } catch {}
   if (state.running) { stopCamera(); if (m === 'face') { state.facing = 'user'; el.facingSel.value = 'user'; } startCamera(); }
   // while an example is showing, switching mode shows that mode's example
@@ -118,6 +131,7 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 const safeName = (s) => (s || 'take').trim().replace(/[^\p{L}\p{N} _-]+/gu, '').replace(/\s+/g, '_') || 'take';
+const MAX_SECONDS = 60;
 const fmtTime = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
 
 // ---------- tracking ----------
@@ -183,6 +197,7 @@ async function getHandLandmarker() {
   finally { state.handLoading = null; }
 }
 async function getTracker() {
+  if (state.mode === 'animal') return null; // animals are posed by hand over the video
   if (state.mode === 'face') return getFaceLandmarker();
   if (state.mode === 'hands') return getHandLandmarker();
   if (state.mode === 'upper') { await getLandmarker(); return getHandLandmarker(); }
@@ -212,7 +227,7 @@ function detectAny(src, ms) {
   if (state.mode === 'upper' && res) res.hands = detectHands(src, 1, res.img);
   return res;
 }
-const tracker = () => ({ face: state.faceLm, hands: state.handLm, upper: state.landmarker && state.handLm, body: state.landmarker })[state.mode];
+const tracker = () => ({ animal: null, face: state.faceLm, hands: state.handLm, upper: state.landmarker && state.handLm, body: state.landmarker })[state.mode];
 function pushAny(raw, time, res) {
   if (raw.kind === 'face') return pushFaceSample(raw, time, res);
   if (raw.kind === 'hands') { raw.times.push(time); return pushHands(raw, res.hands); }
@@ -220,6 +235,7 @@ function pushAny(raw, time, res) {
   if (raw.kind === 'upper') pushHands(raw, res.hands);
 }
 function newRawFor(mode, aspect) {
+  if (mode === 'animal') return { kind: 'animal', times: [] };
   if (mode === 'face') return newFaceRaw();
   if (mode === 'hands') return { kind: 'hands', times: [], ...newHandsRaw() };
   if (mode === 'upper') return { ...newRaw(aspect), kind: 'upper', ...newHandsRaw() };
@@ -305,6 +321,13 @@ function loop() {
   if (!state.running) return;
   const v = el.video;
   const next = () => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(loop) : requestAnimationFrame(loop));
+  if (state.recording) {
+    const secs = (performance.now() - state.recStart) / 1000;
+    el.recBadge.textContent = `REC ${fmtTime(secs).replace(/\.\d$/, '')} / 1:00`;
+    if (secs >= MAX_SECONDS) { toast(t('maxLen'), 3500); stopRecording(); }
+    else if (state.mode === 'animal') state.raw.times.push(performance.now() - state.recStart);
+  }
+  if (state.mode === 'animal' && !state.recording) setStatus(t('animalCam'), true);
   if (v.readyState >= 2 && tracker()) {
     const now = performance.now();
     const res = detectAny(v, lastFrameTime ? now - lastFrameTime : 33);
@@ -340,7 +363,7 @@ async function startRecording() {
   state.raw = newRawFor(state.mode, el.video.videoWidth / el.video.videoHeight);
   state.recStart = performance.now();
   state.recChunks = [];
-  if (state.rotoRec && window.MediaRecorder) {
+  if ((state.rotoRec || state.mode === 'animal') && window.MediaRecorder) {
     const type = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find((m) => MediaRecorder.isTypeSupported?.(m)) || '';
     try {
       state.recorder = new MediaRecorder(state.stream, type ? { mimeType: type } : undefined);
@@ -358,7 +381,7 @@ async function startRecording() {
 
 async function stopRecording() {
   state.recording = false;
-  el.recBadge.hidden = true;
+  el.recBadge.hidden = true; el.recBadge.textContent = 'REC';
   el.recBtn.classList.remove('recording');
   el.recBtn.dataset.t = 'record'; el.recBtn.textContent = t('record');
   beep(520, 0.12);
@@ -369,7 +392,7 @@ async function stopRecording() {
     await new Promise((res) => { rec.onstop = res; rec.stop(); });
     video = new Blob(state.recChunks, { type: rec.mimeType || 'video/webm' });
   }
-  const roto = !!state.rotoRec;
+  const roto = !!state.rotoRec || raw?.kind === 'animal';
   state.rotoRec = false;
   if (!raw || raw.times.length < 10) { toast(t('tooShort')); return; }
   await createTake(packAny(raw), undefined, video ? { video, roto, flat: roto && el.rotoFig.value === '2d' } : {});
@@ -378,6 +401,7 @@ async function stopRecording() {
 
 // ---------- video import ----------
 async function importVideo(file, opts = {}) {
+  if (state.mode === 'animal') return animalFromVideo(file);
   try { await getTracker(); } catch {
     // rotoscoping still works without tracking: pose by hand against the video
     if (opts.roto) return rotoStill(file);
@@ -399,7 +423,9 @@ async function importVideo(file, opts = {}) {
   el.overlay.width = v.videoWidth; el.overlay.height = v.videoHeight;
   const octx = el.overlay.getContext('2d');
   const seek = (time) => new Promise((res) => { v.onseeked = () => res(); v.currentTime = time; });
-  for (let time = 0; time < v.duration && !state.cancelImport; time += step) {
+  if (v.duration > MAX_SECONDS) toast(t('maxImport'), 3500);
+  const end = Math.min(v.duration, MAX_SECONDS);
+  for (let time = 0; time < end && !state.cancelImport; time += step) {
     await seek(time);
     const r = detectAny(v, step * 1000);
     if (r) pushAny(raw, time * 1000, r);
@@ -409,15 +435,16 @@ async function importVideo(file, opts = {}) {
     octx.globalCompositeOperation = 'destination-over';
     octx.drawImage(v, 0, 0, w, h);
     octx.globalCompositeOperation = 'source-over';
-    const pct = Math.round((time / v.duration) * 100);
+    const pct = Math.round((time / end) * 100);
     el.progressBar.style.width = pct + '%';
-    el.progressLabel.textContent = `${t('analysing')} ${pct}%`;
+    el.progressLabel.textContent = `${opts.label || t('analysing')} ${pct}%`;
   }
   el.progress.hidden = true;
   el.video.hidden = false;
   URL.revokeObjectURL(v.src);
   if (state.cancelImport) { octx.clearRect(0, 0, el.overlay.width, el.overlay.height); show(state.current ? 'view' : 'intro'); return; }
   const name = file.name.replace(/\.[^.]+$/, '');
+  if (opts.analyzeOnly) { show(state.current ? 'view' : 'intro'); return raw.times.length < 10 ? null : packAny(raw); }
   if (raw.times.length < 10) {
     // rotoscoping: nothing to track (e.g. an animal) – start from a still figure and pose by hand
     if (opts.roto) { toast(t('rotoNoBody'), 5000); return rotoStill(file); }
@@ -435,9 +462,10 @@ async function createTake(raw, name, extra = {}) {
   const take = {
     id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
     kind,
-    name: name || `${t({ face: 'faceTake', hands: 'handsTake', upper: 'upperTake', body: 'take' }[kind])} ${n}`,
+    name: name || `${t({ face: 'faceTake', hands: 'handsTake', upper: 'upperTake', body: 'take', animal: 'animalTake' }[kind])} ${n}`,
     created: Date.now(), raw, smoothing: face ? 0.3 : 0.5, fps: +el.camFps.value || 30, rootXZ: true, rootY: true, swapLR: false,
     unsaved: true, // only stored when the user taps Save
+    ...(kind === 'animal' ? { animal: lastAnimal() } : {}),
     ...extra,
   };
   await openTake(take);
@@ -452,15 +480,23 @@ async function openTake(take) {
   el.fpsSel.value = String(take.fps);
   el.rootXZ.checked = take.rootXZ; el.rootY.checked = take.rootY; el.plant.checked = take.plant !== false; el.swapLR.checked = !!take.swapLR;
   const face = take.kind === 'face', k = take.kind || 'body';
+  const rigged = k === 'body' || k === 'upper' || k === 'animal';
   el.bodyOpts.hidden = k !== 'body'; el.faceOpts.hidden = !(face || k === 'hands'); el.faceHint.hidden = !face;
   el.expBvh.hidden = face || k === 'hands'; el.expCsv.hidden = !face;
+  el.expUnity.hidden = k === 'animal';
+  el.animalWrap.hidden = k !== 'animal'; el.animalSel.value = take.animal || 'dog';
+  el.propWrap.hidden = !(k === 'body' || k === 'upper');
+  el.propSel.value = take.prop?.kind || ''; el.propHand.value = take.prop?.hand || 'R'; el.propHand.disabled = !take.prop;
+  el.sideWrap.hidden = k !== 'body' || !!take.flat;
+  el.sideInfo.textContent = take.twoCam ? `✓ ${t('sideOn')}` : t('addSideHint');
+  el.smooth.closest('.field').hidden = k === 'animal';
   el.takePanel.hidden = false;
   el.editPanel.hidden = false;
   requestAnimationFrame(() => timeline.resize());
-  el.lockSec.hidden = !(k === 'body' || k === 'upper');
-  el.figWrap.hidden = !(k === 'body' || k === 'upper');
+  el.lockSec.hidden = !rigged;
+  el.figWrap.hidden = !rigged;
   el.figSel.value = take.flat ? '2d' : '3d';
-  viewer.editable = k === 'body' || k === 'upper';
+  viewer.editable = rigged;
   el.treadOpts.hidden = k !== 'body';
   el.treadmill.checked = !!take.treadmill; el.beltKmh.value = take.beltKmh || '';
   fillLockParts(k);
@@ -475,6 +511,10 @@ async function openTake(take) {
 
 function processed() {
   const c = state.current;
+  if (c.kind === 'animal') {
+    const fps = c.fps || 30, dur = (c.raw.times[c.raw.times.length - 1] - c.raw.times[0]) / 1000;
+    return { kind: 'animal', fps, frameCount: Math.max(2, Math.round(dur * fps) + 1) };
+  }
   if (c.kind === 'face') return processFace(c.raw, { fps: c.fps, smoothing: c.smoothing, swapLR: c.swapLR });
   return processRaw(c.raw, { fps: c.fps, smoothing: c.smoothing, swapHands: c.swapLR });
 }
@@ -485,8 +525,9 @@ function rebuild() {
   try {
     c._take = processed();
     if (!c.edits) c.edits = ED.defaultEdits(c._take.frameCount);
-    state.base = (c.kind === 'face' || c.kind === 'hands') ? c._take
-      : solveTake(c._take, { rootXZ: c.rootXZ, rootY: c.rootY, plant: c.plant !== false, treadmill: !!c.treadmill, beltKmh: +c.beltKmh || null });
+    if (c.kind === 'face' || c.kind === 'hands') state.base = c._take;
+    else if (c.kind === 'animal') state.base = solveAnimal(c.animal || 'dog', c._take.frameCount, c._take.fps, { walk: !!c.walkExample });
+    else state.base = ED.addProp(solveTake(c._take, { rootXZ: c.rootXZ, rootY: c.rootY, plant: c.plant !== false, treadmill: !!c.treadmill, beltKmh: +c.beltKmh || null }), c.prop);
   } catch (e) { console.error(e); toast(t('tooShort')); return; }
   el.beltInfo.textContent = state.base?.beltMeasured ? `${t('measured')}: ${state.base.beltMeasured.toFixed(1)} km/h` : '';
   refresh(true);
@@ -511,7 +552,7 @@ function refresh(resetFrame = false) {
     // 2D rig: press the figure flat into the picture plane (left side in front, right side behind)
     state.solved = c.flat ? ED.flatten(state.edited) : state.edited;
     c._out = { fps: c._take.fps, frameCount: M };
-    viewer.highlight = el.boneSel.value ? BONE_INDEX[el.boneSel.value] : -1;
+    viewer.highlight = el.boneSel.value ? (skelOf(state.base).index[el.boneSel.value] ?? -1) : -1;
     viewer.setSolved(state.solved);
   }
   c._out.fps = c._take.fps;
@@ -528,7 +569,12 @@ function drawTimeline() {
   const e = c.edits, M = ED.outCount(e);
   const keys = e.keys.map((k, i) => ({ o: k.o, hold: i < e.keys.length - 1 && Math.abs(e.keys[i + 1].s - k.s) < 1e-6 }));
   const bone = el.boneSel.value || null;
-  const poseKeys = e.poseKeys.filter((p) => !bone || p.bone === bone).map((p) => ED.outOf(e, p.s));
+  const seen = new Map();
+  for (const p of [...e.poseKeys.filter((k) => !bone || k.bone === bone), ...((!bone || bone === 'Hips') ? (e.rootKeys || []) : [])]) {
+    const key = Math.round(p.s * 2);
+    if (!seen.has(key)) seen.set(key, { s: p.s, o: ED.outOf(e, p.s) });
+  }
+  const poseKeys = [...seen.values()];
   const locks = e.locks.map((l) => ({ o0: ED.outOf(e, l.s0), o1: ED.outOf(e, l.s1), color: l.part.endsWith('Foot') ? '#5fc3d6' : '#f2b84b' }));
   timeline.set({ count: M, fps: c._take.fps, keys, poseKeys, locks, pendingLock: state.pendingLock !== null ? ED.outOf(e, state.pendingLock) : null });
   timeline.setFrame(+el.scrub.value);
@@ -561,7 +607,7 @@ async function renderLibrary() {
     const b = document.createElement('button');
     b.className = 'take-item' + (state.current?.id === tk.id ? ' active' : '');
     const secs = (tk.raw.times[tk.raw.times.length - 1] - tk.raw.times[0]) / 1000;
-    const nm = document.createElement('span'); nm.className = 'take-name'; nm.textContent = ({ face: '☺ ', hands: '✋ ', upper: '◐ ' }[tk.kind] || '') + tk.name;
+    const nm = document.createElement('span'); nm.className = 'take-name'; nm.textContent = ({ face: '☺ ', hands: '✋ ', upper: '◐ ', animal: '🐾 ' }[tk.kind] || '') + tk.name;
     const meta = document.createElement('span'); meta.className = 'take-meta';
     meta.textContent = `${fmtTime(secs)} · ${new Date(tk.created).toLocaleDateString(getLang() === 'sv' ? 'sv-SE' : 'en-GB')}`;
     b.append(nm, meta);
@@ -573,7 +619,7 @@ async function renderLibrary() {
 // ---------- playback ----------
 function updateTime(f) {
   const c = state.current; if (!c?._out) return;
-  el.timeLabel.textContent = `${fmtTime(f / c._out.fps)} · ${f + 1}/${c._out.frameCount}`;
+  el.timeLabel.innerHTML = `${fmtTime(f / c._out.fps)}<small>${f + 1}</small>`;
   timeline.setFrame(f);
 }
 function play() {
@@ -634,8 +680,9 @@ async function showExample() {
     upper: [makeUpperRaw, sv ? 'Exempel – klappa, vinka, tummen upp' : 'Example – clap, wave, thumbs up'],
     hands: [makeHandSignsRaw, sv ? 'Exempel – spela i luften och forma ett hjärta' : 'Example – play in the air and make a heart'],
     face: [makeFaceShowRaw, sv ? 'Exempel – blinka, le, förvånad, arg, skratta' : 'Example – wink, smile, surprise, anger, laugh'],
+    animal: [() => ({ kind: 'animal', times: Array.from({ length: 151 }, (_, i) => (i * 1000) / 30) }), t('animalExample')],
   }[state.mode];
-  await createTake(ex[0](), ex[1]);
+  await createTake(ex[0](), ex[1], state.mode === 'animal' ? { walkExample: true, animal: 'dog' } : {});
   state.current.example = true;
 }
 el.sampleBtn.onclick = () => showExample();
@@ -673,6 +720,7 @@ el.modeBody.onclick = () => setMode('body');
 el.modeUpper.onclick = () => setMode('upper');
 el.modeHands.onclick = () => setMode('hands');
 el.modeFace.onclick = () => setMode('face');
+el.modeAnimal.onclick = () => setMode('animal');
 
 el.expUnity.onclick = () => {
   const c = state.current; if (!c?._take) return;
@@ -740,7 +788,9 @@ const BONE_LABELS = {
   LeftUpLeg: ['Vänster lår', 'Left thigh'], LeftLeg: ['Vänster underben', 'Left shin'], LeftFoot: ['Vänster fot', 'Left foot'],
   RightUpLeg: ['Höger lår', 'Right thigh'], RightLeg: ['Höger underben', 'Right shin'], RightFoot: ['Höger fot', 'Right foot'],
 };
-const label = (k) => BONE_LABELS[k][getLang() === 'sv' ? 0 : 1];
+BONE_LABELS.Prop = ['Redskap', 'Prop'];
+const isAnimal = () => state.current?.kind === 'animal';
+const label = (k) => ((isAnimal() && ANIMAL_LABELS[k]) || BONE_LABELS[k] || ANIMAL_LABELS[k] || [k, k])[getLang() === 'sv' ? 0 : 1];
 // names of the joints themselves (what you tap in the picture)
 const JOINT_LABELS = {
   Hips: ['Höft', 'Hips'], Spine: ['Ländrygg', 'Lower back'], Spine1: ['Mitt på överkroppen', 'Mid torso'], Neck: ['Nacke', 'Neck'], Head: ['Huvud', 'Head'], 'end:Head': ['Huvud', 'Head'],
@@ -752,15 +802,17 @@ const JOINT_LABELS = {
   LeftForeArm: ['Vänster armbåge', 'Left elbow'], RightForeArm: ['Höger armbåge', 'Right elbow'],
   LeftHand: ['Vänster handled', 'Left wrist'], RightHand: ['Höger handled', 'Right wrist'], 'end:LeftHand': ['Vänster hand', 'Left hand'], 'end:RightHand': ['Höger hand', 'Right hand'],
 };
-const jointLabel = (id) => (JOINT_LABELS[id] || BONE_LABELS[id] || [id, id])[getLang() === 'sv' ? 0 : 1];
+JOINT_LABELS.Prop = ['Grepp', 'Grip']; JOINT_LABELS['end:Prop'] = ['Redskapets spets', 'Prop tip'];
+const jointLabel = (id) => ((isAnimal() && ANIMAL_LABELS[id]) || JOINT_LABELS[id] || BONE_LABELS[id] || [id, id])[getLang() === 'sv' ? 0 : 1];
 // the rotation that belongs to a joint (shoulder joint -> upper arm turns, knee -> shin turns …)
 const jointBone = (id) => { let b = id.startsWith('end:') ? id.slice(4) : id; if (b.endsWith('ToeBase')) b = b.replace('ToeBase', 'Foot'); return b; };
 // the bone that squashes / stretches when this joint is dragged (the bone that ends at the joint)
 const stretchBone = (id) => {
   if (!id) return null;
   if (id.startsWith('end:')) return id.slice(4);
-  const p = BONES[BONE_INDEX[id]]?.[1];
-  return !p || p === 'Hips' ? null : p;
+  const sk = skelOf(state.base);
+  const p = sk.bones[sk.index[id]]?.[1];
+  return !p || p === sk.root ? null : p;
 };
 function selectJoint(id) {
   state.jointId = id || '';
@@ -770,12 +822,12 @@ function fillBones() {
   const cur = el.boneSel.value;
   el.boneSel.innerHTML = '';
   const none = document.createElement('option'); none.value = ''; none.textContent = t('noJoint'); el.boneSel.appendChild(none);
-  for (const k of Object.keys(BONE_LABELS)) { const o = document.createElement('option'); o.value = k; o.textContent = label(k); el.boneSel.appendChild(o); }
+  for (const k of new Set([...Object.keys(BONE_LABELS), ...Object.keys(ANIMAL_LABELS).filter((n) => !n.startsWith('end:'))])) { const o = document.createElement('option'); o.value = k; o.textContent = label(k); el.boneSel.appendChild(o); }
   el.boneSel.value = cur || '';
 }
 function fillLockParts(kind) {
   el.lockPart.innerHTML = '';
-  const parts = kind === 'upper' ? ['LeftHand', 'RightHand'] : ['LeftFoot', 'RightFoot', 'LeftHand', 'RightHand'];
+  const parts = kind === 'animal' ? ['LeftFrontPaw', 'RightFrontPaw', 'LeftHindPaw', 'RightHindPaw'] : kind === 'upper' ? ['LeftHand', 'RightHand'] : ['LeftFoot', 'RightFoot', 'LeftHand', 'RightHand'];
   for (const k of parts) { const o = document.createElement('option'); o.value = k; o.textContent = label(k); el.lockPart.appendChild(o); }
 }
 function pushUndo() {
@@ -869,7 +921,7 @@ function setupReference(take) {
   el.markSec.hidden = !(has && (take.kind === 'body' || !take.kind));
   setMarkerMode(false);
   state.refOn = has && !!take.roto;
-  viewer.frontView = !!take?.roto || !!take?.flat;
+  viewer.frontView = !!take?.roto || !!take?.flat || take?.kind === 'animal';
   viewer.resetView();
   if (has) {
     refUrl = URL.createObjectURL(take.video);
@@ -916,7 +968,7 @@ el.rotoBtn.onclick = () => el.rotoIn.click();
 el.rotoCamBtn.onclick = async () => {
   openMenu(false);
   state.rotoRec = true;
-  if (state.mode !== 'body' && state.mode !== 'upper') setMode('body');
+  if (state.mode !== 'body' && state.mode !== 'upper' && state.mode !== 'animal') setMode('body');
   if (!state.running) await startCamera();
   toast(t('rotoCamReady'), 3500);
 };
@@ -924,9 +976,71 @@ el.rotoFig.onchange = () => { try { localStorage.setItem('gestus.rotoFig', el.ro
 el.figSel.onchange = () => {
   const c = state.current; if (!c) return;
   c.flat = el.figSel.value === '2d';
-  viewer.frontView = c.flat || !!c.roto; viewer.resetView();
+  viewer.frontView = c.flat || !!c.roto || c.kind === 'animal'; viewer.resetView();
   refresh(); persist();
 };
+// four-legged: the video goes behind an animal rig that you pose by hand
+async function animalFromVideo(file) {
+  if (state.running) stopCamera();
+  const v = document.createElement('video');
+  v.muted = true; v.preload = 'metadata'; v.src = URL.createObjectURL(file);
+  let dur = await new Promise((res) => { v.onloadedmetadata = () => res(v.duration); v.onerror = () => res(0); });
+  URL.revokeObjectURL(v.src);
+  if (!dur || !isFinite(dur)) dur = 5;
+  if (dur > MAX_SECONDS) toast(t('maxImport'), 3500);
+  dur = Math.min(dur, MAX_SECONDS);
+  const fps = 30, times = Array.from({ length: Math.max(2, Math.round(dur * fps)) }, (_, i) => (i * 1000) / fps);
+  await createTake({ kind: 'animal', times }, file.name.replace(/\.[^.]+$/, ''), { video: file, roto: true, flat: el.rotoFig.value === '2d' });
+}
+// second camera: a side view of the same motion gives the depth
+el.sideBtn.onclick = () => el.sideIn.click();
+el.sideIn.onchange = async () => {
+  const file = el.sideIn.files[0]; el.sideIn.value = '';
+  const c = state.current; if (!file || !c || c.kind !== 'body') return;
+  stopPlayback();
+  const mode = state.mode; state.mode = 'body';
+  let side = null;
+  try { side = await importVideo(file, { analyzeOnly: true, label: t('sideAnalysing') }); } finally { state.mode = mode; }
+  if (!side) { toast(t('sideFail'), 5000); return; }
+  const front = c.rawFront || c.raw;
+  const m = mergeSideView(front, side);
+  if (!m) { toast(t('sideFail'), 6000); return; }
+  pushUndo();
+  c.rawFront = front;
+  c.raw = { ...front, world: m.world };
+  c.twoCam = true;
+  el.sideInfo.textContent = `✓ ${t('sideOn')}`;
+  rebuild(); persist();
+  toast(t('sideDone'), 4000);
+};
+function lastAnimal() { try { return localStorage.getItem('gestus.animal') || 'dog'; } catch { return 'dog'; } }
+el.animalSel.onchange = () => {
+  const c = state.current; if (!c) return;
+  c.animal = el.animalSel.value;
+  try { localStorage.setItem('gestus.animal', c.animal); } catch {}
+  rebuild(); persist();
+};
+// figure style: detailed body or simple stick figure (a viewing choice, remembered on this device)
+function setStyle(st) {
+  viewer.style = st === 'stick' ? 'stick' : 'detailed';
+  el.styleSel.value = viewer.style;
+  try { localStorage.setItem('gestus.style', viewer.style); } catch {}
+  viewer.draw();
+}
+el.styleSel.onchange = () => setStyle(el.styleSel.value);
+// props held in one hand
+const propChanged = () => {
+  const c = state.current; if (!c) return;
+  pushUndo();
+  c.prop = el.propSel.value ? { kind: el.propSel.value, hand: el.propHand.value } : null;
+  // keys on the prop belong to the old prop – drop them when the prop goes
+  if (!c.prop && c.edits) c.edits.poseKeys = c.edits.poseKeys.filter((k) => k.bone !== 'Prop');
+  el.propHand.disabled = !c.prop;
+  if (state.jointId && state.jointId.includes('Prop')) selectJoint('');
+  rebuild(); persist();
+};
+el.propSel.onchange = propChanged;
+el.propHand.onchange = propChanged;
 async function rotoStill(file) {
   if (state.mode !== 'body' && state.mode !== 'upper') setMode('body');
   const v = document.createElement('video');
@@ -1126,8 +1240,7 @@ for (const sl of [el.px, el.py, el.pz]) {
 }
 
 // pick and drag joints directly in the 3D view
-const pickable = (i) => { const n = BONES[i][0]; return n.endsWith('ToeBase') ? n.replace('ToeBase', 'Foot') : n; };
-viewer.onPick = (i) => { selectJoint(BONES[i][0]); refresh(); };
+viewer.onPick = (i) => { selectJoint(skelOf(state.base).bones[i][0]); refresh(); };
 // grab a joint and move it (IK): the limb bends, the joint goes where you drag
 viewer.onPickJoint = (id) => { selectJoint(id); refresh(); };
 viewer.onJointDragStart = (id) => { stopPlayback(); pushUndo(); selectJoint(id); };
@@ -1173,6 +1286,71 @@ const jumpPoseKey = (dir) => {
   stopPlayback(); el.scrub.value = o; drawFrame(o); updateTime(o); syncJointSliders();
 };
 el.prevPoseKey.onclick = () => jumpPoseKey(-1);
+// ---------- half circle of choices around a key in the timeline ----------
+const keyMenu = $('#keyMenu');
+let menuHit = null, poseClip = null;
+function closeKeyMenu() { if (keyMenu.hidden) return; keyMenu.classList.remove('open'); keyMenu.hidden = true; menuHit = null; }
+function openKeyMenu(hit, x, y) {
+  const c = state.current; if (!c?.edits) return;
+  stopPlayback();
+  menuHit = hit;
+  // go to the key so you see the pose you act on
+  el.scrub.value = hit.o; drawFrame(hit.o); updateTime(hit.o); syncJointSliders();
+  const cv = el.timelineCv, W = cv.offsetWidth;
+  const cx = cv.offsetLeft + Math.min(W - 70, Math.max(70, x)), cy = cv.offsetTop + y;
+  keyMenu.style.left = cx + 'px'; keyMenu.style.top = cy + 'px';
+  const btns = [...keyMenu.querySelectorAll('button')];
+  const R = 66;
+  btns.forEach((b, i) => {
+    const a = Math.PI - (i / (btns.length - 1)) * Math.PI;
+    b.style.left = `${Math.cos(a) * R}px`; b.style.top = `${-Math.sin(a) * R - 6}px`;
+    b.title = b.getAttribute('aria-label') || '';
+  });
+  const e = c.edits, rigged = c.kind === 'body' || c.kind === 'upper' || c.kind === 'animal';
+  keyMenu.querySelector('[data-act="delete"]').disabled = hit.type === 'time' && hit.i >= e.keys.length - 1;
+  keyMenu.querySelector('[data-act="copy"]').disabled = !rigged;
+  keyMenu.querySelector('[data-act="paste"]').disabled = !rigged || !poseClip;
+  const time = fmtTime(hit.o / c._take.fps);
+  keyMenu.querySelector('.km-label').textContent = hit.type === 'time' ? `${t('key')} ${hit.i} · ${time}` : `${el.boneSel.value ? (state.jointId && jointBone(state.jointId) === el.boneSel.value ? jointLabel(state.jointId) : label(el.boneSel.value)) : t('key')} · ${time}`;
+  keyMenu.querySelector('.km-label').style.top = '0px';
+  keyMenu.hidden = false;
+  requestAnimationFrame(() => keyMenu.classList.add('open'));
+}
+keyMenu.addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b || b.disabled || !menuHit) return;
+  const c = state.current, hit = menuHit, act = b.dataset.act;
+  const bone = el.boneSel.value || null;
+  if (act === 'copy') {
+    poseClip = ED.copyPose(state.edited, hit.o);
+    toast(t('copied')); closeKeyMenu(); return;
+  }
+  if (act === 'paste') {
+    edit((e) => ED.pastePose(state.base, state.edited, e, hit.o, ED.mapTime(e, hit.o), poseClip, +el.falloff.value));
+    toast(t('pasted')); closeKeyMenu(); return;
+  }
+  if (hit.type === 'time') {
+    if (act === 'delete') edit((e) => { ED.deleteKey(e, hit.i); timeline.selected = -1; });
+    else edit((e) => { ED.moveKey(e, hit.i, e.keys[hit.i].o + (act === 'left' ? -1 : 1)); });
+  } else {
+    if (act === 'delete') edit((e) => { ED.deletePoseKeysAt(e, hit.s, bone); timeline.selectedPose = null; });
+    else {
+      const o2 = Math.max(0, Math.min(ED.outCount(c.edits) - 1, hit.o + (act === 'left' ? -1 : 1)));
+      edit((e) => { const s2 = ED.mapTime(e, o2); ED.movePoseKeys(e, hit.s, s2, bone); timeline.selectedPose = s2; });
+      el.scrub.value = o2; drawFrame(o2); updateTime(o2);
+    }
+  }
+  closeKeyMenu();
+});
+document.addEventListener('pointerdown', (ev) => { if (!keyMenu.hidden && !keyMenu.contains(ev.target) && ev.target !== el.timelineCv) closeKeyMenu(); });
+// step one frame
+const stepFrame = (d) => {
+  const c = state.current; if (!c?._out) return;
+  stopPlayback(); closeKeyMenu();
+  const f = Math.max(0, Math.min(c._out.frameCount - 1, curFrame() + d));
+  el.scrub.value = f; drawFrame(f); updateTime(f); syncJointSliders();
+};
+$('#frameBack').onclick = () => stepFrame(-1);
+$('#frameFwd').onclick = () => stepFrame(1);
 el.nextPoseKey.onclick = () => jumpPoseKey(1);
 
 // locks
@@ -1205,6 +1383,7 @@ function renderLocks() {
   });
 }
 fillBones();
+try { setStyle(localStorage.getItem('gestus.style') || 'detailed'); } catch { setStyle('detailed'); }
 try { setStretch(!!localStorage.getItem('gestus.stretch')); } catch { setStretch(false); }
 
 // ---------- start ----------
@@ -1212,7 +1391,7 @@ try {
   el.quality.value = localStorage.getItem('gestus.quality') || 'full';
   el.countSel.value = localStorage.getItem('gestus.countdown') || '3';
   const saved = localStorage.getItem('gestus.mode');
-  state.mode = ['body', 'upper', 'hands', 'face'].includes(saved) ? saved : 'body';
+  state.mode = ['body', 'upper', 'hands', 'face', 'animal'].includes(saved) ? saved : 'body';
 } catch {}
 setMode(state.mode);
 apply();
