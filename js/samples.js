@@ -153,13 +153,28 @@ export function makeThrowRaw() {
       LeftArm: [0, 35, -60], LeftForeArm: [0, -70, 0],
       RightArm: [0, -75, -45], RightForeArm: [0, -10, -25],
     }) },
-    // follow-through: arm sweeps down across the body, back leg comes through
+    // just after release: the throwing arm whips out fully straight towards the target
+    { t: 1.82, root: [0, -0.08, 0.38], pose: P({
+      Hips: [15, 40, 0], Spine: [20, 15, 0], Spine1: [20, 22, 0], Neck: [-5, -18, 0], Head: [-5, -28, 0],
+      LeftUpLeg: [-32, 0, 5], LeftLeg: [22, 0, 0], LeftFoot: [12, 0, 0],
+      RightUpLeg: [10, 0, -5], RightLeg: [60, 0, 0], RightFoot: [-30, 0, 0],
+      LeftArm: [0, 45, -65], LeftForeArm: [0, -60, 0],
+      RightArm: [0, 0, -30], RightForeArm: [0, 0, 0], RightHand: [0, 0, 0],
+    }) },
+    // follow-through: the straight arm keeps going, down and across the body; back leg comes through
     { t: 2.05, root: [0, -0.06, 0.45], pose: P({
       Hips: [20, 50, 0], Spine: [20, 15, 0], Spine1: [15, 20, 0], Neck: [-10, -20, 0], Head: [-10, -30, 0],
       LeftUpLeg: [-30, 0, 5], LeftLeg: [25, 0, 0], LeftFoot: [10, 0, 0],
       RightUpLeg: [-10, 0, -5], RightLeg: [62, 0, 0], RightFoot: [-20, 0, 0],
       LeftArm: [0, 45, -70], LeftForeArm: [0, -55, 0],
-      RightArm: [0, -60, 55], RightForeArm: [0, 40, 0],
+      RightArm: [0, 50, -5], RightForeArm: [0, -5, 0],
+    }) },
+    // the arm settles, still long, before it relaxes
+    { t: 2.35, root: [0, -0.04, 0.55], pose: P({
+      Hips: [10, 35, 0], Spine: [12, 10, 0], Spine1: [10, 12, 0], Neck: [-5, -12, 0], Head: [-5, -18, 0],
+      LeftUpLeg: [-25, 0, 5], LeftLeg: [20, 0, 0], RightUpLeg: [-20, 0, -5], RightLeg: [45, 0, 0], RightFoot: [-10, 0, 0],
+      LeftArm: [0, 30, -72], LeftForeArm: [0, -40, 0],
+      RightArm: [0, 80, 40], RightForeArm: [0, -10, 0],
     }) },
     // recover
     { t: 2.8, root: [0, 0, 0.68], pose: P({ Hips: [0, 10, 0], Spine1: [0, 5, 0] }) },
