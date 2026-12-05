@@ -80,7 +80,7 @@ export const TEXT = {
     gCharT: '5. Din egen figur – riggar från Tripo, Meshy och Mixamo',
     gChar: '<p>Du kan ladda in en egen <b>riggad</b> figur och göra mocap och animation direkt på den. Rörelsen läggs på figurens egen rigg (retargeting), så det du ser är exakt det du exporterar.</p><ol>'
       + '<li><b>Gör figuren</b> i t.ex. Tripo, Meshy eller Mixamo och låt den auto-riggas. Exportera som <b>GLB</b>. Figuren bör stå i T-pose eller A-pose och ha ett vanligt humanoid-skelett.</li>'
-      + '<li><b>Ladda in den:</b> ☰ → Inställningar → Din figur → Ladda in figur (GLB). Appen visar hur många av de 17 huvudlederna den hittade. Figuren sparas i telefonen och finns kvar nästa gång.</li>'
+      + '<li><b>Ladda in den:</b> ☰ → Inställningar → Importerad rigg → Ladda in figur (GLB). Appen visar hur många av de 17 huvudlederna den hittade. Figuren sparas i telefonen och finns kvar nästa gång.</li>'
       + '<li><b>Kontrollera bone mapping.</b> Står det färre än 17 leder, eller rör sig en arm eller ett ben konstigt: öppna Bone mapping (retargeting) och välj rätt ben för varje led.</li>'
       + '<li><b>Framsida:</b> appen känner själv av om figuren är vänd mot +Z eller −Z. Rör sig figuren spegelvänt eller baklänges, välj framsida manuellt.</li>'
       + '<li><b>Root motion:</b> 100 % låter figuren förflytta sig som du. 0 % ger en animation in place, t.ex. för gång i ett spel där figuren styrs av spelkoden.</li>'
@@ -92,7 +92,7 @@ export const TEXT = {
       + '<li>Fingrar och ansiktsuttryck (blendshapes) styr ännu inte den egna figuren.</li>'
       + '<li>Bara GLB stöds, inte FBX eller VRM. Konvertera i Blender vid behov.</li>'
       + '<li>2D-riggen (platt, i lager) visas med streckgubben, inte med den egna figuren.</li></ul>',
-    myChar: 'Din figur', myCharHint: 'Ladda in en riggad figur som GLB, t.ex. från Tripo, Meshy eller Mixamo. Rörelsen läggs direkt på figurens egen rigg, och du kan exportera den som GLB med animationen i.',
+    myChar: 'Importerad rigg', myCharHint: 'Ladda in en riggad figur som GLB, t.ex. från Tripo, Meshy eller Mixamo. Rörelsen läggs direkt på figurens egen rigg, och du kan exportera den som GLB med animationen i.',
     charLoad: 'Ladda in figur (GLB)', charDelete: 'Ta bort figuren', charSkeleton: 'Visa skelettet över figuren', styleChar: 'Min figur',
     charLoaded: 'Figuren är inladdad', charFound: 'leder hittade', charNone: 'Ingen figur inladdad.', charFail: 'Kunde inte läsa figuren. Är det en riggad GLB-fil?', charNoRig: 'Hittade ingen rigg i filen – figuren behöver ett skelett.',
     exportGlb: 'Exportera GLB (din figur)', noWebgl: 'Telefonen kan inte visa 3D-figurer (WebGL2 saknas).',
@@ -124,7 +124,7 @@ export const TEXT = {
       + '<li><b>Ändra timingen</b> under Nyckelpositioner. Sätt + Nyckelposition på viktiga ögonblick, t.ex. där kastet släpps, och dra dem i tidslinjen: rörelsen mellan dem sträcks ut eller trycks ihop. Välj Easing (ease in, ease out) för mjuk start och inbromsning, Hold för en paus, och trimma början och slutet.</li>'
       + '<li><b>Lås händer och fötter</b> när de ska stå still, t.ex. en hand mot ett bord eller en fot i marken.</li>'
       + '<li><b>Ge figuren ett redskap.</b> Under Redskap i tagningens inställningar väljer du stav, svärd, golfklubba, slagträ eller racket och vilken hand som håller det. Dra i redskapets spets för att vinkla det.</li>'
-      + '<li><b>Figur:</b> Streckgubbe är den vanliga riggen. Detaljerad visar en figur med kropp och huvud. <b>Din egen figur:</b> ladda in en riggad GLB, t.ex. från Tripo, Meshy eller Mixamo, under ☰ → Inställningar → Din figur. Rörelsen läggs då direkt på figurens egen rigg, och du drar i figurens leder precis som i skelettet.</li>'
+      + '<li><b>Figur:</b> Streckgubbe är den vanliga riggen. Detaljerad visar en figur med kropp och huvud. <b>Din egen figur:</b> ladda in en riggad GLB, t.ex. från Tripo, Meshy eller Mixamo, under ☰ → Inställningar → Importerad rigg. Rörelsen läggs då direkt på figurens egen rigg, och du drar i figurens leder precis som i skelettet.</li>'
       + '<li><b>Lägg till ansiktet från Face Mode.</b> Spela in ansiktet i Face Mode och spara tagningen – gärna samtidigt som kroppen, med en andra telefon riktad mot ansiktet. Öppna sedan Body-tagningen, gå till <i>Animation → Ansikte (från Face Mode)</i> och välj Face-tagningen. Skelettets huvud får då ansiktsuttrycken, blinkningarna och blicken.'
       + '<br><b>Synka:</b> spela upp och leta efter ett tydligt ögonblick, t.ex. en klapp eller en blinkning. Stega med ◀ 1 frame / 1 frame ▶ (eller 10 frames åt gången) tills ansiktet hamnar rätt. <i>Starta ansiktet här</i> lägger ansiktets början på den frame du står på.'
       + '<br>Ansiktet följer kroppens timing: trimma, Hold och ändrade nyckelpositioner flyttar ansiktet också. Ändringar du gör i Face-tagningen syns här nästa gång du öppnar Body-tagningen. Exportera ansiktet synkat med <i>Ansiktet → Unity</i> eller <i>Ansiktet → CSV (Blender)</i> – det får samma fps och antal frames som kroppen.</li>'
@@ -234,7 +234,7 @@ export const TEXT = {
     gCharT: '5. Your own character – rigs from Tripo, Meshy and Mixamo',
     gChar: '<p>You can load your own <b>rigged</b> character and do mocap and animation straight on it. The motion goes onto the character\'s own rig (retargeting), so what you see is exactly what you export.</p><ol>'
       + '<li><b>Make the character</b> in e.g. Tripo, Meshy or Mixamo and let it auto-rig. Export it as <b>GLB</b>. It should stand in T-pose or A-pose and have a normal humanoid skeleton.</li>'
-      + '<li><b>Load it:</b> ☰ → Settings → Your character → Load character (GLB). The app shows how many of the 17 main joints it found. The character is kept on the phone for next time.</li>'
+      + '<li><b>Load it:</b> ☰ → Settings → Imported rig → Load character (GLB). The app shows how many of the 17 main joints it found. The character is kept on the phone for next time.</li>'
       + '<li><b>Check the bone mapping.</b> If fewer than 17 joints were found, or an arm or leg moves oddly: open Bone mapping (retargeting) and pick the right bone for each joint.</li>'
       + '<li><b>Front:</b> the app detects whether the character faces +Z or −Z. If it moves mirrored or backwards, set the front by hand.</li>'
       + '<li><b>Root motion:</b> 100 % lets the character travel like you. 0 % gives an in-place animation, e.g. for a walk in a game where the game code moves the character.</li>'
@@ -246,7 +246,7 @@ export const TEXT = {
       + '<li>Fingers and facial expressions (blendshapes) don\'t drive your own character yet.</li>'
       + '<li>Only GLB is supported, not FBX or VRM. Convert in Blender if needed.</li>'
       + '<li>The 2D rig (flat, in layers) is shown with the stick figure, not your own character.</li></ul>',
-    myChar: 'Your character', myCharHint: 'Load a rigged character as GLB, e.g. from Tripo, Meshy or Mixamo. The motion goes straight onto the character\'s own rig, and you can export it as GLB with the animation in it.',
+    myChar: 'Imported rig', myCharHint: 'Load a rigged character as GLB, e.g. from Tripo, Meshy or Mixamo. The motion goes straight onto the character\'s own rig, and you can export it as GLB with the animation in it.',
     charLoad: 'Load character (GLB)', charDelete: 'Remove character', charSkeleton: 'Show the skeleton on the character', styleChar: 'My character',
     charLoaded: 'Character loaded', charFound: 'joints found', charNone: 'No character loaded.', charFail: 'Could not read the character. Is it a rigged GLB file?', charNoRig: 'No rig found in the file – the character needs a skeleton.',
     exportGlb: 'Export GLB (your character)', noWebgl: 'This phone can\'t show 3D characters (no WebGL2).',
@@ -278,7 +278,7 @@ export const TEXT = {
       + '<li><b>Change the timing</b> under Key positions. Add + Key position at important moments, e.g. where the throw is released, and drag them in the timeline: the motion between them is stretched or squeezed. Pick an Easing (ease in, ease out) for soft starts and stops, Hold for a pause, and trim the start and end.</li>'
       + '<li><b>Lock hands and feet</b> when they should stay put, e.g. a hand on a table or a foot on the ground.</li>'
       + '<li><b>Give the character a prop.</b> Under Prop in the take settings, pick a staff, sword, golf club, bat or racket and which hand holds it. Drag the tip of the prop to angle it.</li>'
-      + '<li><b>Figure:</b> Stick figure is the normal rig. Detailed shows a figure with a body and head. <b>Your own character:</b> load a rigged GLB, e.g. from Tripo, Meshy or Mixamo, under ☰ → Settings → Your character. The motion then goes straight onto the character\'s own rig, and you drag its joints just like the skeleton.</li>'
+      + '<li><b>Figure:</b> Stick figure is the normal rig. Detailed shows a figure with a body and head. <b>Your own character:</b> load a rigged GLB, e.g. from Tripo, Meshy or Mixamo, under ☰ → Settings → Imported rig. The motion then goes straight onto the character\'s own rig, and you drag its joints just like the skeleton.</li>'
       + '<li><b>Add the face from Face Mode.</b> Record the face in Face Mode and save the take – ideally at the same time as the body, with a second phone aimed at the face. Then open the Body take, go to <i>Animation → Face (from Face Mode)</i> and pick the Face take. The skeleton\'s head now gets the expressions, blinks and eye direction.'
       + '<br><b>Sync:</b> play and look for a clear moment, like a clap or a blink. Step with ◀ 1 frame / 1 frame ▶ (or 10 frames at a time) until the face lines up. <i>Start the face here</i> puts the start of the face on the frame you are on.'
       + '<br>The face follows the body\'s timing: trimming, Hold and moved key positions move the face too. Changes you make in the Face take show up here the next time you open the Body take. Export the face in sync with <i>Face → Unity</i> or <i>Face → CSV (Blender)</i> – it gets the same fps and frame count as the body.</li>'
