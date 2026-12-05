@@ -20,6 +20,7 @@ En app från Fabler & Fakta Studio. Öppna den på **https://fablerfakta.github.
 - Redskap i handen (stav, svärd, golfklubba, slagträ, racket), detaljerad figur eller streckgubbe
 - Tidslinje med sekunder, ruta-för-ruta, dragbara nycklar och halvcirkelmeny (radera, kopiera, klistra in, flytta)
 - Högst 60 sekunder per tagning
+- Egen figur: ladda in en riggad GLB (Tripo, Meshy, Mixamo …), rörelsen läggs på figurens egen rigg och kan exporteras som GLB med animation
 
 ## Unity
 

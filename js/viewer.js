@@ -135,6 +135,12 @@ export class Viewer {
     this.draw();
   }
 
+  // the camera, for drawing the user's character with WebGL in the same place
+  camera() {
+    return { yaw: this.yaw, pitch: this.pitch, target: this.target || [0, 0.85, 0], panX: this.panX || 0, panY: this.panY || 0, centerY: this.centerY || 0.55, dist: 4,
+      F: Math.min(this.c.width, this.c.height) * 1.9 * this.zoom * (this.zoomMul || 1) };
+  }
+
   // world direction pointing from the scene towards the viewer
   viewAxis() {
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
@@ -190,6 +196,9 @@ export class Viewer {
     const handsOnly = !!this.solved?.handsOnly;
     this.target = handsOnly ? [0, 1.0, 0.15] : (this.solved?.viewTarget || [0, 0.85, 0]);
     this.zoomMul = handsOnly ? 5 : (this.solved?.viewZoom || 1);
+    // the user's own character takes over the picture
+    if (this.char && this.solved && !handsOnly && this.char.active()) { this._drawChar(); return; }
+    this.char?.hide?.();
     // floor grid
     ctx.lineWidth = 1 * this.dpr;
     ctx.strokeStyle = 'rgba(239,232,220,0.12)';
@@ -285,6 +294,34 @@ export class Viewer {
         const P = handPoints(S.hands, f, side);
         const at = pos[I[bone]];
         this._drawHand(P, v.sub(at, P[0]), COLORS[side], this.style === 'detailed' ? 3 : 1.6);
+      }
+    }
+  }
+
+  _drawChar() {
+    const { ctx } = this, S = this.solved;
+    const f = Math.max(0, Math.min(this.frame | 0, S.world.length - 1));
+    const joints = this.char.render(f, this.camera(), this.c.width, this.c.height) || [];
+    this._segs = [];
+    this._joints = joints.map((j) => ({ id: j.id, w: j.w, p: this._project(j.w) }));
+    const at = Object.fromEntries(this._joints.map((j) => [j.id, j.p]));
+    if (this.charSkeleton) {
+      const LINKS = [['Hips', 'Spine'], ['Spine', 'Spine1'], ['Spine1', 'Neck'], ['Neck', 'Head'], ['Spine1', 'LeftArm'], ['LeftArm', 'LeftForeArm'], ['LeftForeArm', 'LeftHand'],
+        ['Spine1', 'RightArm'], ['RightArm', 'RightForeArm'], ['RightForeArm', 'RightHand'], ['Hips', 'LeftUpLeg'], ['LeftUpLeg', 'LeftLeg'], ['LeftLeg', 'LeftFoot'], ['LeftFoot', 'LeftToeBase'],
+        ['Hips', 'RightUpLeg'], ['RightUpLeg', 'RightLeg'], ['RightLeg', 'RightFoot'], ['RightFoot', 'RightToeBase']];
+      ctx.lineCap = 'round'; ctx.lineWidth = 2.5 * this.dpr;
+      for (const [a, b] of LINKS) {
+        if (!at[a] || !at[b]) continue;
+        ctx.strokeStyle = b.startsWith('Left') ? 'rgba(242,184,75,0.85)' : b.startsWith('Right') ? 'rgba(95,195,214,0.85)' : 'rgba(239,232,220,0.85)';
+        ctx.beginPath(); ctx.moveTo(at[a][0], at[a][1]); ctx.lineTo(at[b][0], at[b][1]); ctx.stroke();
+      }
+    }
+    if (this.editable) {
+      for (const j of this._joints) {
+        const hi = j.id === this.highlightId;
+        ctx.fillStyle = hi ? '#ffffff' : 'rgba(27,23,18,0.85)';
+        ctx.beginPath(); ctx.arc(j.p[0], j.p[1], (hi ? 6 : 4.5) * this.dpr, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(239,232,220,0.9)'; ctx.lineWidth = 1.4 * this.dpr; ctx.stroke();
       }
     }
   }

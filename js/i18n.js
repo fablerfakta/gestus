@@ -70,6 +70,10 @@ export const TEXT = {
     treadmill: 'Gåband (gör om gång på band till gång framåt)', beltSpeed: 'Bandets hastighet km/h (tomt = mät automatiskt)', measured: 'Uppmätt',
     keepTake: 'Vill du behålla tagningen?', save: 'Spara', discard: 'Släng',
     saved: 'Sparad', soon: '',
+    myChar: 'Din figur', myCharHint: 'Ladda in en riggad figur som GLB, t.ex. från Tripo, Meshy eller Mixamo. Rörelsen läggs direkt på figurens egen rigg, och du kan exportera den som GLB med animationen i.',
+    charLoad: 'Ladda in figur (GLB)', charDelete: 'Ta bort figuren', charSkeleton: 'Visa skelettet över figuren', styleChar: 'Min figur',
+    charLoaded: 'Figuren är inladdad', charFound: 'leder hittade', charNone: 'Ingen figur inladdad.', charFail: 'Kunde inte läsa figuren. Är det en riggad GLB-fil?', charNoRig: 'Hittade ingen rigg i filen – figuren behöver ett skelett.',
+    exportGlb: 'Exportera GLB (din figur)', noWebgl: 'Telefonen kan inte visa 3D-figurer (WebGL2 saknas).',
     guideTitle: 'Så gör du',
     guideIntro: 'Fyra korta guider: spela in en rörelse, animera den, rotoskopera en film och få in rörelsen i Unity och Blender.',
     gMocap: '<p><b>Motion capture</b> betyder att kameran ser hur du rör dig och gör om det till en rigg – ett digitalt skelett som en figur i Unity eller Blender kan följa.</p><ol>'
@@ -98,7 +102,7 @@ export const TEXT = {
       + '<li><b>Ändra timingen</b> under Nyckelpositioner. Sätt + Nyckelposition på viktiga ögonblick, t.ex. där kastet släpps, och dra dem i tidslinjen: rörelsen mellan dem sträcks ut eller trycks ihop. Välj Övergång för mjuk start och inbromsning, Håll pose för en paus, och klipp bort början och slutet.</li>'
       + '<li><b>Lås händer och fötter</b> när de ska stå still, t.ex. en hand mot ett bord eller en fot i marken.</li>'
       + '<li><b>Ge figuren ett redskap.</b> Under Redskap i tagningens inställningar väljer du stav, svärd, golfklubba, slagträ eller racket och vilken hand som håller det. Dra i redskapets spets för att vinkla det.</li>'
-      + '<li><b>Figur:</b> Streckgubbe är den vanliga riggen. Detaljerad visar en figur med kropp och huvud.</li>'
+      + '<li><b>Figur:</b> Streckgubbe är den vanliga riggen. Detaljerad visar en figur med kropp och huvud. <b>Din egen figur:</b> ladda in en riggad GLB, t.ex. från Tripo, Meshy eller Mixamo, under ☰ → Inställningar → Din figur. Rörelsen läggs då direkt på figurens egen rigg, och du drar i figurens leder precis som i skelettet.</li>'
       + '<li><b>Ångra</b> med ↶ om något blev fel.</li>'
       + '<li><b>Exportera</b> – se guide 4.</li></ol>'
       + '<p class="muted small">Animatörstips: tryck inte in för många nyckelpositioner. Rätta de viktigaste poserna först och låt inspelningen sköta resten.</p>',
@@ -112,7 +116,7 @@ export const TEXT = {
       + '<li><b>Finjustera</b> enskilda leder i nyckelrutor precis som i guide 2.</li></ol>'
       + '<p class="muted small">Hittar appen ingen person i filmen står riggen still, och du poserar den själv mot filmen ruta för ruta – klassisk rotoskopering.</p>',
     gExportT: '4. Få in rörelsen i Unity och Blender',
-    gExportIntro: 'Exportknapparna finns längst ner i tagningens inställningar. Kropp (med händer och fingrar) och ansikte kan gå till Unity. Kroppen kan gå till Blender som BVH – även redskap.',
+    gExportIntro: 'Exportknapparna finns längst ner i tagningens inställningar. Kropp (med händer och fingrar) och ansikte kan gå till Unity. Kroppen kan gå till Blender som BVH – även redskap. Har du laddat in en egen figur kan du exportera den som GLB med animationen i: Blender öppnar den direkt, och Unity läser den med Unitys gratispaket glTFast.',
     mBody: 'Body', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face',
     figStyle: 'Figur', styleDetailed: 'Detaljerad', styleStick: 'Streckgubbe',
     prop: 'Redskap', propNone: 'Inget', propStick: 'Stav', propSword: 'Svärd', propGolf: 'Golfklubba', propBat: 'Slagträ', propRacket: 'Racket', propHand: 'I handen', rightHand: 'Höger', leftHand: 'Vänster',
@@ -195,6 +199,10 @@ export const TEXT = {
     treadmill: 'Treadmill (turn walking on a belt into walking forward)', beltSpeed: 'Belt speed km/h (empty = measure automatically)', measured: 'Measured',
     keepTake: 'Keep this take?', save: 'Save', discard: 'Discard',
     saved: 'Saved', soon: '',
+    myChar: 'Your character', myCharHint: 'Load a rigged character as GLB, e.g. from Tripo, Meshy or Mixamo. The motion goes straight onto the character\'s own rig, and you can export it as GLB with the animation in it.',
+    charLoad: 'Load character (GLB)', charDelete: 'Remove character', charSkeleton: 'Show the skeleton on the character', styleChar: 'My character',
+    charLoaded: 'Character loaded', charFound: 'joints found', charNone: 'No character loaded.', charFail: 'Could not read the character. Is it a rigged GLB file?', charNoRig: 'No rig found in the file – the character needs a skeleton.',
+    exportGlb: 'Export GLB (your character)', noWebgl: 'This phone can\'t show 3D characters (no WebGL2).',
     guideTitle: 'How to',
     guideIntro: 'Four short guides: record a motion, animate it, rotoscope a video and get the motion into Unity and Blender.',
     gMocap: '<p><b>Motion capture</b> means the camera sees how you move and turns it into a rig – a digital skeleton that a character in Unity or Blender can follow.</p><ol>'
@@ -223,7 +231,7 @@ export const TEXT = {
       + '<li><b>Change the timing</b> under Key positions. Add + Key position at important moments, e.g. where the throw is released, and drag them in the timeline: the motion between them is stretched or squeezed. Pick a Transition for soft starts and stops, Hold pose for a pause, and trim the start and end.</li>'
       + '<li><b>Lock hands and feet</b> when they should stay put, e.g. a hand on a table or a foot on the ground.</li>'
       + '<li><b>Give the character a prop.</b> Under Prop in the take settings, pick a staff, sword, golf club, bat or racket and which hand holds it. Drag the tip of the prop to angle it.</li>'
-      + '<li><b>Figure:</b> Stick figure is the normal rig. Detailed shows a figure with a body and head.</li>'
+      + '<li><b>Figure:</b> Stick figure is the normal rig. Detailed shows a figure with a body and head. <b>Your own character:</b> load a rigged GLB, e.g. from Tripo, Meshy or Mixamo, under ☰ → Settings → Your character. The motion then goes straight onto the character\'s own rig, and you drag its joints just like the skeleton.</li>'
       + '<li><b>Undo</b> with ↶ if something went wrong.</li>'
       + '<li><b>Export</b> – see guide 4.</li></ol>'
       + '<p class="muted small">Animator tip: don\'t add too many key positions. Fix the most important poses first and let the recording handle the rest.</p>',
@@ -237,7 +245,7 @@ export const TEXT = {
       + '<li><b>Fine-tune</b> single joints with keyframes just as in guide 2.</li></ol>'
       + '<p class="muted small">If the app finds no person in the video, the rig stands still and you pose it yourself against the video frame by frame – classic rotoscoping.</p>',
     gExportT: '4. Getting the motion into Unity and Blender',
-    gExportIntro: 'The export buttons are at the bottom of the take settings. Body (with hands and fingers) and face can go to Unity. The body can go to Blender as BVH – props too.',
+    gExportIntro: 'The export buttons are at the bottom of the take settings. Body (with hands and fingers) and face can go to Unity. The body can go to Blender as BVH – props too. If you loaded your own character you can export it as GLB with the animation in it: Blender opens it directly, and Unity reads it with Unity\'s free glTFast package.',
     mBody: 'Body', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face',
     figStyle: 'Figure', styleDetailed: 'Detailed', styleStick: 'Stick figure',
     prop: 'Prop', propNone: 'None', propStick: 'Staff', propSword: 'Sword', propGolf: 'Golf club', propBat: 'Bat', propRacket: 'Racket', propHand: 'In hand', rightHand: 'Right', leftHand: 'Left',

@@ -6,10 +6,13 @@ import { Viewer, drawOverlay } from './viewer.js';
 import * as ED from './edit.js';
 import { Timeline } from './timeline.js';
 import * as TR from './track2d.js';
-import { skelOf } from './solver.js';
+import { skelOf, q } from './solver.js';
 import { mergeSideView } from './twocam.js';
 import { makeThrowRaw, makeUpperRaw, makeHandSignsRaw, makeFaceShowRaw, makeRotoRaw } from './samples.js';
-import { saveTake, getTake, deleteTake, listTakes } from './store.js';
+import { saveTake, getTake, deleteTake, listTakes, saveChar, getChar, deleteChar } from './store.js';
+import { loadCharacter, worldMatrices, exportAnimatedGLB } from './glb.js';
+import { prepareRig, poseCharacter, charJoints } from './charrig.js';
+import { CharView } from './charview.js';
 import { readHands, newHandsRaw, pushHands, drawHandsOverlay } from './hands.js';
 import { readFaceResult, newFaceRaw, pushFaceSample, packFaceRaw, processFace, toFaceJSON, toFaceCSV, FaceViewer, drawFaceOverlay } from './face.js';
 
@@ -45,7 +48,7 @@ const el = {
   lockSec: $('#lockSec'), lockPart: $('#lockPart'), lockBtn: $('#lockBtn'), lockList: $('#lockList'),
   treadOpts: $('#treadOpts'), treadmill: $('#treadmill'), beltKmh: $('#beltKmh'), beltInfo: $('#beltInfo'), saveBar: $('#saveBar'), saveBtn: $('#saveBtn'), discardBtn: $('#discardBtn'), takeName: $('#takeName'), smooth: $('#smooth'), smoothVal: $('#smoothVal'), fpsSel: $('#fpsSel'),
   rootXZ: $('#rootXZ'), rootY: $('#rootY'), plant: $('#plant'), swapLR: $('#swapLR'), bodyOpts: $('#bodyOpts'), faceOpts: $('#faceOpts'),
-  expUnity: $('#expUnity'), expBvh: $('#expBvh'), expCsv: $('#expCsv'), delBtn: $('#delBtn'),
+  expUnity: $('#expUnity'), expBvh: $('#expBvh'), expGlb: $('#expGlb'), expCsv: $('#expCsv'), delBtn: $('#delBtn'),
   styleSel: $('#styleSel'), propWrap: $('#propWrap'), propSel: $('#propSel'), propHand: $('#propHand'),
   sideWrap: $('#sideWrap'), sideBtn: $('#sideBtn'), sideIn: $('#sideIn'), sideInfo: $('#sideInfo'),
   library: $('#library'), langSv: $('#langSv'), langEn: $('#langEn'), toast: $('#toast'),
@@ -499,6 +502,7 @@ async function openTake(take) {
   show('view');
   play();
   renderLibrary();
+  showCharInfo();
 }
 
 function processed() {
@@ -541,6 +545,7 @@ function refresh(resetFrame = false) {
     state.solved = c.flat ? ED.flatten(state.edited) : state.edited;
     c._out = { fps: c._take.fps, frameCount: M };
     viewer.highlight = el.boneSel.value ? (skelOf(state.base).index[el.boneSel.value] ?? -1) : -1;
+    viewer.highlightId = state.jointId || el.boneSel.value || null;
     viewer.setSolved(state.solved);
   }
   c._out.fps = c._take.fps;
@@ -991,11 +996,89 @@ el.sideIn.onchange = async () => {
 };
 // figure style: detailed body or simple stick figure (a viewing choice, remembered on this device)
 function setStyle(st) {
-  viewer.style = st === 'stick' ? 'stick' : 'detailed';
-  el.styleSel.value = viewer.style;
-  try { localStorage.setItem('gestus.style2', viewer.style); } catch {}
+  const wanted = st;
+  if (st === 'char' && !state.char) st = 'stick'; // the character is not loaded yet: remember the choice anyway
+  state.charStyle = st === 'char';
+  viewer.style = st === 'char' ? 'stick' : st === 'stick' ? 'stick' : 'detailed';
+  el.styleSel.value = st;
+  try { localStorage.setItem('gestus.style2', wanted); } catch {}
   viewer.draw();
 }
+// ---------- the user's own character (GLB) ----------
+const charCv = $('#charCv');
+let charView = null;
+function charRig() {
+  // the rig depends on the take's skeleton (sizes), so it is prepared again when the take changes
+  const ch = state.char, S = state.base;
+  if (!ch || !S || !S.world || S.handsOnly) return null;
+  if (ch.rigFor !== S) { ch.rig = prepareRig(ch.model, S); ch.rigFor = S; }
+  return ch.rig;
+}
+viewer.char = {
+  active: () => {
+    const c = state.current;
+    return !!(state.char && state.charStyle && charView && c && (c.kind === 'body' || c.kind === 'upper') && !c.flat && state.solved && !state.solved.flat);
+  },
+  hide: () => { charCv.hidden = true; },
+  render: (f, cam, W, H) => {
+    const R = charRig(); if (!R) return [];
+    charCv.hidden = false;
+    const E = state.solved;
+    const pose = poseCharacter(R, E.world[f], E.roots[f]);
+    const world = worldMatrices(R.model, pose.rot, pose.trans);
+    charView.resize(W, H);
+    charView.render(world, cam);
+    return charJoints(R, world);
+  },
+};
+function showCharInfo() {
+  const ch = state.char;
+  const opt = el.styleSel.querySelector('option[value="char"]'); opt.hidden = !ch;
+  $('#charDelBtn').hidden = !ch;
+  $('#charInfo').textContent = ch ? `${t('charLoaded')}: ${ch.name}${ch.found ? ` · ${ch.found}/${ch.total} ${t('charFound')}` : ''}` : t('charNone');
+  el.expGlb.hidden = !(ch && state.current && (state.current.kind === 'body' || state.current.kind === 'upper'));
+}
+async function useCharacter(buf, name, save) {
+  try {
+    if (!charView) charView = new CharView(charCv);
+  } catch { toast(t('noWebgl'), 5000); return false; }
+  let model;
+  try { model = await loadCharacter(buf); } catch (e) { console.error(e); toast(t('charFail'), 5000); return false; }
+  if (!model.skins.length) { toast(t('charNoRig'), 5000); return false; }
+  charView.setModel(model);
+  state.char = { model, name, rig: null, rigFor: null };
+  // how many of the main joints were recognised
+  try { const R = prepareRig(model, state.base?.world ? state.base : fakeBase()); state.char.found = R.found; state.char.total = R.total; } catch (e) { console.error(e); }
+  if (save) await saveChar({ name, glb: new Blob([buf], { type: 'model/gltf-binary' }) });
+  showCharInfo();
+  return true;
+}
+// a standing skeleton, just to count the recognised joints before any take is open
+function fakeBase() { return { offsets: {}, ends: {}, measures: { thigh: 0.42, shin: 0.42, ankle: 0.07 }, roots: [[0, 0.9, 0]], world: [[]] }; }
+$('#charLoadBtn').onclick = () => $('#charIn').click();
+$('#charIn').onchange = async () => {
+  const f = $('#charIn').files[0]; $('#charIn').value = ''; if (!f) return;
+  const ok = await useCharacter(await f.arrayBuffer(), f.name.replace(/\.[^.]+$/, ''), true);
+  if (ok) { setStyle('char'); toast(`${t('charLoaded')}: ${state.char.name} · ${state.char.found}/${state.char.total} ${t('charFound')}`, 4500); viewer.draw(); }
+};
+$('#charDelBtn').onclick = async () => {
+  await deleteChar(); state.char = null; charView?.setModel(null); charCv.hidden = true;
+  if (state.charStyle) setStyle('stick');
+  showCharInfo(); viewer.draw();
+};
+$('#charSkel').onchange = () => { viewer.charSkeleton = $('#charSkel').checked; try { localStorage.setItem('gestus.charSkel', viewer.charSkeleton ? '1' : '0'); } catch {} viewer.draw(); };
+el.expGlb.onclick = () => {
+  const c = state.current, R = charRig(); if (!c || !R) return;
+  const E = state.solved, frames = [];
+  for (let f = 0; f < E.world.length; f++) frames.push(poseCharacter(R, E.world[f], E.roots[f]));
+  // every frame must animate the same nodes
+  const keys = Object.keys(frames[0].rot);
+  for (const fr of frames) for (const k of keys) if (!fr.rot[k]) fr.rot[k] = R.model.nodes[k].r;
+  const glb = exportAnimatedGLB(R.model, frames, c._take.fps, c.name);
+  const blob = new Blob([glb], { type: 'model/gltf-binary' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${safeName(c.name)}.glb`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
 el.styleSel.onchange = () => setStyle(el.styleSel.value);
 // props held in one hand
 const propChanged = () => {
@@ -1216,6 +1299,13 @@ viewer.onJointDragStart = (id) => { stopPlayback(); pushUndo(); selectJoint(id);
 viewer.onDragJoint = (id, cur, target) => {
   const c = state.current, E = state.edited; if (!c?.edits || !E?.world) return;
   const o = curFrame();
+  if (viewer.char.active() && state.char?.rig) {
+    // the picture shows the user's character: move the joint by the same amount on the inner skeleton
+    const R = state.char.rig, d = q.rotate(q.inv(R.Y), [target[0] - cur[0], target[1] - cur[1], target[2] - cur[2]]);
+    const ce = ED.jointWorld(E, o, id);
+    target = [ce[0] + d[0] / R.k, ce[1] + d[1] / R.k, ce[2] + d[2] / R.k];
+    cur = ce;
+  }
   if (c.flat) {
     // the picture shows the flat figure; move the joint by the same amount on the real skeleton
     const ce = ED.jointWorld(E, o, id);
@@ -1353,6 +1443,17 @@ function renderLocks() {
 }
 fillBones();
 try { setStyle(localStorage.getItem('gestus.style2') || 'stick'); } catch { setStyle('stick'); }
+try { viewer.charSkeleton = localStorage.getItem('gestus.charSkel') !== '0'; $('#charSkel').checked = viewer.charSkeleton; } catch { viewer.charSkeleton = true; }
+// bring back the character from last time
+(async () => {
+  try {
+    const ch = await getChar();
+    if (ch?.glb) {
+      const want = localStorage.getItem('gestus.style2');
+      if (await useCharacter(await ch.glb.arrayBuffer(), ch.name, false)) { setStyle(want === 'char' ? 'char' : want || 'stick'); viewer.draw(); }
+    } else showCharInfo();
+  } catch (e) { console.error(e); showCharInfo(); }
+})();
 try { setStretch(!!localStorage.getItem('gestus.stretch')); } catch { setStretch(false); }
 
 // ---------- start ----------

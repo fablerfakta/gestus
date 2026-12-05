@@ -42,6 +42,7 @@
       </div>
       <div id="viewWrap" class="view-wrap">
         <video id="refVideo" class="ref-video" muted playsinline preload="auto" hidden></video>
+        <canvas id="charCv" class="view3d char-cv" hidden></canvas>
         <canvas id="view3d" class="view3d" hidden></canvas>
         <canvas id="markerCv" class="marker-cv" hidden></canvas>
       </div>
@@ -210,7 +211,7 @@
       </label>
       <div class="row settings">
         <label id="styleWrap"><span data-t="figStyle"></span>
-          <select id="styleSel"><option value="stick" data-t="styleStick"></option><option value="detailed" data-t="styleDetailed"></option></select>
+          <select id="styleSel"><option value="stick" data-t="styleStick"></option><option value="detailed" data-t="styleDetailed"></option><option value="char" data-t="styleChar" hidden></option></select>
         </label>
       </div>
       <div id="propWrap" class="row settings">
@@ -246,6 +247,7 @@
       <div class="row">
         <button id="expUnity" type="button" data-t="exportUnity"></button>
         <button id="expBvh" class="ghost" type="button" data-t="exportBvh"></button>
+        <button id="expGlb" class="ghost" type="button" data-t="exportGlb" hidden></button>
         <button id="expCsv" class="ghost" type="button" data-t="exportCsv" hidden></button>
       </div>
       <button id="delBtn" class="danger small" type="button" data-t="delete"></button>
@@ -283,6 +285,17 @@
           <input id="fileIn" type="file" accept="video/*" hidden>
         </div>
         <p class="muted small" data-t="importHint"></p>
+      </div>
+      <button class="hub-btn" type="button" aria-expanded="false" data-open="charSet"><span data-t="myChar"></span><i>▾</i></button>
+      <div id="charSet" class="sub" hidden>
+        <p class="muted small" data-t="myCharHint"></p>
+        <p id="charInfo" class="small"></p>
+        <div class="row">
+          <button id="charLoadBtn" type="button" data-t="charLoad"></button>
+          <button id="charDelBtn" class="danger small" type="button" data-t="charDelete" hidden></button>
+          <input id="charIn" type="file" accept=".glb,model/gltf-binary" hidden>
+        </div>
+        <label class="check"><input id="charSkel" type="checkbox" checked> <span data-t="charSkeleton"></span></label>
       </div>
       <button id="openCamSet" class="hub-btn" type="button" aria-expanded="false"><span data-t="camSettings"></span><i>▾</i></button>
       <div id="camSet" class="sub" hidden>
