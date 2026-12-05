@@ -1,6 +1,8 @@
 // Gestus – lightweight 3D skeleton viewer on a 2D canvas (no libraries).
 import { fk, q, v, skelOf } from './solver.js';
 import { HAND_LINKS, handPoints } from './hands.js';
+import { headMesh, planeTone } from './face3d.js';
+const HEAD = headMesh();
 
 const SIDE = (name) => (name.startsWith('Left') ? 'L' : name.startsWith('Right') ? 'R' : 'C');
 const COLORS = { L: '#f2b84b', R: '#5fc3d6', C: '#F4ECD3' };
@@ -388,46 +390,37 @@ export class Viewer {
   }
 
   // stick figure head: a low-poly ball (octahedron, a little egg-shaped) that turns with the head
+  // the skeleton's head: the planar head from Face Mode, turned with the head bone
   _headEgg(baseW, tipW, R, hi) {
     const { ctx } = this;
-    const up = v.sub(tipW, baseW), L = v.len(up) * 2.1;
-    const at = (x, y, z) => v.add(baseW, q.rotate(R, [x * L, y * L, z * L]));
-    // a low-poly head (about 20 planes): rounded back of the skull, a hint of a chin, a ridge down the middle of the face
-    const R0 = [[0, 0.8, 0.33], [0.3, 0.78, 0.2], [0.3, 0.76, -0.3], [0, 0.8, -0.42], [-0.3, 0.76, -0.3], [-0.3, 0.78, 0.2]]; // upper skull
-    const R1 = [[0, 0.47, 0.44], [0.4, 0.45, 0.18], [0.38, 0.45, -0.33], [0, 0.45, -0.52], [-0.38, 0.45, -0.33], [-0.4, 0.45, 0.18]]; // eyes / widest
-    const R2 = [[0, 0.1, 0.37], [0.27, 0.15, 0.13], [0.25, 0.22, -0.25], [0, 0.2, -0.32], [-0.25, 0.22, -0.25], [-0.27, 0.15, 0.13]]; // jaw
-    const pts = [[0, 1.0, -0.05], ...R0, ...R1, ...R2, [0, -0.06, 0.3]];
-    const V = pts.map(([x, y, z]) => at(x, y, z));
-    const TOP = 0, A = (i) => 1 + (i % 6), B = (i) => 7 + (i % 6), C = (i) => 13 + (i % 6), CHIN = 19;
-    const F = [];
-    for (let i = 0; i < 6; i++) F.push([TOP, A(i), A(i + 1)]);
-    for (let i = 0; i < 6; i++) F.push([A(i), B(i), B(i + 1), A(i + 1)]);
-    for (let i = 0; i < 6; i++) F.push([B(i), C(i), C(i + 1), B(i + 1)]);
-    F.push([C(5), C(0), CHIN], [C(0), C(1), CHIN], [C(1), C(2), C(3), C(4), C(5), CHIN]);
-    const P = V.map((p) => this._project(p));
-    const center = at(0, 0.4, 0), cz = this._project(center)[2];
-    const light = v.norm([-0.5, 0.6, 0.65]);
-    const eye = this.viewAxis();
+    const sc = v.len(v.sub(tipW, baseW)) * 0.95;
+    const W = {}, P = {};
+    for (const [n, p] of Object.entries(HEAD.P)) {
+      W[n] = v.add(baseW, q.rotate(R, [p[0] * sc, (p[1] + 0.8) * sc, (p[2] - 0.05) * sc]));
+      P[n] = this._project(W[n]);
+    }
+    const center = v.add(baseW, q.rotate(R, [0, 0.8 * sc, -0.05 * sc]));
+    const eye = this.viewAxis(), light = v.norm([-0.65, 0.45, 0.62]);
     const faces = [];
-    for (const f of F) {
-      const [a, b, c] = f.map((i) => V[i]);
-      let n = v.norm(v.cross(v.sub(b, a), v.sub(c, a)));
-      const mid = v.scale(v.add(v.add(a, b), c), 1 / 3);
-      if (v.dot(n, v.sub(mid, center)) < 0) n = v.scale(n, -1);
-      if (v.dot(n, eye) <= 0.02) continue; // faces turned away
-      const d = Math.max(0, v.dot(n, light));
-      faces.push({ pts: f.map((i) => P[i]), z: f.reduce((s, i) => s + P[i][2], 0) / f.length, d });
+    for (const { ids, kind } of HEAD.polys) {
+      const w = ids.map((n) => W[n]);
+      const c = v.scale(w.reduce((a, p) => v.add(a, p), [0, 0, 0]), 1 / w.length);
+      let n = [0, 0, 0];
+      for (let i = 0; i < w.length; i++) n = v.add(n, v.cross(v.sub(w[i], c), v.sub(w[(i + 1) % w.length], c)));
+      n = v.norm(n);
+      if (v.dot(n, v.sub(c, center)) < 0) n = v.scale(n, -1);
+      const bias = kind === 'lid' ? 0.04 : kind === 'eyeball' ? 0.03 : kind === 'mouth' ? -0.02 : 0;
+      if (kind !== 'eyeball' && kind !== 'lid' && kind !== 'mouth' && kind !== 'ear' && v.dot(n, eye) < -0.05) continue;
+      const pts = ids.map((k) => P[k]);
+      faces.push({ pts, z: pts.reduce((a, p) => a + p[2], 0) / pts.length + bias * sc, fill: planeTone(n, kind, light) });
     }
     faces.sort((a, b) => a.z - b.z);
-    return { z: cz + 0.01, draw: () => {
+    return { z: this._project(center)[2] + 0.01, draw: () => {
       ctx.lineJoin = 'round';
-      for (const fc of faces) {
-        const k = 0.5 + 0.5 * fc.d;
-        const base = hi ? [255, 255, 255] : [239, 232, 220];
-        ctx.fillStyle = `rgb(${base.map((c) => Math.round(c * k)).join(',')})`;
-        ctx.beginPath(); fc.pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#1b1712'; ctx.lineWidth = 1.6 * this.dpr; ctx.stroke();
+      for (const f of faces) {
+        ctx.beginPath(); f.pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
+        ctx.fillStyle = f.fill; ctx.fill();
+        ctx.strokeStyle = hi ? 'rgba(255,255,255,0.9)' : 'rgba(8,12,28,0.7)'; ctx.lineWidth = (hi ? 1.4 : 0.9) * this.dpr; ctx.stroke();
       }
     } };
   }

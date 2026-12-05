@@ -122,8 +122,9 @@ function shape(V, marks) {
 
 const LIGHT = norm([-0.65, 0.45, 0.62]);
 const LIT = [138, 160, 200], DARK = [26, 36, 68];
-function tone(n, kind) {
-  let d = Math.max(0, dot(n, LIGHT));
+function tone(n, kind) { return toneWith(n, kind, LIGHT); }
+function toneWith(n, kind, L) {
+  let d = Math.max(0, dot(n, L));
   d = Math.round(d * 4) / 4; // few flat tones, like a plaster study
   let c = [0, 1, 2].map((i) => Math.round(DARK[i] + (LIT[i] - DARK[i]) * d));
   if (kind === 'lip') c = c.map((v, i) => Math.round(v * [1.0, 0.8, 0.86][i]));
@@ -183,3 +184,19 @@ export function drawPlanarHead(ctx, W, H, V, yawDeg, pitchDeg, rollDeg, look, ma
     }
   }
 }
+
+// The same head as a mesh for the body skeleton: neutral face, neck left out (the skeleton has its own neck).
+export function headMesh() {
+  const P = shape(() => 0, null);
+  const polys = [];
+  for (const [names, kind] of FACES) {
+    for (const side of ['Left', 'Right']) {
+      const ids = names.map((n) => (P[n] ? n : n + side));
+      if (ids.some((n) => !P[n] || NECK.has(n.replace(/(Left|Right)$/, '')))) { if (names.every((n) => MID[n])) break; continue; }
+      polys.push({ ids, kind });
+      if (names.every((n) => MID[n])) break;
+    }
+  }
+  return { P, polys };
+}
+export function planeTone(n, kind, light) { return toneWith(n, kind, light); }
