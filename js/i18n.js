@@ -3,7 +3,7 @@ export const TEXT = {
   sv: {
     tagline: 'Expressive motion capture in your pocket',
     introTitle: 'Fånga en rörelse',
-    introBody: 'Välj läge: hela kroppen, överkroppen, händerna, ansiktet eller ett fyrbent djur. Ställ telefonen stadigt så att det du vill fånga syns och tryck på Spela in. Allt räknas ut i telefonen – ingen video lämnar enheten.',
+    introBody: 'Välj läge: hela kroppen, överkroppen, händerna eller ansiktet. Ställ telefonen stadigt så att det du vill fånga syns och tryck på Spela in. Allt räknas ut i telefonen – ingen video lämnar enheten.',
     camOn: 'Starta kamera', camOff: 'Stäng kamera', flip: 'Vänd kamera',
     record: 'Spela in', stop: 'Stoppa', importVideo: 'Importera video', sample: 'Prova exempel',
     quality: 'Spårning', qLite: 'Snabb', qFull: 'Standard', qHeavy: 'Noggrann',
@@ -73,7 +73,7 @@ export const TEXT = {
     guideTitle: 'Så gör du',
     guideIntro: 'Fyra korta guider: spela in en rörelse, animera den, rotoskopera en film och få in rörelsen i Unity och Blender.',
     gMocap: '<p><b>Motion capture</b> betyder att kameran ser hur du rör dig och gör om det till en rigg – ett digitalt skelett som en figur i Unity eller Blender kan följa.</p><ol>'
-      + '<li><b>Välj läge</b> med ikonerna: kropp, överkropp, hand, ansikte eller fyrbent djur. Vill du bara se hur det fungerar först? Tryck Prova exempel.</li>'
+      + '<li><b>Välj läge</b> med ikonerna: kropp, överkropp, hand eller ansikte. Vill du bara se hur det fungerar först? Tryck Prova exempel.</li>'
       + '<li><b>Ställ telefonerna stadigt</b>, gärna lutade mot något. För hela kroppen behövs ungefär 2–3 meter avstånd så att du syns från huvud till fötter. Jämnt ljus och kläder som syns mot bakgrunden ger bäst resultat.'
       + '<p class="note"><b>Två kameror ger bäst djup.</b> Med en kamera gissar appen hur långt fram eller bak armar och ben är. Med två telefoner ser den det på riktigt. Så här gör du:</p><ul class="note-list">'
       + '<li><b>Vinkeln:</b> ställ den andra telefonen från sidan. Bäst är rät vinkel, 90 grader, som x- och z-axeln sett uppifrån. Får det inte plats går det bra snett också, t.ex. 45 eller 60 grader – appen räknar själv ut vinkeln mellan kamerorna och räknar rätt för den. Under ungefär 25 grader ser den andra kameran nästan inget djup.</li>'
@@ -98,11 +98,11 @@ export const TEXT = {
       + '<li><b>Ändra timingen</b> under Nyckelpositioner. Sätt + Nyckelposition på viktiga ögonblick, t.ex. där kastet släpps, och dra dem i tidslinjen: rörelsen mellan dem sträcks ut eller trycks ihop. Välj Övergång för mjuk start och inbromsning, Håll pose för en paus, och klipp bort början och slutet.</li>'
       + '<li><b>Lås händer och fötter</b> när de ska stå still, t.ex. en hand mot ett bord eller en fot i marken.</li>'
       + '<li><b>Ge figuren ett redskap.</b> Under Redskap i tagningens inställningar väljer du stav, svärd, golfklubba, slagträ eller racket och vilken hand som håller det. Dra i redskapets spets för att vinkla det.</li>'
-      + '<li><b>Figur:</b> välj Detaljerad för en figur med kropp och huvud, eller Streckgubbe för en enkel rigg.</li>'
+      + '<li><b>Figur:</b> Streckgubbe är den vanliga riggen. Detaljerad visar en figur med kropp och huvud.</li>'
       + '<li><b>Ångra</b> med ↶ om något blev fel.</li>'
       + '<li><b>Exportera</b> – se guide 4.</li></ol>'
       + '<p class="muted small">Animatörstips: tryck inte in för många nycklar. Rätta de viktigaste poserna först och låt inspelningen sköta resten.</p>',
-    gRoto: '<p><b>Rotoskopering</b> betyder att du lägger riggen över en film och ser till att den följer personen eller djuret. Det fungerar precis likadant om du filmar själv i appen eller importerar en video.</p><ol>'
+    gRoto: '<p><b>Rotoskopering</b> betyder att du lägger riggen över en film och ser till att den följer personen. Det fungerar precis likadant om du filmar själv i appen eller importerar en video.</p><ol>'
       + '<li><b>Öppna ☰ → Inställningar → Rotoskopering / import.</b></li>'
       + '<li><b>Välj rigg.</b> 3D-rigg ger en vanlig figur. 2D-rigg (platt, i lager) trycker ihop figuren i bildplanet med vänster sida framför och höger bakom – perfekt för cutout-animation i Blender.</li>'
       + '<li><b>Filma eller importera.</b> Filma med kameran startar kameran: tryck Spela in och sedan Stoppa. Importera video låter dig välja en film från telefonen. Högst 60 sekunder används.</li>'
@@ -110,17 +110,14 @@ export const TEXT = {
       + '<li><b>Passa in.</b> Nyp och dra för att zooma och flytta så att riggen ligger över personen. 🔗 låser riggen mot filmen så att de zoomas tillsammans.</li>'
       + '<li><b>Sätt egna markörer</b> för bäst resultat. Under Markörer och spårning: tryck Visa markörer och dra dem till huvud, axlar, armbågar, händer, höfter, knän och fötter. Tryck Spåra härifrån så följer de filmen. Halkar en markör: spola dit, dra den rätt och spåra igen. Tryck sist Använd på riggen.</li>'
       + '<li><b>Finjustera</b> enskilda leder i nyckelrutor precis som i guide 2.</li></ol>'
-      + '<h4>Djur</h4><p>Välj det fyrbenta läget och sedan katt, hund eller häst i tagningens inställningar. Kameran kan inte spåra djur, så du poserar riggen själv över filmen: dra tassar, knän, rygg, huvud och svans, sätt nycklar på de viktiga poserna och låt appen fylla i mellan dem. Filma djuret från sidan så blir det lättast. Prova exemplet med den gående hunden.</p>'
       + '<p class="muted small">Hittar appen ingen person i filmen står riggen still, och du poserar den själv mot filmen ruta för ruta – klassisk rotoskopering.</p>',
     gExportT: '4. Få in rörelsen i Unity och Blender',
-    gExportIntro: 'Exportknapparna finns längst ner i tagningens inställningar. Kropp, överkropp, händer och ansikte kan gå till Unity. Allt utom ansikte och händer kan gå till Blender som BVH – även djur och redskap.',
-    mBody: 'Body', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face', mAnimal: 'Four-legged', modeAnimal: 'Four-legged Mode',
-    animalType: 'Djur', cat: 'Katt', dog: 'Hund', horse: 'Häst', animalTake: 'Djur',
+    gExportIntro: 'Exportknapparna finns längst ner i tagningens inställningar. Kropp, överkropp, händer och ansikte kan gå till Unity. Allt utom ansikte och händer kan gå till Blender som BVH – även redskap.',
+    mBody: 'Body', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face',
     figStyle: 'Figur', styleDetailed: 'Detaljerad', styleStick: 'Streckgubbe',
     prop: 'Redskap', propNone: 'Inget', propStick: 'Stav', propSword: 'Svärd', propGolf: 'Golfklubba', propBat: 'Slagträ', propRacket: 'Racket', propHand: 'I handen', rightHand: 'Höger', leftHand: 'Vänster',
     addSide: 'Lägg till andra kameran (sidovy)', addSideHint: 'Har du filmat samma rörelse samtidigt med en andra telefon från sidan (helst 60–90°)? Välj den filmen så tar appen djupet från den.',
     sideAnalysing: 'Analyserar sidovyn', sideDone: 'Sidovyn är tillagd. Kamerorna står ca {a}° från varandra, och djupet kommer nu från den andra kameran.', sideNarrow: 'Kamerorna står bara ca {a}° från varandra – då ser den andra kameran nästan inget djup. Ställ den mer från sidan, helst 60–90°.', sideFail: 'Kunde inte synka sidovyn med tagningen. Filmade båda kamerorna samma rörelse samtidigt?', sideOn: 'Två kameror används',
-    animalCam: 'Fyrbent läge: filma djuret från sidan. Riggen läggs över filmen och du poserar den själv.', animalExample: 'Exempel – hund som går',
     maxLen: 'Max 60 sekunder – inspelningen stoppades.', maxImport: 'Bara de första 60 sekunderna av filmen används.',
     feedback: '✉ Skicka feedback', feedbackHint: 'Hittat ett fel eller har en idé? Mejla fablerfakta@proton.me.',
     kmDelete: 'Radera', kmCopy: 'Kopiera', kmPaste: 'Klistra in', copied: 'Posen är kopierad', pasted: 'Posen är inklistrad', frameBack: 'En ruta bakåt', frameFwd: 'En ruta framåt',
@@ -131,7 +128,7 @@ export const TEXT = {
   en: {
     tagline: 'Expressive motion capture in your pocket',
     introTitle: 'Capture a motion',
-    introBody: 'Pick a mode: whole body, upper body, hands, face or a four-legged animal. Put your phone somewhere steady so what you want to capture is visible and tap Record. Everything is computed on the phone – no video leaves the device.',
+    introBody: 'Pick a mode: whole body, upper body, hands or face. Put your phone somewhere steady so what you want to capture is visible and tap Record. Everything is computed on the phone – no video leaves the device.',
     camOn: 'Start camera', camOff: 'Stop camera', flip: 'Flip camera',
     record: 'Record', stop: 'Stop', importVideo: 'Import video', sample: 'Try example',
     quality: 'Tracking', qLite: 'Fast', qFull: 'Standard', qHeavy: 'Accurate',
@@ -201,7 +198,7 @@ export const TEXT = {
     guideTitle: 'How to',
     guideIntro: 'Four short guides: record a motion, animate it, rotoscope a video and get the motion into Unity and Blender.',
     gMocap: '<p><b>Motion capture</b> means the camera sees how you move and turns it into a rig – a digital skeleton that a character in Unity or Blender can follow.</p><ol>'
-      + '<li><b>Choose a mode</b> with the icons: body, upper body, hand, face or four-legged animal. Just want to see how it works first? Tap Try example.</li>'
+      + '<li><b>Choose a mode</b> with the icons: body, upper body, hand or face. Just want to see how it works first? Tap Try example.</li>'
       + '<li><b>Place the phones steadily</b>, ideally leaning against something. For the whole body you need about 2–3 metres so you are visible from head to feet. Even light and clothes that stand out from the background work best.'
       + '<p class="note"><b>Two cameras give the best depth.</b> With one camera the app guesses how far forward or back arms and legs are. With two phones it actually sees it. Here is how:</p><ul class="note-list">'
       + '<li><b>Angle:</b> put the second phone to the side. A right angle, 90 degrees, is best – like the x and z axes seen from above. If there is no room, an angle like 45 or 60 degrees works too – the app works out the angle between the cameras itself and calculates for it. Below about 25 degrees the second camera sees almost no depth.</li>'
@@ -226,11 +223,11 @@ export const TEXT = {
       + '<li><b>Change the timing</b> under Key positions. Add + Key position at important moments, e.g. where the throw is released, and drag them in the timeline: the motion between them is stretched or squeezed. Pick a Transition for soft starts and stops, Hold pose for a pause, and trim the start and end.</li>'
       + '<li><b>Lock hands and feet</b> when they should stay put, e.g. a hand on a table or a foot on the ground.</li>'
       + '<li><b>Give the character a prop.</b> Under Prop in the take settings, pick a staff, sword, golf club, bat or racket and which hand holds it. Drag the tip of the prop to angle it.</li>'
-      + '<li><b>Figure:</b> pick Detailed for a figure with a body and head, or Stick figure for a simple rig.</li>'
+      + '<li><b>Figure:</b> Stick figure is the normal rig. Detailed shows a figure with a body and head.</li>'
       + '<li><b>Undo</b> with ↶ if something went wrong.</li>'
       + '<li><b>Export</b> – see guide 4.</li></ol>'
       + '<p class="muted small">Animator tip: don\'t add too many keys. Fix the most important poses first and let the recording handle the rest.</p>',
-    gRoto: '<p><b>Rotoscoping</b> means laying the rig over a video and making it follow the person or animal. It works exactly the same whether you film in the app or import a video.</p><ol>'
+    gRoto: '<p><b>Rotoscoping</b> means laying the rig over a video and making it follow the person. It works exactly the same whether you film in the app or import a video.</p><ol>'
       + '<li><b>Open ☰ → Settings → Rotoscoping / import.</b></li>'
       + '<li><b>Choose a rig.</b> 3D rig gives a normal character. 2D rig (flat, in layers) flattens the figure into the picture plane with the left side in front and the right side behind – perfect for cutout animation in Blender.</li>'
       + '<li><b>Film or import.</b> Film with the camera starts the camera: tap Record and then Stop. Import video lets you pick a video from your phone. At most 60 seconds are used.</li>'
@@ -238,17 +235,14 @@ export const TEXT = {
       + '<li><b>Line it up.</b> Pinch and drag to zoom and move so the rig sits over the person. 🔗 locks the rig to the video so they zoom together.</li>'
       + '<li><b>Place your own markers</b> for the best result. Under Markers and tracking: tap Show markers and drag them to the head, shoulders, elbows, hands, hips, knees and feet. Tap Track from here and they follow the video. If a marker slips: scrub there, drag it right and track again. Finally tap Use on the rig.</li>'
       + '<li><b>Fine-tune</b> single joints with keyframes just as in guide 2.</li></ol>'
-      + '<h4>Animals</h4><p>Pick the four-legged mode, then cat, dog or horse in the take settings. The camera can\'t track animals, so you pose the rig yourself over the video: drag paws, knees, back, head and tail, key the important poses and let the app fill in between them. Filming the animal from the side is easiest. Try the example with the walking dog.</p>'
       + '<p class="muted small">If the app finds no person in the video, the rig stands still and you pose it yourself against the video frame by frame – classic rotoscoping.</p>',
     gExportT: '4. Getting the motion into Unity and Blender',
-    gExportIntro: 'The export buttons are at the bottom of the take settings. Body, upper body, hands and face can go to Unity. Everything except face and hands can go to Blender as BVH – animals and props too.',
-    mBody: 'Body', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face', mAnimal: 'Four-legged', modeAnimal: 'Four-legged Mode',
-    animalType: 'Animal', cat: 'Cat', dog: 'Dog', horse: 'Horse', animalTake: 'Animal',
+    gExportIntro: 'The export buttons are at the bottom of the take settings. Body, upper body, hands and face can go to Unity. Everything except face and hands can go to Blender as BVH – props too.',
+    mBody: 'Body', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face',
     figStyle: 'Figure', styleDetailed: 'Detailed', styleStick: 'Stick figure',
     prop: 'Prop', propNone: 'None', propStick: 'Staff', propSword: 'Sword', propGolf: 'Golf club', propBat: 'Bat', propRacket: 'Racket', propHand: 'In hand', rightHand: 'Right', leftHand: 'Left',
     addSide: 'Add second camera (side view)', addSideHint: 'Filmed the same motion at the same time with a second phone from the side (ideally 60–90°)? Pick that video and the app takes the depth from it.',
     sideAnalysing: 'Analysing side view', sideDone: 'Side view added. The cameras are about {a}° apart, and the depth now comes from the second camera.', sideNarrow: 'The cameras are only about {a}° apart – the second camera then sees almost no depth. Put it more to the side, ideally 60–90°.', sideFail: 'Could not sync the side view with the take. Did both cameras film the same motion at the same time?', sideOn: 'Two cameras in use',
-    animalCam: 'Four-legged mode: film the animal from the side. The rig is laid over the video and you pose it yourself.', animalExample: 'Example – walking dog',
     maxLen: 'Max 60 seconds – recording stopped.', maxImport: 'Only the first 60 seconds of the video are used.',
     feedback: '✉ Send feedback', feedbackHint: 'Found a bug or have an idea? Email fablerfakta@proton.me.',
     kmDelete: 'Delete', kmCopy: 'Copy', kmPaste: 'Paste', copied: 'Pose copied', pasted: 'Pose pasted', frameBack: 'One frame back', frameFwd: 'One frame forward',
