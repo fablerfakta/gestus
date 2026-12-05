@@ -251,3 +251,6 @@ body.menu-open { overflow: hidden; }
 .mapping { margin-top: 10px; }
 .mapping summary { font-weight: 600; cursor: pointer; }
 .tbtn svg { display: block; margin: auto; }
+.anim-sec > summary { font-size: 1.05rem; font-weight: 700; }
+.anim-sec[open] > summary { margin-bottom: 8px; }
+.anim-sec details { margin-left: 4px; }

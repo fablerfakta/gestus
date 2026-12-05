@@ -105,64 +105,67 @@
     </section>
 
     <section id="editPanel" class="panel edit" hidden>
-      <details open>
-        <summary data-t="keyPositions"></summary>
-        <p class="muted small" data-t="timingHint"></p>
-        <div class="row tight">
-          <button id="trimInBtn" class="ghost small" type="button" data-t="trimIn"></button>
-          <button id="trimOutBtn" class="ghost small" type="button" data-t="trimOut"></button>
-        </div>
-        <div class="row tight">
-          <button id="addKeyBtn" class="small" type="button" data-t="addKey"></button>
-          <button id="holdBtn" class="ghost small" type="button" data-t="hold"></button>
-          <select id="holdLen" class="small-select">
-            <option value="6">6</option><option value="12" selected>12</option><option value="24">24</option><option value="48">48</option>
-          </select>
-        </div>
-        <div class="row tight">
-          <button id="slowerBtn" class="ghost small" type="button" data-t="slower"></button>
-          <button id="fasterBtn" class="ghost small" type="button" data-t="faster"></button>
-          <button id="resetTimingBtn" class="ghost small" type="button" data-t="resetTiming"></button>
-        </div>
-        <div id="keyTools" class="keytools" hidden>
-          <span id="keyLabel" class="small"></span>
-          <label class="inline small"><span data-t="ease"></span>
-            <select id="easeSel">
-              <option value="linear" data-t="easeLinear"></option>
-              <option value="in" data-t="easeIn"></option>
-              <option value="out" data-t="easeOut"></option>
-              <option value="inout" data-t="easeInOut"></option>
-            </select>
-          </label>
-          <span class="muted small" data-t="moveKey"></span>
+      <details id="animSec" class="anim-sec">
+        <summary data-t="animation"></summary>
+        <details open>
+          <summary data-t="keyPositions"></summary>
+          <p class="muted small" data-t="timingHint"></p>
           <div class="row tight">
-            <button id="keyLeft" class="ghost small" type="button" data-t="oneBack"></button>
-            <button id="keyRight" class="ghost small" type="button" data-t="oneFwd"></button>
-            <button id="delKeyBtn" class="danger small" type="button" data-t="delete"></button>
+            <button id="trimInBtn" class="ghost small" type="button" data-t="trimIn"></button>
+            <button id="trimOutBtn" class="ghost small" type="button" data-t="trimOut"></button>
           </div>
-        </div>
-      </details>
-      <details id="markSec" hidden>
-        <summary data-t="markers"></summary>
-        <p class="muted small" data-t="markerHint"></p>
-        <div class="row tight">
-          <button id="markModeBtn" class="small" type="button" data-t="markShow"></button>
-          <button id="markTrackBtn" class="ghost small" type="button" data-t="markTrack"></button>
-        </div>
-        <div class="row tight">
-          <button id="markApplyBtn" class="ghost small" type="button" data-t="markApply"></button>
-          <button id="markResetBtn" class="danger small" type="button" data-t="markReset"></button>
-        </div>
-        <p id="markInfo" class="muted small"></p>
-      </details>
-      <details id="lockSec">
-        <summary data-t="locks"></summary>
-        <p class="muted small" data-t="lockHint"></p>
-        <div class="row tight">
-          <select id="lockPart"></select>
-          <button id="lockBtn" class="small" type="button" data-t="lockFrom"></button>
-        </div>
-        <div id="lockList" class="lock-list"></div>
+          <div class="row tight">
+            <button id="addKeyBtn" class="small" type="button" data-t="addKey"></button>
+            <button id="holdBtn" class="ghost small" type="button" data-t="hold"></button>
+            <select id="holdLen" class="small-select">
+              <option value="6">6</option><option value="12" selected>12</option><option value="24">24</option><option value="48">48</option>
+            </select>
+          </div>
+          <div class="row tight">
+            <button id="slowerBtn" class="ghost small" type="button" data-t="slower"></button>
+            <button id="fasterBtn" class="ghost small" type="button" data-t="faster"></button>
+            <button id="resetTimingBtn" class="ghost small" type="button" data-t="resetTiming"></button>
+          </div>
+          <div id="keyTools" class="keytools" hidden>
+            <span id="keyLabel" class="small"></span>
+            <label class="inline small"><span data-t="ease"></span>
+              <select id="easeSel">
+                <option value="linear" data-t="easeLinear"></option>
+                <option value="in" data-t="easeIn"></option>
+                <option value="out" data-t="easeOut"></option>
+                <option value="inout" data-t="easeInOut"></option>
+              </select>
+            </label>
+            <span class="muted small" data-t="moveKey"></span>
+            <div class="row tight">
+              <button id="keyLeft" class="ghost small" type="button" data-t="oneBack"></button>
+              <button id="keyRight" class="ghost small" type="button" data-t="oneFwd"></button>
+              <button id="delKeyBtn" class="danger small" type="button" data-t="delete"></button>
+            </div>
+          </div>
+        </details>
+        <details id="markSec" hidden>
+          <summary data-t="markers"></summary>
+          <p class="muted small" data-t="markerHint"></p>
+          <div class="row tight">
+            <button id="markModeBtn" class="small" type="button" data-t="markShow"></button>
+            <button id="markTrackBtn" class="ghost small" type="button" data-t="markTrack"></button>
+          </div>
+          <div class="row tight">
+            <button id="markApplyBtn" class="ghost small" type="button" data-t="markApply"></button>
+            <button id="markResetBtn" class="danger small" type="button" data-t="markReset"></button>
+          </div>
+          <p id="markInfo" class="muted small"></p>
+        </details>
+        <details id="lockSec">
+          <summary data-t="locks"></summary>
+          <p class="muted small" data-t="lockHint"></p>
+          <div class="row tight">
+            <select id="lockPart"></select>
+            <button id="lockBtn" class="small" type="button" data-t="lockFrom"></button>
+          </div>
+          <div id="lockList" class="lock-list"></div>
+        </details>
       </details>
     </section>
 

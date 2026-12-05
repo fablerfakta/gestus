@@ -487,6 +487,7 @@ async function openTake(take) {
   el.sideInfo.textContent = take.twoCam ? `✓ ${t('sideOn')}${take.camAngle ? ` · ${take.camAngle}°` : ''}` : t('addSideHint');
   el.takePanel.hidden = false;
   el.editPanel.hidden = false;
+  $('#animSec').open = false; // folded until you open it
   requestAnimationFrame(() => timeline.resize());
   el.lockSec.hidden = !rigged;
   el.figWrap.hidden = !rigged;
