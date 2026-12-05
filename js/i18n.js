@@ -65,7 +65,7 @@ export const TEXT = {
     key: 'Nyckelposition', ease: 'Easing fram till hit', easeLinear: 'Linjär', easeIn: 'Ease in', easeOut: 'Ease out', easeInOut: 'Ease in-out',
     joints: 'Leder och keyframes', jointHint: 'Välj en led och vrid den med reglagen. Ändringen blir en keyframe på den här framen och tonas mjukt in och ut.',
     joint: 'Led', falloff: 'Falloff (frames)', prevKey: '◀ Keyframe', nextKey: 'Keyframe ▶', delKeyHere: 'Ta bort keyframe',
-    locks: 'IK-lås för händer och fötter', lockHint: 'Spola till där låset ska börja, tryck Lås från här, spola till slutet och tryck Lås till här. Handen eller foten står då still under tiden.',
+    locks: 'Lås händer och fötter', lockHint: 'Spola till där låset ska börja, tryck Lås från här, spola till slutet och tryck Lås till här. Handen eller foten står då still under tiden.',
     lockFrom: 'Lås från här', lockTo: 'Lås till här',
     treadmill: 'Treadmill/gåband (gör om gång på band till gång framåt)', beltSpeed: 'Bandets hastighet km/h (tomt = mät automatiskt)', measured: 'Uppmätt',
     keepTake: 'Vill du behålla tagningen?', save: 'Spara', discard: 'Släng',
@@ -119,7 +119,7 @@ export const TEXT = {
       + '<li><b>Fast eller squash &amp; stretch.</b> Fast håller armar och ben lika långa. Squash &amp; stretch låter dem töjas och tryckas ihop – bra för tecknad, överdriven rörelse.</li>'
       + '<li><b>Flytta hela kroppen</b> genom att välja höften och dra, eller med reglagen Sida, Höjd och Djup.</li>'
       + '<li><b>Ändra timingen</b> under Nyckelpositioner. Sätt + Nyckelposition på viktiga ögonblick, t.ex. där kastet släpps, och dra dem i tidslinjen: rörelsen mellan dem sträcks ut eller trycks ihop. Välj Easing (ease in, ease out) för mjuk start och inbromsning, Hold för en paus, och trimma början och slutet.</li>'
-      + '<li><b>IK-lås för händer och fötter</b> när de ska stå still, t.ex. en hand mot ett bord eller en fot i marken.</li>'
+      + '<li><b>Lås händer och fötter</b> när de ska stå still, t.ex. en hand mot ett bord eller en fot i marken.</li>'
       + '<li><b>Ge figuren ett redskap.</b> Under Redskap i tagningens inställningar väljer du stav, svärd, golfklubba, slagträ eller racket och vilken hand som håller det. Dra i redskapets spets för att vinkla det.</li>'
       + '<li><b>Figur:</b> Streckgubbe är den vanliga riggen. Detaljerad visar en figur med kropp och huvud. <b>Din egen figur:</b> ladda in en riggad GLB, t.ex. från Tripo, Meshy eller Mixamo, under ☰ → Inställningar → Din figur. Rörelsen läggs då direkt på figurens egen rigg, och du drar i figurens leder precis som i skelettet.</li>'
       + '<li><b>Ångra</b> med ↶ om något blev fel.</li>'
@@ -213,7 +213,7 @@ export const TEXT = {
     key: 'Key', ease: 'Easing into this key', easeLinear: 'Linear', easeIn: 'Ease in', easeOut: 'Ease out', easeInOut: 'Ease in-out',
     joints: 'Joints and keyframes', jointHint: 'Pick a joint and rotate it with the sliders. The change becomes a keyframe on this frame and blends smoothly in and out.',
     joint: 'Joint', falloff: 'Falloff (frames)', prevKey: '◀ Keyframe', nextKey: 'Key ▶', delKeyHere: 'Delete key',
-    locks: 'IK locks for hands and feet', lockHint: 'Scrub to where the lock should start, tap Lock from here, scrub to the end and tap Lock until here. The hand or foot then stays still.',
+    locks: 'Lock hands and feet', lockHint: 'Scrub to where the lock should start, tap Lock from here, scrub to the end and tap Lock until here. The hand or foot then stays still.',
     lockFrom: 'Lock from here', lockTo: 'Lock until here',
     treadmill: 'Treadmill (turn walking on a belt into walking forward)', beltSpeed: 'Belt speed km/h (empty = measure automatically)', measured: 'Measured',
     keepTake: 'Keep this take?', save: 'Save', discard: 'Discard',
@@ -267,7 +267,7 @@ export const TEXT = {
       + '<li><b>Fixed or squash &amp; stretch.</b> Fixed keeps arms and legs the same length. Squash &amp; stretch lets them stretch and squash – great for cartoony, exaggerated motion.</li>'
       + '<li><b>Move the whole body</b> by picking the hips and dragging, or with the Side, Height and Depth sliders.</li>'
       + '<li><b>Change the timing</b> under Key positions. Add + Key position at important moments, e.g. where the throw is released, and drag them in the timeline: the motion between them is stretched or squeezed. Pick an Easing (ease in, ease out) for soft starts and stops, Hold for a pause, and trim the start and end.</li>'
-      + '<li><b>IK locks for hands and feet</b> when they should stay put, e.g. a hand on a table or a foot on the ground.</li>'
+      + '<li><b>Lock hands and feet</b> when they should stay put, e.g. a hand on a table or a foot on the ground.</li>'
       + '<li><b>Give the character a prop.</b> Under Prop in the take settings, pick a staff, sword, golf club, bat or racket and which hand holds it. Drag the tip of the prop to angle it.</li>'
       + '<li><b>Figure:</b> Stick figure is the normal rig. Detailed shows a figure with a body and head. <b>Your own character:</b> load a rigged GLB, e.g. from Tripo, Meshy or Mixamo, under ☰ → Settings → Your character. The motion then goes straight onto the character\'s own rig, and you drag its joints just like the skeleton.</li>'
       + '<li><b>Undo</b> with ↶ if something went wrong.</li>'
