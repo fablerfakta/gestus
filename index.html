@@ -32,7 +32,14 @@
     <section id="stage" class="stage">
       <div id="intro" class="intro">
         <h2 data-t="introTitle"></h2>
-        <p data-t="introBody"></p>
+        <p class="intro-sub" data-t="introSub"></p>
+        <ol class="isteps">
+          <li><button type="button" class="istep" data-guide="gMocap"><span><span class="it" data-t="i1T"></span><span class="id" data-t="i1D"></span></span><i aria-hidden="true">›</i></button></li>
+          <li><button type="button" class="istep" data-guide="gAnim"><span><span class="it" data-t="i2T"></span><span class="id" data-t="i2D"></span></span><i aria-hidden="true">›</i></button></li>
+          <li><button type="button" class="istep" data-guide="gChar"><span><span class="it" data-t="i5T"></span><span class="id" data-t="i5D"></span></span><i aria-hidden="true">›</i></button></li>
+          <li><button type="button" class="istep" data-guide="gRoto"><span><span class="it" data-t="i3T"></span><span class="id" data-t="i3D"></span></span><i aria-hidden="true">›</i></button></li>
+          <li><button type="button" class="istep" data-guide="gExport"><span><span class="it" data-t="i4T"></span><span class="id" data-t="i4D"></span></span><i aria-hidden="true">›</i></button></li>
+        </ol>
       </div>
       <div id="cam" class="cam" hidden>
         <video id="video" playsinline muted></video>
@@ -383,6 +390,8 @@
       <div id="gMocap" class="sub guide-text" hidden data-t-html="gMocap"></div>
       <button class="hub-btn" type="button" aria-expanded="false" data-open="gAnim"><span data-t="gAnimT"></span><i>▾</i></button>
       <div id="gAnim" class="sub guide-text" hidden data-t-html="gAnim"></div>
+      <button class="hub-btn" type="button" aria-expanded="false" data-open="gChar"><span data-t="gCharT"></span><i>▾</i></button>
+      <div id="gChar" class="sub guide-text" hidden data-t-html="gChar"></div>
       <button class="hub-btn" type="button" aria-expanded="false" data-open="gRoto"><span data-t="gRotoT"></span><i>▾</i></button>
       <div id="gRoto" class="sub guide-text" hidden data-t-html="gRoto"></div>
       <button class="hub-btn" type="button" aria-expanded="false" data-open="gExport"><span data-t="gExportT"></span><i>▾</i></button>
@@ -406,8 +415,6 @@
         </ol>
         <a class="button ghost" href="blender/gestus_face_import.py" download data-t="downloadBlender"></a>
       </div>
-      <button class="hub-btn" type="button" aria-expanded="false" data-open="gChar"><span data-t="gCharT"></span><i>▾</i></button>
-      <div id="gChar" class="sub guide-text" hidden data-t-html="gChar"></div>
     </section>
 
     <section class="panel feedback">

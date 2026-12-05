@@ -736,6 +736,16 @@ function openMenu(on) {
   document.body.classList.toggle('menu-open', on);
 }
 el.menuBtn.onclick = () => openMenu(true);
+// the start screen's steps open that guide in the menu
+document.querySelectorAll('.istep').forEach((b) => {
+  b.onclick = () => {
+    const id = b.dataset.guide, p = document.getElementById(id), hb = document.querySelector(`#menu [data-open="${id}"]`);
+    document.querySelectorAll('#menu [data-open]').forEach((o) => { const q2 = document.getElementById(o.dataset.open); if (q2 && q2 !== p && q2.classList.contains('guide-text')) { q2.hidden = true; o.setAttribute('aria-expanded', 'false'); } });
+    p.hidden = false; hb?.setAttribute('aria-expanded', 'true');
+    openMenu(true);
+    requestAnimationFrame(() => hb?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  };
+});
 $('#settingsToggle').onclick = () => {
   const b = $('#settingsToggle'), body = $('#settingsBody');
   body.hidden = !body.hidden; b.setAttribute('aria-expanded', String(!body.hidden));

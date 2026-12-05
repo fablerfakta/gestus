@@ -2,6 +2,12 @@
 export const TEXT = {
   sv: {
     tagline: 'Expressive motion capture in your pocket',
+    introSub: 'Fem korta guider – tryck på ett steg för att läsa mer.',
+    i1T: 'Spela in motion capture', i1D: 'Kroppen med händer, eller ansiktet – med telefonens kamera.',
+    i2T: 'Animera det du har spelat in', i2D: 'Rätta leder, sätt keyframes och ändra timingen.',
+    i3T: 'Rotoskopera', i3D: 'Lägg riggen över en egen film eller en importerad video.',
+    i4T: 'Få in rörelsen i Unity och Blender', i4D: 'Exportera som JSON, BVH, CSV eller GLB.',
+    i5T: 'Din egen figur', i5D: 'Riggar från Tripo, Meshy och Mixamo.',
     introTitle: 'Fånga en rörelse',
     introBody: 'Välj läge: kroppen – med händer och fingrar – eller ansiktet. Ställ telefonen stadigt så att det du vill fånga syns och tryck på Spela in. Allt räknas ut i telefonen – ingen video lämnar enheten.',
     camOn: 'Starta kamera', camOff: 'Stäng kamera', flip: 'Vänd kamera',
@@ -77,7 +83,7 @@ export const TEXT = {
     rootScale: 'Root motion', rootScaleHint: '100 % = figuren förflyttar sig lika långt som du, skalat efter figurens storlek. 0 % = in place: figuren står kvar på samma ställe.',
     boneMapping: 'Bone mapping (retargeting)', boneMappingHint: 'Vilket ben i figurens rigg som följer varje led. Appen väljer själv utifrån namnen – ändra här om något blev fel. Röda leder saknar ben.',
     mapReset: 'Återställ automatisk bone mapping', mapNone: '— inget ben —',
-    gCharT: '5. Din egen figur – riggar från Tripo, Meshy och Mixamo',
+    gCharT: 'Din egen figur – riggar från Tripo, Meshy och Mixamo',
     gChar: '<p>Du kan ladda in en egen <b>riggad</b> figur och göra mocap och animation direkt på den. Rörelsen läggs på figurens egen rigg (retargeting), så det du ser är exakt det du exporterar.</p><ol>'
       + '<li><b>Gör figuren</b> i t.ex. Tripo, Meshy eller Mixamo och låt den auto-riggas. Exportera som <b>GLB</b>. Figuren bör stå i T-pose eller A-pose och ha ett vanligt humanoid-skelett.</li>'
       + '<li><b>Ladda in den:</b> ☰ → Inställningar → Importerad rigg → Ladda in figur (GLB). Appen visar hur många av de 17 huvudlederna den hittade. Figuren sparas i telefonen och finns kvar nästa gång.</li>'
@@ -97,7 +103,7 @@ export const TEXT = {
     charLoaded: 'Figuren är inladdad', charFound: 'leder hittade', charNone: 'Ingen figur inladdad.', charFail: 'Kunde inte läsa figuren. Är det en riggad GLB-fil?', charNoRig: 'Hittade ingen rigg i filen – figuren behöver ett skelett.',
     exportGlb: 'Exportera GLB (din figur)', noWebgl: 'Telefonen kan inte visa 3D-figurer (WebGL2 saknas).',
     guideTitle: 'Så gör du',
-    guideIntro: 'Fem korta guider: spela in en rörelse, animera den, rotoskopera en film, få in rörelsen i Unity och Blender, och använda din egen figur.',
+    guideIntro: 'Fem korta guider: spela in en rörelse, animera den, använda din egen figur, rotoskopera en film och få in rörelsen i Unity och Blender.',
     gMocap: '<p><b>Motion capture</b> betyder att kameran ser hur du rör dig och gör om det till en rigg – ett digitalt skelett som en figur i Unity eller Blender kan följa.</p><ol>'
       + '<li><b>Välj läge</b> med ikonerna: kropp eller ansikte. Kroppen följer även händer och fingrar. Vill du bara se hur det fungerar först? Tryck Prova exempel.</li>'
       + '<li><b>Ställ telefonerna stadigt</b>, gärna lutade mot något. För hela kroppen behövs ungefär 2–3 meter avstånd så att du syns från huvud till fötter. Jämnt ljus och kläder som syns mot bakgrunden ger bäst resultat.'
@@ -129,7 +135,7 @@ export const TEXT = {
       + '<br><b>Synka:</b> spela upp och leta efter ett tydligt ögonblick, t.ex. en klapp eller en blinkning. Stega med ◀ 1 frame / 1 frame ▶ (eller 10 frames åt gången) tills ansiktet hamnar rätt. <i>Starta ansiktet här</i> lägger ansiktets början på den frame du står på.'
       + '<br>Ansiktet följer kroppens timing: trimma, Hold och ändrade nyckelpositioner flyttar ansiktet också. Ändringar du gör i Face-tagningen syns här nästa gång du öppnar Body-tagningen. Exportera ansiktet synkat med <i>Ansiktet → Unity</i> eller <i>Ansiktet → CSV (Blender)</i> – det får samma fps och antal frames som kroppen.</li>'
       + '<li><b>Ångra</b> med ↶ om något blev fel.</li>'
-      + '<li><b>Exportera</b> – se guide 4.</li></ol>'
+      + '<li><b>Exportera</b> – se guiden <i>Få in rörelsen i Unity och Blender</i>.</li></ol>'
       + '<p class="muted small">Animatörstips: sätt inte för många keyframes. Rätta de viktigaste poserna först och låt inspelningen sköta resten.</p>',
     gRoto: '<p><b>Rotoskopering</b> betyder att du lägger riggen över en film och ser till att den följer personen. Det fungerar precis likadant om du filmar själv i appen eller importerar en video.</p><ol>'
       + '<li><b>Öppna ☰ → Inställningar → Rotoskopering / import.</b></li>'
@@ -138,9 +144,9 @@ export const TEXT = {
       + '<li><b>Appen trackar filmen</b> och lägger riggen ovanpå. 🎞 tänder och släcker filmen bakom riggen.</li>'
       + '<li><b>Passa in.</b> Nyp och dra för att zooma och flytta så att riggen ligger över personen. 🔗 låser riggen mot filmen så att de zoomas tillsammans.</li>'
       + '<li><b>Sätt egna markörer</b> för bäst resultat. Under Markörer och tracking: tryck Visa markörer och dra dem till huvud, axlar, armbågar, händer, höfter, knän och fötter. Tryck Tracka härifrån så följer de filmen. Halkar en markör: spola dit, dra den rätt och tracka igen. Tryck sist Använd på riggen.</li>'
-      + '<li><b>Finjustera</b> enskilda leder i keyframes precis som i guide 2.</li></ol>'
+      + '<li><b>Finjustera</b> enskilda leder i keyframes precis som i guiden <i>Animera det du har spelat in</i>.</li></ol>'
       + '<p class="muted small">Hittar appen ingen person i filmen står riggen still, och du poserar den själv mot filmen frame för frame – klassisk rotoskopering.</p>',
-    gExportT: '4. Få in rörelsen i Unity och Blender',
+    gExportT: 'Få in rörelsen i Unity och Blender',
     gExportIntro: 'Exportknapparna finns längst ner i tagningens inställningar. Kropp (med händer och fingrar) och ansikte kan gå till Unity. Kroppen kan gå till Blender som BVH – även redskap. Har du laddat in en egen figur kan du exportera den som GLB med animationen i: Blender öppnar den direkt, och Unity läser den med Unitys gratispaket glTFast.',
     mBody: 'Body', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face',
     figStyle: 'Figur', styleDetailed: 'Detaljerad', styleStick: 'Streckgubbe',
@@ -150,12 +156,18 @@ export const TEXT = {
     maxLen: 'Max 60 sekunder – inspelningen stoppades.', maxImport: 'Bara de första 60 sekunderna av filmen används.',
     feedback: '✉ Hittat ett fel eller har en idé?', feedbackHint: 'Hittat ett fel eller har en idé? Mejla fablerfakta@proton.me.',
     kmDelete: 'Radera', kmCopy: 'Kopiera', kmPaste: 'Klistra in', copied: 'Posen är kopierad', pasted: 'Posen är inklistrad', frameBack: 'En frame bakåt', frameFwd: 'En frame framåt',
-    gMocapT: '1. Spela in motion capture',
-    gAnimT: '2. Animera det du har spelat in',
-    gRotoT: '3. Rotoskopera – egen film eller importerad video',
+    gMocapT: 'Spela in motion capture',
+    gAnimT: 'Animera det du har spelat in',
+    gRotoT: 'Rotoskopera – egen film eller importerad video',
   },
   en: {
     tagline: 'Expressive motion capture in your pocket',
+    introSub: 'Five short guides – tap a step to read more.',
+    i1T: 'Record motion capture', i1D: 'The body with hands, or the face – with your phone camera.',
+    i2T: 'Animate what you recorded', i2D: 'Fix joints, set keyframes and change the timing.',
+    i3T: 'Rotoscope', i3D: 'Put the rig over your own video or an imported one.',
+    i4T: 'Get the motion into Unity and Blender', i4D: 'Export as JSON, BVH, CSV or GLB.',
+    i5T: 'Your own character', i5D: 'Rigs from Tripo, Meshy and Mixamo.',
     introTitle: 'Capture a motion',
     introBody: 'Pick a mode: the body – with hands and fingers – or the face. Put your phone somewhere steady so what you want to capture is visible and tap Record. Everything is computed on the phone – no video leaves the device.',
     camOn: 'Start camera', camOff: 'Stop camera', flip: 'Flip camera',
@@ -231,7 +243,7 @@ export const TEXT = {
     rootScale: 'Root motion', rootScaleHint: '100 % = the character travels as far as you do, scaled to its size. 0 % = in place: the character stays on the spot.',
     boneMapping: 'Bone mapping (retargeting)', boneMappingHint: 'Which bone of the character\'s rig follows each joint. The app picks them from the names – change them here if something is wrong. Joints in red have no bone.',
     mapReset: 'Reset automatic bone mapping', mapNone: '— no bone —',
-    gCharT: '5. Your own character – rigs from Tripo, Meshy and Mixamo',
+    gCharT: 'Your own character – rigs from Tripo, Meshy and Mixamo',
     gChar: '<p>You can load your own <b>rigged</b> character and do mocap and animation straight on it. The motion goes onto the character\'s own rig (retargeting), so what you see is exactly what you export.</p><ol>'
       + '<li><b>Make the character</b> in e.g. Tripo, Meshy or Mixamo and let it auto-rig. Export it as <b>GLB</b>. It should stand in T-pose or A-pose and have a normal humanoid skeleton.</li>'
       + '<li><b>Load it:</b> ☰ → Settings → Imported rig → Load character (GLB). The app shows how many of the 17 main joints it found. The character is kept on the phone for next time.</li>'
@@ -251,7 +263,7 @@ export const TEXT = {
     charLoaded: 'Character loaded', charFound: 'joints found', charNone: 'No character loaded.', charFail: 'Could not read the character. Is it a rigged GLB file?', charNoRig: 'No rig found in the file – the character needs a skeleton.',
     exportGlb: 'Export GLB (your character)', noWebgl: 'This phone can\'t show 3D characters (no WebGL2).',
     guideTitle: 'How to',
-    guideIntro: 'Five short guides: record a motion, animate it, rotoscope a video, get the motion into Unity and Blender, and use your own character.',
+    guideIntro: 'Five short guides: record a motion, animate it, use your own character, rotoscope a video and get the motion into Unity and Blender.',
     gMocap: '<p><b>Motion capture</b> means the camera sees how you move and turns it into a rig – a digital skeleton that a character in Unity or Blender can follow.</p><ol>'
       + '<li><b>Choose a mode</b> with the icons: body or face. The body also follows the hands and fingers. Just want to see how it works first? Tap Try example.</li>'
       + '<li><b>Place the phones steadily</b>, ideally leaning against something. For the whole body you need about 2–3 metres so you are visible from head to feet. Even light and clothes that stand out from the background work best.'
@@ -283,7 +295,7 @@ export const TEXT = {
       + '<br><b>Sync:</b> play and look for a clear moment, like a clap or a blink. Step with ◀ 1 frame / 1 frame ▶ (or 10 frames at a time) until the face lines up. <i>Start the face here</i> puts the start of the face on the frame you are on.'
       + '<br>The face follows the body\'s timing: trimming, Hold and moved key positions move the face too. Changes you make in the Face take show up here the next time you open the Body take. Export the face in sync with <i>Face → Unity</i> or <i>Face → CSV (Blender)</i> – it gets the same fps and frame count as the body.</li>'
       + '<li><b>Undo</b> with ↶ if something went wrong.</li>'
-      + '<li><b>Export</b> – see guide 4.</li></ol>'
+      + '<li><b>Export</b> – see the guide <i>Get the motion into Unity and Blender</i>.</li></ol>'
       + '<p class="muted small">Animator tip: don\'t set too many keyframes. Fix the most important poses first and let the recording handle the rest.</p>',
     gRoto: '<p><b>Rotoscoping</b> means laying the rig over a video and making it follow the person. It works exactly the same whether you film in the app or import a video.</p><ol>'
       + '<li><b>Open ☰ → Settings → Rotoscoping / import.</b></li>'
@@ -292,9 +304,9 @@ export const TEXT = {
       + '<li><b>The app tracks the video</b> and puts the rig on top. 🎞 shows and hides the video behind the rig.</li>'
       + '<li><b>Line it up.</b> Pinch and drag to zoom and move so the rig sits over the person. 🔗 locks the rig to the video so they zoom together.</li>'
       + '<li><b>Place your own markers</b> for the best result. Under Markers and tracking: tap Show markers and drag them to the head, shoulders, elbows, hands, hips, knees and feet. Tap Track from here and they follow the video. If a marker slips: scrub there, drag it right and track again. Finally tap Use on the rig.</li>'
-      + '<li><b>Fine-tune</b> single joints with keyframes just as in guide 2.</li></ol>'
+      + '<li><b>Fine-tune</b> single joints with keyframes just as in the guide <i>Animate what you recorded</i>.</li></ol>'
       + '<p class="muted small">If the app finds no person in the video, the rig stands still and you pose it yourself against the video frame by frame – classic rotoscoping.</p>',
-    gExportT: '4. Getting the motion into Unity and Blender',
+    gExportT: 'Getting the motion into Unity and Blender',
     gExportIntro: 'The export buttons are at the bottom of the take settings. Body (with hands and fingers) and face can go to Unity. The body can go to Blender as BVH – props too. If you loaded your own character you can export it as GLB with the animation in it: Blender opens it directly, and Unity reads it with Unity\'s free glTFast package.',
     mBody: 'Body', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face',
     figStyle: 'Figure', styleDetailed: 'Detailed', styleStick: 'Stick figure',
@@ -304,9 +316,9 @@ export const TEXT = {
     maxLen: 'Max 60 seconds – recording stopped.', maxImport: 'Only the first 60 seconds of the video are used.',
     feedback: '✉ Found a bug or have an idea?', feedbackHint: 'Found a bug or have an idea? Email fablerfakta@proton.me.',
     kmDelete: 'Delete', kmCopy: 'Copy', kmPaste: 'Paste', copied: 'Pose copied', pasted: 'Pose pasted', frameBack: 'One frame back', frameFwd: 'One frame forward',
-    gMocapT: '1. Record motion capture',
-    gAnimT: '2. Animate what you recorded',
-    gRotoT: '3. Rotoscope – your own video or an imported one',
+    gMocapT: 'Record motion capture',
+    gAnimT: 'Animate what you recorded',
+    gRotoT: 'Rotoscope – your own video or an imported one',
   },
 };
 
