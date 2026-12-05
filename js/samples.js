@@ -240,8 +240,8 @@ export function makeFaceShowRaw(fps = 30) {
     set(vals, 'eyeBlinkLeft', wink); set(vals, 'cheekSquintLeft', wink * 0.6);
     // 3. surprise
     const sur = bump(t, 3.1, 3.35, 3.9, 4.2);
-    set(vals, 'jawOpen', sur * 0.75); set(vals, 'browInnerUp', sur); both(vals, 'browOuterUp', sur * 0.9);
-    both(vals, 'eyeWide', sur * 0.8); set(vals, 'mouthFunnel', sur * 0.35);
+    set(vals, 'jawOpen', sur * 0.08); set(vals, 'browInnerUp', sur); both(vals, 'browOuterUp', sur * 0.9);
+    both(vals, 'eyeWide', sur * 0.8);
     // 4. anger
     const ang = bump(t, 4.3, 4.6, 5.1, 5.4);
     both(vals, 'browDown', ang); both(vals, 'noseSneer', ang * 0.6); both(vals, 'mouthPress', ang * 0.6);
