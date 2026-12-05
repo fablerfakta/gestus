@@ -670,7 +670,7 @@ async function showExample() {
     body: [makeThrowRaw, sv ? 'Exempel – kast' : 'Example – throw'],
     upper: [makeUpperRaw, sv ? 'Exempel – klappa, vinka, tummen upp' : 'Example – clap, wave, thumbs up'],
     hands: [makeHandSignsRaw, sv ? 'Exempel – spela i luften och forma ett hjärta' : 'Example – play in the air and make a heart'],
-    face: [makeFaceShowRaw, sv ? 'Exempel – blinka, le, förvånad, arg, skratta' : 'Example – wink, smile, surprise, anger, laugh'],
+    face: [makeFaceShowRaw, sv ? 'Exempel – blinka, le, förvånad, arg' : 'Example – wink, smile, surprise, anger'],
   }[state.mode];
   await createTake(ex[0](), ex[1]);
   state.current.example = true;

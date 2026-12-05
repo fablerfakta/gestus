@@ -350,35 +350,45 @@ export class Viewer {
     for (const it of items) it.draw();
   }
 
-  // stick figure head: an egg shape – rounder skull, narrower jaw, chin a little towards where the face looks
+  // stick figure head: a low-poly ball (octahedron, a little egg-shaped) that turns with the head
   _headEgg(baseW, tipW, R, hi) {
     const { ctx } = this;
-    const up3 = v.sub(tipW, baseW), H3 = v.len(up3) * 1.85;
-    const top = v.add(baseW, v.scale(up3, 1.65)), mid = v.add(baseW, v.scale(up3, 0.75));
-    const pb = this._project(v.add(baseW, v.scale(up3, -0.2))), pt = this._project(top), pc = this._project(mid);
-    const face = this._project(v.add(mid, v.scale(q.rotate(R, [0, 0, 1]), H3 * 0.3)));
-    const ux = pt[0] - pb[0], uy = pt[1] - pb[1], len = Math.hypot(ux, uy) || 1;
-    const ax = ux / len, ay = uy / len, nx = -ay, ny = ax; // along / across the head on screen
-    const w = H3 * 0.4 * this._scaleAt(mid);
-    // which way the face points across the screen (-1..1) pushes the jaw that way
-    const fx = ((face[0] - pc[0]) * nx + (face[1] - pc[1]) * ny) / (H3 * 0.3 * this._scaleAt(mid) || 1);
-    const P = (a, b) => [pb[0] + ax * a * len + nx * b, pb[1] + ay * a * len + ny * b];
-    const j = fx * w * 0.35;
-    return { z: pc[2] + 0.01, draw: () => {
-      ctx.beginPath();
-      const chin = P(0.04, j * 0.9);
-      ctx.moveTo(chin[0], chin[1]);
-      let c1 = P(0.05, j + w * 0.75), c2 = P(0.45, w * 1.05 + j * 0.3), e = P(0.62, w * 1.0);
-      ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], e[0], e[1]);
-      c1 = P(0.86, w * 0.95); c2 = P(1.0, w * 0.55); e = P(1.0, 0);
-      ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], e[0], e[1]);
-      c1 = P(1.0, -w * 0.55); c2 = P(0.86, -w * 0.95); e = P(0.62, -w * 1.0);
-      ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], e[0], e[1]);
-      c1 = P(0.45, -w * 1.05 + j * 0.3); c2 = P(0.05, j - w * 0.75);
-      ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], chin[0], chin[1]);
-      ctx.closePath();
-      ctx.fillStyle = hi ? '#3a3229' : '#1b1712'; ctx.fill();
-      ctx.strokeStyle = hi ? '#ffffff' : COLORS.C; ctx.lineWidth = (hi ? 4 : 3.2) * this.dpr; ctx.stroke();
+    const up = v.sub(tipW, baseW), L = v.len(up) * 2.1;
+    const at = (x, y, z) => v.add(baseW, q.rotate(R, [x * L, y * L, z * L]));
+    const V = [
+      at(0, 0.98, -0.02), // top
+      at(0, -0.06, 0.08), // chin
+      at(0, 0.46, 0.4), // front
+      at(0.38, 0.46, 0), // left
+      at(0, 0.46, -0.38), // back
+      at(-0.38, 0.46, 0), // right
+    ];
+    const F = [[0, 2, 3], [0, 3, 4], [0, 4, 5], [0, 5, 2], [1, 3, 2], [1, 4, 3], [1, 5, 4], [1, 2, 5]];
+    const P = V.map((p) => this._project(p));
+    const center = at(0, 0.4, 0), cz = this._project(center)[2];
+    const light = v.norm([-0.5, 0.6, 0.65]);
+    const eye = this.viewAxis();
+    const faces = [];
+    for (const f of F) {
+      const [a, b, c] = f.map((i) => V[i]);
+      let n = v.norm(v.cross(v.sub(b, a), v.sub(c, a)));
+      const mid = v.scale(v.add(v.add(a, b), c), 1 / 3);
+      if (v.dot(n, v.sub(mid, center)) < 0) n = v.scale(n, -1);
+      if (v.dot(n, eye) <= 0.02) continue; // faces turned away
+      const d = Math.max(0, v.dot(n, light));
+      faces.push({ pts: f.map((i) => P[i]), z: f.reduce((s, i) => s + P[i][2], 0) / 3, d });
+    }
+    faces.sort((a, b) => a.z - b.z);
+    return { z: cz + 0.01, draw: () => {
+      ctx.lineJoin = 'round';
+      for (const fc of faces) {
+        const k = 0.5 + 0.5 * fc.d;
+        const base = hi ? [255, 255, 255] : [239, 232, 220];
+        ctx.fillStyle = `rgb(${base.map((c) => Math.round(c * k)).join(',')})`;
+        ctx.beginPath(); fc.pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#1b1712'; ctx.lineWidth = 1.6 * this.dpr; ctx.stroke();
+      }
     } };
   }
 

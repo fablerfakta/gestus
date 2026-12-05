@@ -221,9 +221,9 @@ export function makeHandSignsRaw(fps = 30) {
   return { ...raw, hands: Float32Array.from(raw.hands), handsPresent: Float32Array.from(raw.handsPresent), handPos };
 }
 
-// ---------- Face Mode: wink, smile, surprise, anger, laugh ----------
+// ---------- Face Mode: wink, smile, surprise, anger ----------
 export function makeFaceShowRaw(fps = 30) {
-  const seconds = 7;
+  const seconds = 5.8;
   const raw = newFaceRaw();
   const NF = FACE_NAMES.length;
   const bump = (t, a, b, c, d) => Math.min(1, Math.max(0, Math.min((t - a) / (b - a), (d - t) / (d - c))));
@@ -233,7 +233,7 @@ export function makeFaceShowRaw(fps = 30) {
     const t = i / fps;
     const vals = new Float32Array(NF);
     // natural blinks
-    const blink = Math.max(bump(t, 0.35, 0.42, 0.46, 0.53), bump(t, 2.9, 2.97, 3.01, 3.08), bump(t, 6.3, 6.37, 6.41, 6.48));
+    const blink = Math.max(bump(t, 0.35, 0.42, 0.46, 0.53), bump(t, 2.9, 2.97, 3.01, 3.08), bump(t, 5.55, 5.62, 5.66, 5.73));
     both(vals, 'eyeBlink', blink);
     // 1. wink (left eye) with a half smile
     const wink = bump(t, 0.8, 1.0, 1.35, 1.55);
@@ -250,16 +250,11 @@ export function makeFaceShowRaw(fps = 30) {
     const ang = bump(t, 4.3, 4.6, 5.1, 5.4);
     both(vals, 'browDown', ang); both(vals, 'noseSneer', ang * 0.6); both(vals, 'mouthPress', ang * 0.6);
     both(vals, 'mouthFrown', ang * 0.5); both(vals, 'eyeSquint', ang * 0.5);
-    // 5. laugh
-    const laugh = bump(t, 5.5, 5.8, 6.5, 6.9);
-    const ha = laugh * (0.55 + 0.45 * Math.sin(t * 24));
-    set(vals, 'jawOpen', ha * 0.6); both(vals, 'mouthSmile', laugh); both(vals, 'cheekSquint', laugh * 0.8);
-    both(vals, 'eyeSquint', laugh * 0.7); set(vals, 'browInnerUp', laugh * 0.3);
     // eyes look around a little
     const look = Math.sin(t * 1.3) * 0.5;
     set(vals, 'eyeLookOutLeft', Math.max(0, look)); set(vals, 'eyeLookInRight', Math.max(0, look));
     set(vals, 'eyeLookInLeft', Math.max(0, -look)); set(vals, 'eyeLookOutRight', Math.max(0, -look));
-    const head = q.mul(q.mul(q.axisAngle([0, 1, 0], 0.2 * Math.sin(t * 0.9)), q.axisAngle([1, 0, 0], -0.12 * laugh + 0.1 * ang)), q.axisAngle([0, 0, 1], 0.12 * wink));
+    const head = q.mul(q.mul(q.axisAngle([0, 1, 0], 0.2 * Math.sin(t * 0.9)), q.axisAngle([1, 0, 0], 0.1 * ang)), q.axisAngle([0, 0, 1], 0.12 * wink));
     pushFaceSample(raw, t * 1000, { vals, head });
   }
   return packFaceRaw(raw);
