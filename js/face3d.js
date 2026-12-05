@@ -107,14 +107,14 @@ function shape(V) {
 }
 
 const LIGHT = norm([-0.65, 0.45, 0.62]);
-const LIT = [214, 212, 206], DARK = [52, 64, 98];
+const LIT = [138, 160, 200], DARK = [26, 36, 68];
 function tone(n, kind) {
   let d = Math.max(0, dot(n, LIGHT));
   d = Math.round(d * 4) / 4; // few flat tones, like a plaster study
   let c = [0, 1, 2].map((i) => Math.round(DARK[i] + (LIT[i] - DARK[i]) * d));
-  if (kind === 'lip') c = c.map((v, i) => Math.round(v * [0.92, 0.86, 0.86][i]));
-  if (kind === 'mouth') c = [34, 26, 28];
-  if (kind === 'eyeball') c = [0, 1, 2].map((i) => Math.round(150 + (LIT[i] - 150) * (0.55 + 0.45 * d)));
+  if (kind === 'lip') c = c.map((v, i) => Math.round(v * [1.0, 0.8, 0.86][i]));
+  if (kind === 'mouth') c = [14, 14, 26];
+  if (kind === 'eyeball') c = [0, 1, 2].map((i) => Math.round(DARK[i] + (LIT[i] + 30 - DARK[i]) * (0.55 + 0.45 * d)));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
 
@@ -154,7 +154,8 @@ export function drawPlanarHead(ctx, W, H, V, yawDeg, pitchDeg, rollDeg, look) {
   for (const p of polys) {
     ctx.beginPath(); p.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
     ctx.fillStyle = p.fill; ctx.fill();
-    ctx.strokeStyle = p.fill; ctx.lineWidth = 1; ctx.stroke(); // close hairline gaps
+    // edges between the planes
+    ctx.strokeStyle = 'rgba(8,12,28,0.75)'; ctx.lineWidth = Math.max(1, s * 0.006); ctx.stroke();
     if (p.kind === 'eyeball' && look) {
       // iris follows where the eyes look
       const [lx, ly] = look(p.side);
@@ -162,7 +163,7 @@ export function drawPlanarHead(ctx, W, H, V, yawDeg, pitchDeg, rollDeg, look) {
       const ex = (Math.min(...xs) + Math.max(...xs)) / 2, ey = (Math.min(...ys) + Math.max(...ys)) / 2;
       const w = Math.max(...xs) - Math.min(...xs);
       ctx.save(); ctx.clip();
-      ctx.fillStyle = 'rgba(52,62,90,0.7)';
+      ctx.fillStyle = 'rgba(12,18,40,0.8)';
       ctx.beginPath(); ctx.arc(ex + lx * w * 0.28, ey + ly * w * 0.18, w * 0.15, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
