@@ -1,3 +1,4 @@
+import { drawPlanarHead } from './face3d.js';
 // Gestus – face mode: ARKit-style blendshapes from MediaPipe Face Landmarker.
 import { smoothChannels } from './process.js';
 import { q } from './solver.js';
@@ -182,65 +183,12 @@ export class FaceViewer {
     if (!take) return;
     const f = Math.max(0, Math.min(this.frame | 0, take.frameCount - 1));
     const V = (name) => take.values[f * NF + FACE_INDEX[name]];
-    const [yaw, , roll] = headAngles(Array.from(take.head.subarray(f * 4, f * 4 + 4)));
-    const W = c.width, H = c.height, s = Math.min(W, H) / 2.6;
-    const cx = W / 2 + Math.sin(yaw * Math.PI / 180) * s * 0.35, cy = H * 0.5;
-
-    ctx.save();
-    ctx.translate(cx, cy); ctx.rotate(roll * Math.PI / 180);
-    const ink = '#1b1712';
-    // head
-    ctx.fillStyle = '#efe8dc';
-    ctx.beginPath(); ctx.ellipse(0, 0, s * 0.8, s, 0, 0, Math.PI * 2); ctx.fill();
-    const lw = Math.max(2, s * 0.035);
-    ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.strokeStyle = ink; ctx.fillStyle = ink;
-    const turn = Math.sin(yaw * Math.PI / 180) * s * 0.18;
-    // eyes: character's left eye is on the viewer's right
-    for (const side of ['Left', 'Right']) {
+    const [yaw, pitch, roll] = headAngles(Array.from(take.head.subarray(f * 4, f * 4 + 4)));
+    const look = (side) => {
       const sx = side === 'Left' ? 1 : -1;
-      const ex = sx * s * 0.32 + turn, ey = -s * 0.12;
-      const open = Math.max(0.05, 1 - V('eyeBlink' + side) * 1.05 + V('eyeWide' + side) * 0.4 - V('eyeSquint' + side) * 0.3);
-      const rx = s * 0.15, ry = s * 0.1 * open;
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.ellipse(ex, ey, rx, Math.max(1, ry), 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      if (open > 0.2) {
-        const lx = (V('eyeLookOut' + side) - V('eyeLookIn' + side)) * sx * rx * 0.55;
-        const ly = (V('eyeLookDown' + side) - V('eyeLookUp' + side)) * ry * 0.6;
-        ctx.fillStyle = ink;
-        ctx.beginPath(); ctx.arc(ex + lx, ey + ly, Math.min(ry, s * 0.055), 0, Math.PI * 2); ctx.fill();
-      }
-      // brow
-      const up = V('browInnerUp') * 0.6 + V('browOuterUp' + side) * 0.6 - V('browDown' + side) * 0.7;
-      const by = ey - s * 0.2 - up * s * 0.12;
-      ctx.beginPath();
-      ctx.moveTo(ex - sx * rx * 1.1, by + V('browDown' + side) * s * 0.06 - V('browInnerUp') * s * 0.06);
-      ctx.lineTo(ex + sx * rx * 1.1, by - V('browOuterUp' + side) * s * 0.05);
-      ctx.stroke();
-    }
-    // nose
-    ctx.beginPath(); ctx.moveTo(turn * 1.3, -s * 0.02); ctx.lineTo(turn * 1.3 - s * 0.05, s * 0.18); ctx.lineTo(turn * 1.3 + s * 0.03, s * 0.2); ctx.stroke();
-    // mouth
-    const jaw = V('jawOpen'), smileL = V('mouthSmileLeft'), smileR = V('mouthSmileRight');
-    const frownL = V('mouthFrownLeft'), frownR = V('mouthFrownRight');
-    const pucker = Math.max(V('mouthPucker'), V('mouthFunnel'));
-    const halfW = s * (0.26 + (smileL + smileR) * 0.06 + (V('mouthStretchLeft') + V('mouthStretchRight')) * 0.05 - pucker * 0.14);
-    const mx = turn + (V('mouthLeft') - V('mouthRight')) * s * 0.08, my = s * 0.45;
-    const lyL = my - (smileL - frownL) * s * 0.12, lyR = my - (smileR - frownR) * s * 0.12;
-    const open = jaw * s * 0.35;
-    ctx.fillStyle = '#6b2a22';
-    ctx.beginPath();
-    ctx.moveTo(mx + halfW, lyL);
-    ctx.quadraticCurveTo(mx, my - s * 0.02 - (smileL + smileR) * s * 0.02, mx - halfW, lyR);
-    ctx.quadraticCurveTo(mx, my + open + (smileL + smileR) * s * 0.06, mx + halfW, lyL);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // cheeks
-    ctx.fillStyle = 'rgba(229,88,79,0.25)';
-    for (const [side, sx] of [['Left', 1], ['Right', -1]]) {
-      const a = V('cheekSquint' + side) + V('cheekPuff') * 0.8;
-      if (a > 0.05) { ctx.beginPath(); ctx.arc(sx * s * 0.5 + turn, s * 0.25, s * 0.13 * (0.6 + a), 0, Math.PI * 2); ctx.fill(); }
-    }
-    ctx.restore();
-
+      return [(V('eyeLookOut' + side) - V('eyeLookIn' + side)) * sx, V('eyeLookDown' + side) - V('eyeLookUp' + side)];
+    };
+    drawPlanarHead(ctx, c.width, c.height, V, yaw, pitch, roll, look);
   }
 }
 

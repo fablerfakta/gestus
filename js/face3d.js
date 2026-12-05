@@ -1,0 +1,170 @@
+// Gestus – planar head (like a sculptor's planes-of-the-head study) driven by the 51 ARKit face values.
+// Flat-shaded polygons on a 2D canvas: x = the character's left (viewer's right), y = up, z = towards the viewer.
+
+// one half of the head (x >= 0); names without a side are on the middle line
+const MID = {
+  top: [0, 1.12, 0.05], fhTop: [0, 0.92, 0.52], glab: [0, 0.42, 0.74], bridge: [0, 0.2, 0.78], tip: [0, -0.1, 0.98],
+  nbase: [0, -0.2, 0.86], lipTop: [0, -0.29, 0.86], lipUpMid: [0, -0.385, 0.87], lipLoMid: [0, -0.395, 0.86], lipLoBot: [0, -0.5, 0.82],
+  chinTop: [0, -0.6, 0.79], chinBot: [0, -0.8, 0.7], chinUnder: [0, -0.9, 0.45], neckF: [0, -1.5, 0.32],
+  backTop: [0, 0.85, -0.62], back: [0, 0.15, -0.72], backLow: [0, -0.35, -0.52], neckB: [0, -1.5, -0.3],
+};
+const SIDE = {
+  crown: [0.46, 1.06, 0.02], fhSide: [0.44, 0.86, 0.46], temple1: [0.64, 0.7, 0.12], temple2: [0.66, 0.36, 0.2],
+  browIn: [0.13, 0.43, 0.72], browOut: [0.5, 0.42, 0.56], crease: [0.3, 0.35, 0.62],
+  eyeIn: [0.12, 0.24, 0.63], lidUp: [0.3, 0.3, 0.62], eyeOut: [0.47, 0.24, 0.53], lidLo: [0.3, 0.165, 0.61],
+  noseSide: [0.09, 0.18, 0.72], wing: [0.17, -0.12, 0.78], nostril: [0.1, -0.2, 0.82],
+  cheekHi: [0.48, 0.06, 0.56], cheekIn: [0.24, 0.06, 0.68], cheekLo: [0.4, -0.36, 0.56], zyg: [0.66, 0.06, 0.2],
+  lipPeak: [0.09, -0.29, 0.855], corner: [0.25, -0.395, 0.74], lipUpEdge: [0.11, -0.38, 0.85], lipLoEdge: [0.11, -0.4, 0.84], lipLoB: [0.13, -0.5, 0.8],
+  chinSide: [0.2, -0.78, 0.62], jawMid: [0.42, -0.64, 0.36], jawAng: [0.6, -0.38, 0.0],
+  ear1: [0.68, 0.26, 0.0], ear2: [0.88, 0.24, -0.1], ear3: [0.86, -0.15, -0.12], ear4: [0.68, -0.27, -0.04],
+  backSide: [0.55, 0.55, -0.5], backSideLow: [0.5, -0.05, -0.5], neckS: [0.36, -0.72, -0.2], neckSL: [0.34, -1.5, -0.05], neckSF: [0.3, -1.5, 0.22], neckFU: [0.2, -0.95, 0.3],
+};
+// polygons of one half: [vertex names, kind]
+const FACES = [
+  [['top', 'crown', 'fhSide', 'fhTop']], [['crown', 'temple1', 'fhSide']],
+  [['fhTop', 'fhSide', 'browOut', 'crease', 'browIn', 'glab']], [['fhSide', 'temple1', 'temple2', 'browOut']],
+  [['browIn', 'crease', 'eyeIn']], [['crease', 'browOut', 'eyeOut']],
+  [['glab', 'browIn', 'eyeIn', 'noseSide', 'bridge']],
+  [['eyeIn', 'lidLo', 'cheekIn', 'noseSide']], [['lidLo', 'eyeOut', 'cheekHi', 'cheekIn']],
+  [['browOut', 'temple2', 'zyg', 'cheekHi', 'eyeOut']],
+  [['bridge', 'noseSide', 'wing', 'tip']], [['tip', 'wing', 'nostril', 'nbase']],
+  [['noseSide', 'cheekIn', 'wing']], [['cheekIn', 'cheekHi', 'cheekLo', 'corner', 'wing']],
+  [['nbase', 'nostril', 'wing', 'corner', 'lipPeak', 'lipTop']],
+  [['lipTop', 'lipPeak', 'corner', 'lipUpEdge', 'lipUpMid'], 'lip'],
+  [['lipLoMid', 'lipLoEdge', 'corner', 'lipLoB', 'lipLoBot'], 'lip'],
+  [['lipLoBot', 'lipLoB', 'chinSide', 'chinBot', 'chinTop']],
+  [['corner', 'cheekLo', 'jawMid', 'chinSide', 'lipLoB']], [['cheekLo', 'cheekHi', 'zyg', 'jawAng', 'jawMid']],
+  [['chinBot', 'chinSide', 'jawMid', 'neckFU', 'chinUnder']], [['jawMid', 'jawAng', 'neckS', 'neckFU']],
+  [['chinUnder', 'neckFU', 'neckSF', 'neckF']], [['neckFU', 'neckS', 'neckSL', 'neckSF']],
+  [['temple1', 'backSide', 'ear2', 'ear1', 'temple2']], [['temple2', 'ear1', 'ear4', 'jawAng', 'zyg']],
+  [['ear4', 'ear3', 'backSideLow', 'neckS', 'jawAng']], [['ear2', 'backSide', 'backSideLow', 'ear3']],
+  [['ear1', 'ear2', 'ear3', 'ear4'], 'ear'],
+  [['crown', 'top', 'backTop', 'backSide']], [['crown', 'backSide', 'temple1']],
+  [['backTop', 'back', 'backSideLow', 'backSide']], [['back', 'backLow', 'neckS', 'backSideLow']], [['backLow', 'neckB', 'neckSL', 'neckS']],
+  [['lipUpMid', 'lipUpEdge', 'corner', 'lipLoEdge', 'lipLoMid'], 'mouth'],
+  [['eyeIn', 'lidUp0', 'eyeOut', 'lidLo'], 'eyeball'],
+  [['eyeIn', 'crease', 'eyeOut', 'lidUp'], 'lid'],
+];
+const JAW = new Set(['lipLoMid', 'lipLoBot', 'chinTop', 'chinBot', 'chinUnder', 'lipLoEdge', 'lipLoB', 'chinSide', 'jawMid']);
+const NECK = new Set(['neckF', 'neckB', 'neckS', 'neckSL', 'neckSF', 'neckFU']);
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+function rotX(p, a, c = [0, 0, 0]) { const y = p[1] - c[1], z = p[2] - c[2], s = Math.sin(a), k = Math.cos(a); return [p[0], c[1] + y * k - z * s, c[2] + y * s + z * k]; }
+function euler(p, yaw, pitch, roll) {
+  // roll (z), then pitch (x), then yaw (y)
+  let [x, y, z] = p;
+  let s = Math.sin(roll), c = Math.cos(roll); [x, y] = [x * c - y * s, x * s + y * c];
+  s = Math.sin(pitch); c = Math.cos(pitch); [y, z] = [y * c - z * s, y * s + z * c];
+  s = Math.sin(yaw); c = Math.cos(yaw); [x, z] = [x * c + z * s, -x * s + z * c];
+  return [x, y, z];
+}
+
+// vertex positions for one frame (V(name) gives an ARKit value 0..1)
+function shape(V) {
+  const P = {};
+  for (const [n, p] of Object.entries(MID)) P[n] = p.slice();
+  for (const [side, sx] of [['Left', 1], ['Right', -1]]) {
+    const L = (n) => V(n + side);
+    for (const [n, p] of Object.entries(SIDE)) {
+      let [x, y, z] = p;
+      const d = [0, 0, 0];
+      if (n === 'browIn') { d[1] += 0.09 * V('browInnerUp') - 0.06 * L('browDown'); d[0] -= 0.02 * L('browDown'); }
+      if (n === 'crease') { d[1] += 0.05 * V('browInnerUp') + 0.04 * L('browOuterUp') - 0.05 * L('browDown'); }
+      if (n === 'browOut') { d[1] += 0.09 * L('browOuterUp') - 0.05 * L('browDown'); }
+      if (n === 'lidUp') { d[1] += -0.135 * L('eyeBlink') + 0.04 * L('eyeWide') - 0.035 * L('eyeSquint'); d[2] += 0.01 * L('eyeBlink'); }
+      if (n === 'lidLo') { d[1] += 0.035 * L('eyeSquint') + 0.03 * L('cheekSquint'); }
+      if (n === 'cheekHi' || n === 'cheekIn') { d[1] += 0.04 * L('cheekSquint') + 0.03 * L('mouthSmile'); }
+      if (n === 'cheekLo' || n === 'cheekIn') { d[0] += 0.07 * V('cheekPuff'); d[2] += 0.05 * V('cheekPuff'); }
+      if (n === 'wing' || n === 'nostril') { d[1] += 0.04 * L('noseSneer'); }
+      if (n === 'corner') {
+        d[0] += 0.06 * L('mouthSmile') + 0.06 * L('mouthStretch') + 0.03 * L('mouthDimple') - 0.09 * Math.max(V('mouthPucker'), V('mouthFunnel'));
+        d[1] += 0.08 * L('mouthSmile') - 0.08 * L('mouthFrown') - 0.02 * L('mouthStretch');
+        d[2] += -0.04 * L('mouthSmile') + 0.04 * V('mouthPucker');
+      }
+      if (n === 'lipPeak' || n === 'lipUpEdge') { d[1] += 0.05 * L('mouthUpperUp'); d[2] += 0.05 * Math.max(V('mouthPucker'), V('mouthFunnel')); d[0] -= 0.03 * V('mouthPucker'); }
+      if (n === 'lipLoEdge' || n === 'lipLoB') { d[1] -= 0.05 * L('mouthLowerDown'); d[2] += 0.05 * Math.max(V('mouthPucker'), V('mouthFunnel')); d[0] -= 0.03 * V('mouthPucker'); }
+      x += sx * d[0]; y += d[1]; z += d[2];
+      P[n + side] = [sx * x, y, z];
+    }
+    P['lidUp0' + side] = [sx * SIDE.lidUp[0], SIDE.lidUp[1] + 0.02, SIDE.lidUp[2] - 0.02];
+  }
+  // the whole mouth slides left / right
+  const shift = 0.08 * (V('mouthLeft') - V('mouthRight'));
+  for (const n of Object.keys(P)) if (/^(corner|lip)/.test(n)) P[n][0] += shift;
+  // jaw: open, sideways, forward (lower lip and chin turn around the jaw hinge)
+  const open = V('jawOpen') * 0.42 - V('mouthClose') * 0.1;
+  const jx = 0.07 * (V('jawLeft') - V('jawRight')), jz = 0.05 * V('jawForward');
+  for (const n of Object.keys(P)) {
+    const base = n.replace(/(Left|Right)$/, '');
+    if (!JAW.has(base)) continue;
+    const r = rotX(P[n], Math.max(0, open), [0, -0.15, -0.15]);
+    P[n] = [r[0] + jx, r[1], r[2] + jz];
+  }
+  return P;
+}
+
+const LIGHT = norm([-0.65, 0.45, 0.62]);
+const LIT = [214, 212, 206], DARK = [52, 64, 98];
+function tone(n, kind) {
+  let d = Math.max(0, dot(n, LIGHT));
+  d = Math.round(d * 4) / 4; // few flat tones, like a plaster study
+  let c = [0, 1, 2].map((i) => Math.round(DARK[i] + (LIT[i] - DARK[i]) * d));
+  if (kind === 'lip') c = c.map((v, i) => Math.round(v * [0.92, 0.86, 0.86][i]));
+  if (kind === 'mouth') c = [34, 26, 28];
+  if (kind === 'eyeball') c = [0, 1, 2].map((i) => Math.round(150 + (LIT[i] - 150) * (0.55 + 0.45 * d)));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
+// draw the head for one frame. V(name) -> value, angles in degrees
+export function drawPlanarHead(ctx, W, H, V, yawDeg, pitchDeg, rollDeg, look) {
+  const P = shape(V);
+  const yaw = yawDeg * Math.PI / 180, pitch = pitchDeg * Math.PI / 180, roll = rollDeg * Math.PI / 180;
+  const s = Math.min(W / 2.6, H / 3.9);
+  const cx = W / 2, cy = H * 0.37;
+  const R = {};
+  for (const [n, p] of Object.entries(P)) {
+    const k = NECK.has(n.replace(/(Left|Right)$/, '')) ? 0.25 : 1;
+    R[n] = euler(p, yaw * k, pitch * k, roll * k);
+  }
+  const proj = (p) => { const f = 1 / (1 - p[2] * 0.09); return [cx + p[0] * s * f, cy - p[1] * s * f]; };
+  const polys = [];
+  for (const [names, kind] of FACES) {
+    for (const side of ['Left', 'Right']) {
+      const pts = names.map((n) => R[n] || R[n + side]);
+      if (pts.some((p) => !p)) continue;
+      const c = pts.reduce((a, p) => add(a, p), [0, 0, 0]).map((v) => v / pts.length);
+      let nrm = [0, 0, 0];
+      for (let i = 0; i < pts.length; i++) nrm = add(nrm, cross(sub(pts[i], c), sub(pts[(i + 1) % pts.length], c)));
+      nrm = norm(nrm);
+      const out = sub(c, euler([0, 0.05, -0.05], yaw, pitch, roll));
+      if (dot(nrm, out) < 0) nrm = nrm.map((v) => -v);
+      // eyes and lids sit just in front of their socket, the mouth just behind the lips
+      const bias = kind === 'lid' ? 0.04 : kind === 'eyeball' ? 0.03 : kind === 'mouth' ? -0.02 : kind === 'ear' ? 0.01 : 0;
+      if (kind !== 'eyeball' && kind !== 'mouth' && kind !== 'lid' && kind !== 'ear' && nrm[2] < -0.05) continue; // back faces
+      polys.push({ pts: pts.map(proj), z: c[2] + bias, fill: tone(nrm, kind), kind, side });
+      // a mid-line polygon only once
+      if (names.every((n) => MID[n])) break;
+    }
+  }
+  polys.sort((a, b) => a.z - b.z);
+  ctx.lineJoin = 'round';
+  for (const p of polys) {
+    ctx.beginPath(); p.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+    ctx.fillStyle = p.fill; ctx.fill();
+    ctx.strokeStyle = p.fill; ctx.lineWidth = 1; ctx.stroke(); // close hairline gaps
+    if (p.kind === 'eyeball' && look) {
+      // iris follows where the eyes look
+      const [lx, ly] = look(p.side);
+      const xs = p.pts.map((q) => q[0]), ys = p.pts.map((q) => q[1]);
+      const ex = (Math.min(...xs) + Math.max(...xs)) / 2, ey = (Math.min(...ys) + Math.max(...ys)) / 2;
+      const w = Math.max(...xs) - Math.min(...xs);
+      ctx.save(); ctx.clip();
+      ctx.fillStyle = 'rgba(52,62,90,0.7)';
+      ctx.beginPath(); ctx.arc(ex + lx * w * 0.28, ey + ly * w * 0.18, w * 0.15, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+}
