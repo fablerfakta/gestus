@@ -250,3 +250,4 @@ body.menu-open { overflow: hidden; }
 .bone-map .miss { color: var(--red); }
 .mapping { margin-top: 10px; }
 .mapping summary { font-weight: 600; cursor: pointer; }
+.tbtn svg { display: block; margin: auto; }
