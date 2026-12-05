@@ -75,7 +75,13 @@ export const TEXT = {
     gMocap: '<p><b>Motion capture</b> betyder att kameran ser hur du rör dig och gör om det till en rigg – ett digitalt skelett som en figur i Unity eller Blender kan följa.</p><ol>'
       + '<li><b>Välj läge</b> med ikonerna: kropp, överkropp, hand, ansikte eller fyrbent djur. Vill du bara se hur det fungerar först? Tryck Prova exempel.</li>'
       + '<li><b>Ställ telefonerna stadigt</b>, gärna lutade mot något. För hela kroppen behövs ungefär 2–3 meter avstånd så att du syns från huvud till fötter. Jämnt ljus och kläder som syns mot bakgrunden ger bäst resultat.'
-      + '<p class="note"><b>Två kameror ger bäst djup.</b> Med en kamera gissar appen hur långt fram eller bak armar och ben är. Har du två telefoner: ställ den ena framför dig och den andra från sidan, och filma samma rörelse samtidigt. Klappa gärna händerna en gång i början. Spela in med Gestus på den främre telefonen och öppna sedan tagningen och tryck <b>Lägg till andra kameran (sidovy)</b> och välj filmen från sidan. Appen synkar filmerna och tar djupet från sidovyn. Rörelser rakt mot kameran blir då lika säkra som rörelser i sidled.</p></li>'
+      + '<p class="note"><b>Två kameror ger bäst djup.</b> Med en kamera gissar appen hur långt fram eller bak armar och ben är. Med två telefoner ser den det på riktigt. Så här gör du:</p><ul class="note-list">'
+      + '<li><b>Vinkeln:</b> ställ den andra telefonen från sidan. Bäst är rät vinkel, 90 grader, som x- och z-axeln sett uppifrån. Får det inte plats går det bra snett också, t.ex. 45 eller 60 grader – appen räknar själv ut vinkeln mellan kamerorna och räknar rätt för den. Under ungefär 25 grader ser den andra kameran nästan inget djup.</li>'
+      + '<li><b>Vänster eller höger sida:</b> spelar ingen roll. Appen räknar själv ut vilken sida kameran står på.</li>'
+      + '<li><b>Höjd:</b> ställ båda kamerorna ungefär lika högt, gärna i höft- eller brösthöjd, och se till att hela kroppen syns i båda.</li>'
+      + '<li><b>Avstånd:</b> spelar ingen roll, och telefonerna behöver inte vara lika långt bort.</li>'
+      + '<li><b>Samtidigt:</b> båda måste filma samma rörelse samtidigt. Klappa gärna händerna en gång i början. Appen synkar filmerna själv, men de behöver överlappa.</li>'
+      + '<li><b>Sedan:</b> spela in med Gestus på den främre telefonen, öppna tagningen, tryck <b>Lägg till andra kameran (sidovy)</b> och välj filmen från den andra telefonen.</li></ul></li>'
       + '<li><b>Tryck Starta kamera</b> och vänta tills det står att kroppen, händerna eller ansiktet syns. Prickarna i bilden visar vad appen följer.</li>'
       + '<li><b>Tryck Spela in.</b> Under nedräkningen hinner du ställa dig på plats. Stå still en sekund, gör rörelsen och stå still igen. En tagning kan vara högst 60 sekunder.</li>'
       + '<li><b>Tryck Stoppa.</b> Appen räknar ut rörelsen och visar den på riggen.</li>'
@@ -112,8 +118,8 @@ export const TEXT = {
     animalType: 'Djur', cat: 'Katt', dog: 'Hund', horse: 'Häst', animalTake: 'Djur',
     figStyle: 'Figur', styleDetailed: 'Detaljerad', styleStick: 'Streckgubbe',
     prop: 'Redskap', propNone: 'Inget', propStick: 'Stav', propSword: 'Svärd', propGolf: 'Golfklubba', propBat: 'Slagträ', propRacket: 'Racket', propHand: 'I handen', rightHand: 'Höger', leftHand: 'Vänster',
-    addSide: 'Lägg till andra kameran (sidovy)', addSideHint: 'Har du filmat samma rörelse samtidigt med en andra telefon från sidan? Välj den filmen så tar appen djupet från den.',
-    sideAnalysing: 'Analyserar sidovyn', sideDone: 'Sidovyn är tillagd – djupet kommer nu från den andra kameran.', sideFail: 'Kunde inte synka sidovyn med tagningen. Filmade båda kamerorna samma rörelse samtidigt?', sideOn: 'Två kameror används',
+    addSide: 'Lägg till andra kameran (sidovy)', addSideHint: 'Har du filmat samma rörelse samtidigt med en andra telefon från sidan (helst 60–90°)? Välj den filmen så tar appen djupet från den.',
+    sideAnalysing: 'Analyserar sidovyn', sideDone: 'Sidovyn är tillagd. Kamerorna står ca {a}° från varandra, och djupet kommer nu från den andra kameran.', sideNarrow: 'Kamerorna står bara ca {a}° från varandra – då ser den andra kameran nästan inget djup. Ställ den mer från sidan, helst 60–90°.', sideFail: 'Kunde inte synka sidovyn med tagningen. Filmade båda kamerorna samma rörelse samtidigt?', sideOn: 'Två kameror används',
     animalCam: 'Fyrbent läge: filma djuret från sidan. Riggen läggs över filmen och du poserar den själv.', animalExample: 'Exempel – hund som går',
     maxLen: 'Max 60 sekunder – inspelningen stoppades.', maxImport: 'Bara de första 60 sekunderna av filmen används.',
     feedback: '✉ Skicka feedback', feedbackHint: 'Hittat ett fel eller har en idé? Mejla fablerfakta@proton.me.',
@@ -197,7 +203,13 @@ export const TEXT = {
     gMocap: '<p><b>Motion capture</b> means the camera sees how you move and turns it into a rig – a digital skeleton that a character in Unity or Blender can follow.</p><ol>'
       + '<li><b>Choose a mode</b> with the icons: body, upper body, hand, face or four-legged animal. Just want to see how it works first? Tap Try example.</li>'
       + '<li><b>Place the phones steadily</b>, ideally leaning against something. For the whole body you need about 2–3 metres so you are visible from head to feet. Even light and clothes that stand out from the background work best.'
-      + '<p class="note"><b>Two cameras give the best depth.</b> With one camera the app guesses how far forward or back arms and legs are. If you have two phones: put one in front of you and the other to the side, and film the same motion at the same time. A single clap at the start helps. Record with Gestus on the front phone, then open the take, tap <b>Add second camera (side view)</b> and pick the side video. The app syncs the videos and takes the depth from the side view, so motion straight towards the camera becomes as reliable as sideways motion.</p></li>'
+      + '<p class="note"><b>Two cameras give the best depth.</b> With one camera the app guesses how far forward or back arms and legs are. With two phones it actually sees it. Here is how:</p><ul class="note-list">'
+      + '<li><b>Angle:</b> put the second phone to the side. A right angle, 90 degrees, is best – like the x and z axes seen from above. If there is no room, an angle like 45 or 60 degrees works too – the app works out the angle between the cameras itself and calculates for it. Below about 25 degrees the second camera sees almost no depth.</li>'
+      + '<li><b>Left or right side:</b> doesn\'t matter. The app works out which side the camera is on.</li>'
+      + '<li><b>Height:</b> put both cameras at about the same height, ideally hip or chest height, and make sure the whole body is visible in both.</li>'
+      + '<li><b>Distance:</b> doesn\'t matter, and the phones don\'t have to be equally far away.</li>'
+      + '<li><b>At the same time:</b> both must film the same motion at the same time. A single clap at the start helps. The app syncs the videos itself, but they need to overlap.</li>'
+      + '<li><b>Then:</b> record with Gestus on the front phone, open the take, tap <b>Add second camera (side view)</b> and pick the video from the other phone.</li></ul></li>'
       + '<li><b>Tap Start camera</b> and wait until it says the body, hands or face is visible. The dots in the picture show what the app follows.</li>'
       + '<li><b>Tap Record.</b> The countdown gives you time to get in place. Stand still for a second, do the motion and stand still again. A take can be at most 60 seconds.</li>'
       + '<li><b>Tap Stop.</b> The app works out the motion and shows it on the rig.</li>'
@@ -234,8 +246,8 @@ export const TEXT = {
     animalType: 'Animal', cat: 'Cat', dog: 'Dog', horse: 'Horse', animalTake: 'Animal',
     figStyle: 'Figure', styleDetailed: 'Detailed', styleStick: 'Stick figure',
     prop: 'Prop', propNone: 'None', propStick: 'Staff', propSword: 'Sword', propGolf: 'Golf club', propBat: 'Bat', propRacket: 'Racket', propHand: 'In hand', rightHand: 'Right', leftHand: 'Left',
-    addSide: 'Add second camera (side view)', addSideHint: 'Filmed the same motion at the same time with a second phone from the side? Pick that video and the app takes the depth from it.',
-    sideAnalysing: 'Analysing side view', sideDone: 'Side view added – the depth now comes from the second camera.', sideFail: 'Could not sync the side view with the take. Did both cameras film the same motion at the same time?', sideOn: 'Two cameras in use',
+    addSide: 'Add second camera (side view)', addSideHint: 'Filmed the same motion at the same time with a second phone from the side (ideally 60–90°)? Pick that video and the app takes the depth from it.',
+    sideAnalysing: 'Analysing side view', sideDone: 'Side view added. The cameras are about {a}° apart, and the depth now comes from the second camera.', sideNarrow: 'The cameras are only about {a}° apart – the second camera then sees almost no depth. Put it more to the side, ideally 60–90°.', sideFail: 'Could not sync the side view with the take. Did both cameras film the same motion at the same time?', sideOn: 'Two cameras in use',
     animalCam: 'Four-legged mode: film the animal from the side. The rig is laid over the video and you pose it yourself.', animalExample: 'Example – walking dog',
     maxLen: 'Max 60 seconds – recording stopped.', maxImport: 'Only the first 60 seconds of the video are used.',
     feedback: '✉ Send feedback', feedbackHint: 'Found a bug or have an idea? Email fablerfakta@proton.me.',

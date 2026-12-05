@@ -488,7 +488,7 @@ async function openTake(take) {
   el.propWrap.hidden = !(k === 'body' || k === 'upper');
   el.propSel.value = take.prop?.kind || ''; el.propHand.value = take.prop?.hand || 'R'; el.propHand.disabled = !take.prop;
   el.sideWrap.hidden = k !== 'body' || !!take.flat;
-  el.sideInfo.textContent = take.twoCam ? `✓ ${t('sideOn')}` : t('addSideHint');
+  el.sideInfo.textContent = take.twoCam ? `✓ ${t('sideOn')}${take.camAngle ? ` · ${take.camAngle}°` : ''}` : t('addSideHint');
   el.smooth.closest('.field').hidden = k === 'animal';
   el.takePanel.hidden = false;
   el.editPanel.hidden = false;
@@ -1009,13 +1009,15 @@ el.sideIn.onchange = async () => {
   const front = c.rawFront || c.raw;
   const m = mergeSideView(front, side);
   if (!m) { toast(t('sideFail'), 6000); return; }
+  if (m.tooNarrow) { toast(t('sideNarrow').replace('{a}', Math.round(m.angle)), 7000); return; }
   pushUndo();
   c.rawFront = front;
   c.raw = { ...front, world: m.world };
   c.twoCam = true;
-  el.sideInfo.textContent = `✓ ${t('sideOn')}`;
+  c.camAngle = Math.round(m.angle);
+  el.sideInfo.textContent = `✓ ${t('sideOn')} · ${c.camAngle}°`;
   rebuild(); persist();
-  toast(t('sideDone'), 4000);
+  toast(t('sideDone').replace('{a}', Math.round(m.angle)), 5000);
 };
 function lastAnimal() { try { return localStorage.getItem('gestus.animal') || 'dog'; } catch { return 'dog'; } }
 el.animalSel.onchange = () => {

@@ -1,7 +1,7 @@
 // Gestus – four-legged rig (cat, dog, horse) for rotoscoping animals.
 // Animals can't be tracked by the camera models, so the rig is posed by hand over the video
 // (drag joints, keyframes, timing) and exported as BVH.
-import { makeSkel, q, v, fk } from './solver.js';
+import { makeSkel, q, v, fk, twoBoneIK } from './solver.js';
 
 const BONES = [
   ['Hips', null],
@@ -95,23 +95,25 @@ export function solveAnimal(kind, frameCount, fps, { walk = false } = {}) {
   const offsets = offsetsFor(a), ends = endsFor(a);
   const world = [], roots = [];
   const I = skel.index;
+  // walk: footfalls in Muybridge's order (hind, then the fore on the same side, a quarter stride apart),
+  // each paw planted on the floor while it carries the body and lifted forward in an arc in between
+  const restW = BONES.map((_, i) => (i === 0 ? FACE_RIGHT : null));
+  BONES.forEach(([, p], i) => { if (p) restW[i] = restW[I[p]]; });
+  const root0 = q.rotate(FACE_RIGHT, offsets.Hips);
+  const rest = fk(restW, { ...offsets, Hips: [0, 0, 0] }, root0, null, skel);
+  const legLen = 0.75 * a.t + 0.8 * a.sh + a.m;
+  const S = legLen * 0.55, H = legLen * 0.14, DUTY = 0.65;
+  const LEGS = [
+    { chain: RIG.chains.RH, foot: 0, flex: 'RightHock', flexDeg: -25 },
+    { chain: RIG.chains.RF, foot: 0.25, flex: 'RightPastern', flexDeg: 70 },
+    { chain: RIG.chains.LH, foot: 0.5, flex: 'LeftHock', flexDeg: -25 },
+    { chain: RIG.chains.LF, foot: 0.75, flex: 'LeftPastern', flexDeg: 70 },
+  ];
+  const ease = (u) => u * u * (3 - 2 * u);
   for (let f = 0; f < frameCount; f++) {
     const local = {};
+    const t = (f / fps) * 2 * Math.PI;
     if (walk) {
-      const ph = (f / fps) * (kind === 'horse' ? 0.9 : 1.3);
-      const leg = (off) => ph + off - Math.floor(ph + off);
-      for (const [side, hOff, fOff] of [['Left', 0, 0.25], ['Right', 0.5, 0.75]]) {
-        const h = leg(hOff), fr = leg(fOff);
-        const swingH = Math.sin(h * 2 * Math.PI), liftH = Math.max(0, Math.sin(h * 2 * Math.PI - Math.PI / 2));
-        const swingF = Math.sin(fr * 2 * Math.PI), liftF = Math.max(0, Math.sin(fr * 2 * Math.PI - Math.PI / 2));
-        local[side + 'Thigh'] = rx(-22 * swingH);
-        local[side + 'Shin'] = rx(18 * liftH);
-        local[side + 'Hock'] = rx(-22 * liftH);
-        local[side + 'UpperArm'] = rx(-20 * swingF);
-        local[side + 'ForeArm'] = rx(-8 * liftF);
-        local[side + 'Pastern'] = rx(55 * liftF);
-      }
-      const t = (f / fps) * 2 * Math.PI;
       local.Neck = rx(3 * Math.sin(t * 2.6));
       local.Tail1 = q.mul(rx(-25), ry(14 * Math.sin(t * 1.3)));
       local.Tail2 = ry(12 * Math.sin(t * 1.3 - 0.6));
@@ -124,20 +126,40 @@ export function solveAnimal(kind, frameCount, fps, { walk = false } = {}) {
       const l = local[n] || q.id();
       W[i] = p ? q.mul(W[I[p]], l) : q.mul(FACE_RIGHT, l);
     });
+    let root = root0;
+    if (walk) {
+      const ph = (f / fps) * (kind === 'horse' ? 0.9 : 1.3);
+      root = v.add(root0, [0, -0.012 * a.w * Math.cos(ph * 4 * Math.PI), 0]);
+      for (const L of LEGS) {
+        const p = ph - L.foot - Math.floor(ph - L.foot);
+        let x, lift = 0, flex = 0;
+        if (p < DUTY) x = S * (0.5 - p / DUTY);
+        else { const u = (p - DUTY) / (1 - DUTY); x = S * (-0.5 + ease(u)); lift = H * Math.sin(Math.PI * u); flex = Math.sin(Math.PI * u); }
+        const target = v.add(rest[I[L.chain.end]], [x, lift, 0]);
+        twoBoneIK(W, { ...offsets, Hips: [0, 0, 0] }, root, L.chain, target, q.rotate(FACE_RIGHT, L.chain.hint), skel);
+        if (flex) {
+          // fold the paw while it swings forward
+          const fi = I[L.flex], kids = skel.desc[L.flex].slice(1).map((n) => I[n]);
+          const locals = kids.map((k) => q.mul(q.inv(W[I[skel.bones[k][1]]]), W[k]));
+          W[fi] = q.mul(W[fi], rx(L.flexDeg * flex));
+          kids.forEach((k, j) => { W[k] = q.mul(W[I[skel.bones[k][1]]], locals[j]); });
+        }
+      }
+    }
     world.push(W);
-    roots.push([0, 0, 0]);
+    roots.push(root);
   }
   // stand on the floor: lift or lower the body so the lowest paw touches y = 0
+  const O0 = { ...offsets, Hips: [0, 0, 0] };
   for (let f = 0; f < frameCount; f++) {
     const W = world[f];
-    const pos = fk(W, offsets, [0, 0, 0].map((c, k) => offsets.Hips[k]), null, skel);
+    const pos = fk(W, O0, roots[f], null, skel);
     let low = Infinity;
     for (const n of ['LeftFrontPaw', 'RightFrontPaw', 'LeftHindPaw', 'RightHindPaw']) {
       const tip = v.add(pos[I[n]], q.rotate(W[I[n]], ends[n]));
       low = Math.min(low, tip[1], pos[I[n]][1]);
     }
-    const h = q.rotate(FACE_RIGHT, offsets.Hips);
-    roots[f] = [h[0], offsets.Hips[1] - low, h[2]];
+    roots[f] = [roots[f][0], roots[f][1] - low, roots[f][2]];
   }
   // frame the animal: how tall and how long it is in the first frame
   const p0 = fk(world[0], { ...offsets, Hips: [0, 0, 0] }, roots[0], null, skel);

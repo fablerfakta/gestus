@@ -59,24 +59,29 @@ export function mergeSideView(front, side) {
     if (!best || score > best.score) best = { tau: s0 + shift * step - f0, score };
   }
   if (!best || best.score < 0.45) return null;
-  // which side was the second camera on? side x follows front depth, side depth follows front x (mirrored)
-  let ev = 0;
-  for (const lm of LIMBS) {
-    const fz = [], sx = [], fx = [], sz = [];
-    for (const t of grid) {
-      const a = Sd(t + best.tau, lm, 0); if (!Number.isFinite(a)) continue;
-      fz.push(F(t, lm, 2)); sx.push(a); fx.push(F(t, lm, 0)); sz.push(Sd(t + best.tau, lm, 2));
+  // the angle between the cameras, seen from above: find the turn that best maps the front view's
+  // (sideways, depth) onto the side view's (sideways, depth) over all points and frames
+  let A = 0, B = 0;
+  for (let i = 0; i < front.times.length; i++) {
+    const ts = front.times[i] + best.tau;
+    for (let lm = 11; lm < 33; lm++) {
+      const sx = Sd(ts, lm, 0), sz = Sd(ts, lm, 2); if (!Number.isFinite(sx)) continue;
+      const fx = front.world[i * 99 + lm * 3], fz = front.world[i * 99 + lm * 3 + 2];
+      A += sx * fx + sz * fz; B += sx * fz - sz * fx;
     }
-    ev += corr(sx, fz) - corr(sz, fx);
   }
-  const sign = ev >= 0 ? 1 : -1;
+  const theta = Math.atan2(B, A), c = Math.cos(theta), sn = Math.sin(theta);
+  // too small an angle: the side view hardly sees any depth
+  if (Math.abs(sn) < 0.42) return { tooNarrow: true, angle: Math.abs(theta * 180 / Math.PI) };
+  // side x = cos·front x + sin·depth  ->  depth = (side x − cos·front x) / sin
   const world = Float32Array.from(front.world);
   for (let i = 0; i < front.times.length; i++) {
     const ts = front.times[i] + best.tau;
     for (let lm = 0; lm < 33; lm++) {
       const x = Sd(ts, lm, 0);
-      if (Number.isFinite(x)) world[i * 99 + lm * 3 + 2] = sign * x;
+      if (Number.isFinite(x)) world[i * 99 + lm * 3 + 2] = (x - c * front.world[i * 99 + lm * 3]) / sn;
     }
   }
-  return { world, offsetMs: best.tau, sign, score: best.score };
+  const sign = sn > 0 ? 1 : -1;
+  return { world, offsetMs: best.tau, sign, score: best.score, angle: Math.abs(theta * 180 / Math.PI) };
 }
