@@ -58,7 +58,7 @@ export const TEXT = {
     settings: 'Inställningar', rotoImport: 'Rotoskopering / import', rigType: 'Rigg', rig3d: '3D-rigg', rig2d: '2D-rigg (platt, i lager)',
     rotoFilm: 'Filma med kameran', rotoCamReady: 'Kameran är redo – tryck Spela in. Filmen sparas och läggs bakom riggen.',
     rotoExplain: 'Har du bara en kamera kan du göra antingen en 2D-rigg eller en 3D-rigg av filmen: filmen trackas, och sedan lägger du själv riggen rätt i keyframes och med markörer. Det fungerar precis likadant om du filmar här med kameran eller importerar en video.',
-    keyPositions: 'Nyckelpositioner', animation: 'Animation', mRoto: 'Rotoscope', mRig: 'Import rig',
+    keyPositions: 'Nyckelpositioner', animation: 'Animation', mRoto: 'Import movie', mRig: 'Import rig',
     undo: 'Ångra', trimIn: 'Trimma början här', trimOut: 'Trimma slutet här', timing: 'Timing',
     timingHint: 'Sätt nyckelpositioner och dra dem i tidslinjen för att sträcka ut eller trycka ihop rörelsen mellan dem. Hold fryser rörelsen här.',
     addKey: '+ Nyckelposition', hold: 'Hold (frames)', slower: 'Långsammare', faster: 'Snabbare', resetTiming: 'Återställ timing',
@@ -70,6 +70,9 @@ export const TEXT = {
     treadmill: 'Treadmill/gåband (gör om gång på band till gång framåt)', beltSpeed: 'Bandets hastighet km/h (tomt = mät automatiskt)', measured: 'Uppmätt',
     keepTake: 'Vill du behålla tagningen?', save: 'Spara', discard: 'Släng',
     saved: 'Sparad', soon: '',
+    faceSec: 'Ansikte (från Face Mode)', faceSecHint: 'Lägg en sparad Face-tagning på skelettets huvud. Ansiktet följer kroppens timing, och du skjuter det fram eller tillbaka tills uttrycken hamnar rätt.',
+    faceTakeSel: 'Face-tagning', faceNoneSel: '— Inget ansikte —', faceOffset: 'Ansiktet börjar vid', faceHere: 'Starta ansiktet här', expFaceUnity: 'Ansiktet → Unity', expFaceCsv: 'Ansiktet → CSV (Blender)',
+    faceMissing: 'Face-tagningen finns inte längre bland dina sparade tagningar.', faceNoSaved: 'Spara först en tagning i Face Mode.',
     charFacing: 'Framsida', facingAuto: 'Automatisk', facingFront: 'Mot +Z (glTF-standard)', facingBack: 'Mot −Z (vänd 180°)',
     rootScale: 'Root motion', rootScaleHint: '100 % = figuren förflyttar sig lika långt som du, skalat efter figurens storlek. 0 % = in place: figuren står kvar på samma ställe.',
     boneMapping: 'Bone mapping (retargeting)', boneMappingHint: 'Vilket ben i figurens rigg som följer varje led. Appen väljer själv utifrån namnen – ändra här om något blev fel. Röda leder saknar ben.',
@@ -122,13 +125,16 @@ export const TEXT = {
       + '<li><b>Lås händer och fötter</b> när de ska stå still, t.ex. en hand mot ett bord eller en fot i marken.</li>'
       + '<li><b>Ge figuren ett redskap.</b> Under Redskap i tagningens inställningar väljer du stav, svärd, golfklubba, slagträ eller racket och vilken hand som håller det. Dra i redskapets spets för att vinkla det.</li>'
       + '<li><b>Figur:</b> Streckgubbe är den vanliga riggen. Detaljerad visar en figur med kropp och huvud. <b>Din egen figur:</b> ladda in en riggad GLB, t.ex. från Tripo, Meshy eller Mixamo, under ☰ → Inställningar → Din figur. Rörelsen läggs då direkt på figurens egen rigg, och du drar i figurens leder precis som i skelettet.</li>'
+      + '<li><b>Lägg till ansiktet från Face Mode.</b> Spela in ansiktet i Face Mode och spara tagningen – gärna samtidigt som kroppen, med en andra telefon riktad mot ansiktet. Öppna sedan Body-tagningen, gå till <i>Animation → Ansikte (från Face Mode)</i> och välj Face-tagningen. Skelettets huvud får då ansiktsuttrycken, blinkningarna och blicken.'
+      + '<br><b>Synka:</b> spela upp och leta efter ett tydligt ögonblick, t.ex. en klapp eller en blinkning. Stega med ◀ 1 frame / 1 frame ▶ (eller 10 frames åt gången) tills ansiktet hamnar rätt. <i>Starta ansiktet här</i> lägger ansiktets början på den frame du står på.'
+      + '<br>Ansiktet följer kroppens timing: trimma, Hold och ändrade nyckelpositioner flyttar ansiktet också. Ändringar du gör i Face-tagningen syns här nästa gång du öppnar Body-tagningen. Exportera ansiktet synkat med <i>Ansiktet → Unity</i> eller <i>Ansiktet → CSV (Blender)</i> – det får samma fps och antal frames som kroppen.</li>'
       + '<li><b>Ångra</b> med ↶ om något blev fel.</li>'
       + '<li><b>Exportera</b> – se guide 4.</li></ol>'
       + '<p class="muted small">Animatörstips: sätt inte för många keyframes. Rätta de viktigaste poserna först och låt inspelningen sköta resten.</p>',
     gRoto: '<p><b>Rotoskopering</b> betyder att du lägger riggen över en film och ser till att den följer personen. Det fungerar precis likadant om du filmar själv i appen eller importerar en video.</p><ol>'
       + '<li><b>Öppna ☰ → Inställningar → Rotoskopering / import.</b></li>'
       + '<li><b>Välj rigg.</b> 3D-rigg ger en vanlig figur. 2D-rigg (platt, i lager) trycker ihop figuren i bildplanet med vänster sida framför och höger bakom – perfekt för cutout-animation i Blender.</li>'
-      + '<li><b>Filma eller importera.</b> Filma med kameran startar kameran: tryck Spela in och sedan Stoppa. Importera video låter dig välja en film från telefonen. Högst 60 sekunder används.</li>'
+      + '<li><b>Filma eller importera.</b> Filma med kameran startar kameran: tryck Spela in och sedan Stoppa. Importera video – eller knappen <i>Import movie</i> bredvid Body och Face – låter dig välja en film från telefonen. Högst 60 sekunder används.</li>'
       + '<li><b>Appen trackar filmen</b> och lägger riggen ovanpå. 🎞 tänder och släcker filmen bakom riggen.</li>'
       + '<li><b>Passa in.</b> Nyp och dra för att zooma och flytta så att riggen ligger över personen. 🔗 låser riggen mot filmen så att de zoomas tillsammans.</li>'
       + '<li><b>Sätt egna markörer</b> för bäst resultat. Under Markörer och tracking: tryck Visa markörer och dra dem till huvud, axlar, armbågar, händer, höfter, knän och fötter. Tryck Tracka härifrån så följer de filmen. Halkar en markör: spola dit, dra den rätt och tracka igen. Tryck sist Använd på riggen.</li>'
@@ -206,7 +212,7 @@ export const TEXT = {
     settings: 'Settings', rotoImport: 'Rotoscoping / import', rigType: 'Rig', rig3d: '3D rig', rig2d: '2D rig (flat, in layers)',
     rotoFilm: 'Film with the camera', rotoCamReady: 'Camera ready – tap Record. The video is kept and placed behind the rig.',
     rotoExplain: 'With just one camera you can make either a 2D rig or a 3D rig from the video: the video is tracked, then you put the rig right yourself with keyframes and markers. It works exactly the same whether you film here with the camera or import a video.',
-    keyPositions: 'Key positions', animation: 'Animation', mRoto: 'Rotoscope', mRig: 'Import rig',
+    keyPositions: 'Key positions', animation: 'Animation', mRoto: 'Import movie', mRig: 'Import rig',
     undo: 'Undo', trimIn: 'Trim start here', trimOut: 'Trim end here', timing: 'Timing',
     timingHint: 'Add time keys and drag them on the timeline to stretch or squash the motion between them. Hold pose freezes the motion here.',
     addKey: '+ Key position', hold: 'Hold (frames)', slower: 'Slower', faster: 'Faster', resetTiming: 'Reset timing',
@@ -218,6 +224,9 @@ export const TEXT = {
     treadmill: 'Treadmill (turn walking on a belt into walking forward)', beltSpeed: 'Belt speed km/h (empty = measure automatically)', measured: 'Measured',
     keepTake: 'Keep this take?', save: 'Save', discard: 'Discard',
     saved: 'Saved', soon: '',
+    faceSec: 'Face (from Face Mode)', faceSecHint: 'Put a saved Face take on the skeleton\'s head. The face follows the body\'s timing, and you slide it forward or back until the expressions land right.',
+    faceTakeSel: 'Face take', faceNoneSel: '— No face —', faceOffset: 'The face starts at', faceHere: 'Start the face here', expFaceUnity: 'Face → Unity', expFaceCsv: 'Face → CSV (Blender)',
+    faceMissing: 'The Face take is no longer among your saved takes.', faceNoSaved: 'First save a take in Face Mode.',
     charFacing: 'Front', facingAuto: 'Automatic', facingFront: 'Towards +Z (glTF standard)', facingBack: 'Towards −Z (turn 180°)',
     rootScale: 'Root motion', rootScaleHint: '100 % = the character travels as far as you do, scaled to its size. 0 % = in place: the character stays on the spot.',
     boneMapping: 'Bone mapping (retargeting)', boneMappingHint: 'Which bone of the character\'s rig follows each joint. The app picks them from the names – change them here if something is wrong. Joints in red have no bone.',
@@ -270,13 +279,16 @@ export const TEXT = {
       + '<li><b>Lock hands and feet</b> when they should stay put, e.g. a hand on a table or a foot on the ground.</li>'
       + '<li><b>Give the character a prop.</b> Under Prop in the take settings, pick a staff, sword, golf club, bat or racket and which hand holds it. Drag the tip of the prop to angle it.</li>'
       + '<li><b>Figure:</b> Stick figure is the normal rig. Detailed shows a figure with a body and head. <b>Your own character:</b> load a rigged GLB, e.g. from Tripo, Meshy or Mixamo, under ☰ → Settings → Your character. The motion then goes straight onto the character\'s own rig, and you drag its joints just like the skeleton.</li>'
+      + '<li><b>Add the face from Face Mode.</b> Record the face in Face Mode and save the take – ideally at the same time as the body, with a second phone aimed at the face. Then open the Body take, go to <i>Animation → Face (from Face Mode)</i> and pick the Face take. The skeleton\'s head now gets the expressions, blinks and eye direction.'
+      + '<br><b>Sync:</b> play and look for a clear moment, like a clap or a blink. Step with ◀ 1 frame / 1 frame ▶ (or 10 frames at a time) until the face lines up. <i>Start the face here</i> puts the start of the face on the frame you are on.'
+      + '<br>The face follows the body\'s timing: trimming, Hold and moved key positions move the face too. Changes you make in the Face take show up here the next time you open the Body take. Export the face in sync with <i>Face → Unity</i> or <i>Face → CSV (Blender)</i> – it gets the same fps and frame count as the body.</li>'
       + '<li><b>Undo</b> with ↶ if something went wrong.</li>'
       + '<li><b>Export</b> – see guide 4.</li></ol>'
       + '<p class="muted small">Animator tip: don\'t set too many keyframes. Fix the most important poses first and let the recording handle the rest.</p>',
     gRoto: '<p><b>Rotoscoping</b> means laying the rig over a video and making it follow the person. It works exactly the same whether you film in the app or import a video.</p><ol>'
       + '<li><b>Open ☰ → Settings → Rotoscoping / import.</b></li>'
       + '<li><b>Choose a rig.</b> 3D rig gives a normal character. 2D rig (flat, in layers) flattens the figure into the picture plane with the left side in front and the right side behind – perfect for cutout animation in Blender.</li>'
-      + '<li><b>Film or import.</b> Film with the camera starts the camera: tap Record and then Stop. Import video lets you pick a video from your phone. At most 60 seconds are used.</li>'
+      + '<li><b>Film or import.</b> Film with the camera starts the camera: tap Record and then Stop. Import video – or the <i>Import movie</i> button next to Body and Face – lets you pick a video from your phone. At most 60 seconds are used.</li>'
       + '<li><b>The app tracks the video</b> and puts the rig on top. 🎞 shows and hides the video behind the rig.</li>'
       + '<li><b>Line it up.</b> Pinch and drag to zoom and move so the rig sits over the person. 🔗 locks the rig to the video so they zoom together.</li>'
       + '<li><b>Place your own markers</b> for the best result. Under Markers and tracking: tap Show markers and drag them to the head, shoulders, elbows, hands, hips, knees and feet. Tap Track from here and they follow the video. If a marker slips: scrub there, drag it right and track again. Finally tap Use on the rig.</li>'

@@ -160,6 +160,18 @@ export function headAngles(h) {
   return [yaw * d, pitch * d, roll * d];
 }
 
+// one frame of a face take as the planar head wants it (blendshape lookup, marks, where the eyes look)
+export function faceFrame(take, f) {
+  f = Math.max(0, Math.min(f | 0, take.frameCount - 1));
+  const V = (name) => take.values[f * NF + FACE_INDEX[name]];
+  const look = (side) => {
+    const sx = side === 'Left' ? 1 : -1;
+    return [(V('eyeLookOut' + side) - V('eyeLookIn' + side)) * sx, V('eyeLookDown' + side) - V('eyeLookUp' + side)];
+  };
+  const marks = take.marks ? Object.fromEntries(FACE_MARKS.map(([n], k) => [n, Array.from(take.marks.subarray((f * NM + k) * 3, (f * NM + k) * 3 + 3))])) : null;
+  return { V, look, marks };
+}
+
 export function toFaceJSON(take, meta = {}) {
   const r4 = (n) => Math.round(n * 10000) / 10000;
   const head = [];

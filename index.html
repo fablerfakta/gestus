@@ -157,6 +157,27 @@
           </div>
           <p id="markInfo" class="muted small"></p>
         </details>
+        <details id="faceSec" hidden>
+          <summary data-t="faceSec"></summary>
+          <p class="muted small" data-t="faceSecHint"></p>
+          <label class="field"><span data-t="faceTakeSel"></span><select id="faceSel"></select></label>
+          <div id="faceSync" hidden>
+            <span class="muted small" data-t="faceOffset"></span> <b id="faceOffsetVal">0:00.0</b>
+            <div class="row tight">
+              <button id="faceBack10" class="ghost small" type="button">◀ 10</button>
+              <button id="faceBack1" class="ghost small" type="button" data-t="oneBack"></button>
+              <button id="faceFwd1" class="ghost small" type="button" data-t="oneFwd"></button>
+              <button id="faceFwd10" class="ghost small" type="button">10 ▶</button>
+            </div>
+            <div class="row tight">
+              <button id="faceHere" class="ghost small" type="button" data-t="faceHere"></button>
+            </div>
+            <div class="row tight">
+              <button id="expFaceUnity" class="ghost small" type="button" data-t="expFaceUnity"></button>
+              <button id="expFaceCsv" class="ghost small" type="button" data-t="expFaceCsv"></button>
+            </div>
+          </div>
+        </details>
         <details id="lockSec">
           <summary data-t="locks"></summary>
           <p class="muted small" data-t="lockHint"></p>

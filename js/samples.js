@@ -1,7 +1,7 @@
 // Gestus – example takes, one per mode.
 // Body motions are authored as keyframed joint angles on the skeleton, then turned into
 // tracker-style landmarks, so they run through exactly the same pipeline as a real recording.
-import { BONES, BONE_INDEX, q, v, restOffsets, END_SITES, synthLandmarks } from './solver.js';
+import { BONES, BONE_INDEX, q, v, restOffsets, END_SITES, synthLandmarks, fk, twoBoneIK } from './solver.js';
 import { makeHand, rotateHand, newHandsRaw, pushHands } from './hands.js';
 import { FACE_INDEX, FACE_NAMES, newFaceRaw, pushFaceSample, packFaceRaw } from './face.js';
 
@@ -41,8 +41,41 @@ function worldFromLocal(pose, facing) {
   return W;
 }
 
+// Foot plants: while a foot carries weight it is locked to the floor where it landed (IK on the leg),
+// and it rolls off smoothly when it lifts again. plants: [{ side: 'Left'|'Right', from, to }] in seconds.
+function plantFeet(S, plants, fps, facing) {
+  if (!plants.length) return;
+  const N = S.world.length;
+  const pos0 = fk(S.world[0], S.offsets, S.roots[0]);
+  const fwd = q.rotate(facing, [0, 0, 1]);
+  const BLEND = 0.12; // seconds to roll into / out of a plant
+  for (const { side, from, to } of plants) {
+    const leg = { up: side + 'UpLeg', mid: side + 'Leg', end: side + 'Foot' };
+    const ie = BONE_INDEX[leg.end];
+    const f0 = Math.min(N - 1, Math.round(from * fps)), f1 = Math.min(N - 1, Math.round(to * fps));
+    const p0 = fk(S.world[f0], S.offsets, S.roots[f0]);
+    // the floor: where this foot stood in the first frame; the sole flat, turned the way it landed
+    const target = [p0[ie][0], pos0[ie][1], p0[ie][2]];
+    const yaw = (Wq) => { const d = q.rotate(Wq, [0, 0, 1]); return Math.atan2(d[0], d[2]); };
+    const flat = q.mul(q.axisAngle([0, 1, 0], yaw(S.world[f0][ie]) - yaw(S.world[0][ie])), S.world[0][ie]);
+    const bf = Math.round(BLEND * fps);
+    for (let f = Math.max(0, f0 - bf); f <= Math.min(N - 1, f1 + bf); f++) {
+      // weight: 0 = free (keyframed), 1 = locked
+      const w = f < f0 ? 1 - (f0 - f) / (bf + 1) : f > f1 ? 1 - (f - f1) / (bf + 1) : 1;
+      if (w <= 0) continue;
+      const W = S.world[f], pos = fk(W, S.offsets, S.roots[f]);
+      const s = w * w * (3 - 2 * w);
+      const tgt = v.add(pos[ie], v.scale(v.sub(target, pos[ie]), s));
+      twoBoneIK(W, S.offsets, S.roots[f], leg, tgt, fwd);
+      W[ie] = q.slerp(W[ie], flat, s);
+      // toes follow the foot
+      for (const [name, parent] of BONES) if (parent === leg.end) W[BONE_INDEX[name]] = W[ie];
+    }
+  }
+}
+
 // Build a raw recording from keyframes. extra(t, frame) can add per-frame offsets (e.g. waving).
-function buildBodyRaw(keys, { seconds, fps = 30, facingDeg = 0, kind = 'body', withHands = false, extra } = {}) {
+function buildBodyRaw(keys, { seconds, fps = 30, facingDeg = 0, kind = 'body', withHands = false, extra, plants = [] } = {}) {
   const n = Math.round(seconds * fps);
   const offsets = restOffsets(STD), ends = END_SITES(STD);
   const facing = q.axisAngle([0, 1, 0], facingDeg * D);
@@ -63,6 +96,7 @@ function buildBodyRaw(keys, { seconds, fps = 30, facingDeg = 0, kind = 'body', w
       });
     }
   }
+  plantFeet(S, plants, fps, facing);
   const syn = synthLandmarks(S);
   const aspect = 9 / 16, s = 2.2;
   let seed = 11;
@@ -123,16 +157,22 @@ export function makeThrowRaw() {
     { t: 2.05, root: [0, -0.06, 0.45], pose: P({
       Hips: [20, 50, 0], Spine: [20, 15, 0], Spine1: [15, 20, 0], Neck: [-10, -20, 0], Head: [-10, -30, 0],
       LeftUpLeg: [-30, 0, 5], LeftLeg: [25, 0, 0], LeftFoot: [10, 0, 0],
-      RightUpLeg: [-15, 0, -5], RightLeg: [75, 0, 0], RightFoot: [-20, 0, 0],
+      RightUpLeg: [-10, 0, -5], RightLeg: [62, 0, 0], RightFoot: [-20, 0, 0],
       LeftArm: [0, 45, -70], LeftForeArm: [0, -55, 0],
       RightArm: [0, -60, 55], RightForeArm: [0, 40, 0],
     }) },
     // recover
-    { t: 2.8, root: [0, 0, 0.75], pose: P({ Hips: [0, 10, 0], Spine1: [0, 5, 0] }) },
-    { t: 3.4, root: [0, 0, 0.75], pose: P({}) },
+    { t: 2.8, root: [0, 0, 0.68], pose: P({ Hips: [0, 10, 0], Spine1: [0, 5, 0] }) },
+    { t: 3.4, root: [0, 0, 0.68], pose: P({}) },
   ];
   // throw towards image right: the thrower stands side-on to the camera
-  return buildBodyRaw(keys, { seconds: 3.6, facingDeg: 90 });
+  // which foot carries the weight when: the back (right) foot until it pushes off after the release,
+  // the front (left, yellow) foot from the moment the stride lands; the right foot then steps through and lands
+  const plants = [
+    { side: 'Left', from: 0, to: 0.55 }, { side: 'Left', from: 1.42, to: 3.6 },
+    { side: 'Right', from: 0, to: 1.6 }, { side: 'Right', from: 2.75, to: 3.6 },
+  ];
+  return buildBodyRaw(keys, { seconds: 3.6, facingDeg: 90, plants });
 }
 
 // ---------- Upper Body Mode: clap, wave, thumbs up (seated, facing the camera) ----------

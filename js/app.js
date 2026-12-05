@@ -14,7 +14,7 @@ import { loadCharacter, worldMatrices, exportAnimatedGLB } from './glb.js';
 import { prepareRig, poseCharacter, charJoints, RIG_BONES } from './charrig.js';
 import { CharView } from './charview.js';
 import { readHands, newHandsRaw, pushHands, drawHandsOverlay } from './hands.js';
-import { readFaceResult, newFaceRaw, pushFaceSample, packFaceRaw, processFace, toFaceJSON, toFaceCSV, FaceViewer, drawFaceOverlay } from './face.js';
+import { readFaceResult, newFaceRaw, pushFaceSample, packFaceRaw, processFace, toFaceJSON, toFaceCSV, faceFrame, FACE_NAMES, FaceViewer, drawFaceOverlay } from './face.js';
 
 const MP_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODELS = {
@@ -453,6 +453,99 @@ async function importVideo(file, opts = {}) {
   await createTake(packAny(raw), name, { video: file, roto: !!opts.roto, flat: !!opts.roto && el.rotoFig.value === '2d' });
 }
 
+// ---------- face from Face Mode on the body take ----------
+// c.face = { takeId, offset }: offset = where (in seconds of the recorded body take) the face take starts.
+// The face is looked up through the body's time map, so trimming, holds and speed changes move the face too.
+function faceOutput(take) {
+  const ft = processFace(take.raw, { fps: take.fps, smoothing: take.smoothing, swapLR: take.swapLR });
+  const e = take.edits;
+  if (!e) return ft;
+  const M = ED.outCount(e);
+  const head = ED.retimeChannels(ft.head, 4, e);
+  for (let i = 0; i < head.length; i += 4) { const l = Math.hypot(head[i], head[i + 1], head[i + 2], head[i + 3]) || 1; for (let k = 0; k < 4; k++) head[i + k] /= l; }
+  const marks = ft.marks ? ED.retimeChannels(ft.marks, ft.marks.length / ft.frameCount, e) : null;
+  return { ...ft, frameCount: M, values: ED.retimeChannels(ft.values, ft.names.length, e), head, marks };
+}
+async function fillFaceSel() {
+  const sel = $('#faceSel'), c = state.current;
+  if (!c || c.kind !== 'body') return;
+  const faces = (await listTakes()).filter((tk) => tk.kind === 'face');
+  sel.innerHTML = '';
+  sel.append(new Option(t(faces.length ? 'faceNoneSel' : 'faceNoSaved'), ''));
+  for (const tk of faces) sel.append(new Option(tk.name, tk.id));
+  sel.value = c.face?.takeId && faces.some((tk) => tk.id === c.face.takeId) ? c.face.takeId : '';
+  await loadFaceTrack();
+}
+async function loadFaceTrack() {
+  const c = state.current;
+  state.faceTrack = null;
+  if (c?.kind === 'body' && c.face?.takeId) {
+    const tk = await getTake(c.face.takeId);
+    if (state.current !== c) return;
+    if (!tk) { toast(t('faceMissing')); }
+    else { try { state.faceTrack = faceOutput(tk); } catch (err) { console.error(err); } }
+  }
+  showFaceSync();
+  viewer.draw();
+}
+function showFaceSync() {
+  const c = state.current, on = !!(state.faceTrack && c?.face);
+  $('#faceSync').hidden = !on;
+  if (!on) return;
+  const o = c.face.offset || 0, a = Math.abs(o);
+  $('#faceOffsetVal').textContent = `${o < 0 ? '−' : ''}${Math.floor(a / 60)}:${(a % 60).toFixed(1).padStart(4, '0')}`;
+}
+// face frame for an output frame of the body take
+function faceIndexAt(f) {
+  const c = state.current, ft = state.faceTrack;
+  if (!ft || !c?.face || c.kind !== 'body' || !c.edits || !c._take) return -1;
+  const src = ED.mapTime(c.edits, f) / c._take.fps;
+  return Math.max(0, Math.min(ft.frameCount - 1, Math.round((src - (c.face.offset || 0)) * ft.fps)));
+}
+viewer.faceAt = (f) => { const i = faceIndexAt(f); return i < 0 ? null : faceFrame(state.faceTrack, i); };
+$('#faceSel').onchange = async () => {
+  const c = state.current; if (!c) return;
+  const id = $('#faceSel').value;
+  c.face = id ? { takeId: id, offset: c.face?.offset || 0 } : null;
+  persist(); await loadFaceTrack();
+};
+function nudgeFace(frames) {
+  const c = state.current; if (!c?.face || !c._take) return;
+  c.face.offset = Math.round(((c.face.offset || 0) + frames / c._take.fps) * 1000) / 1000;
+  showFaceSync(); viewer.draw(); persist();
+}
+$('#faceBack10').onclick = () => nudgeFace(-10);
+$('#faceBack1').onclick = () => nudgeFace(-1);
+$('#faceFwd1').onclick = () => nudgeFace(1);
+$('#faceFwd10').onclick = () => nudgeFace(10);
+$('#faceHere').onclick = () => {
+  const c = state.current; if (!c?.face || !c._take) return;
+  c.face.offset = Math.round(curSource() / c._take.fps * 1000) / 1000;
+  showFaceSync(); viewer.draw(); persist();
+};
+// the face resampled onto the body's output frames, so it lines up frame for frame with the body export
+function syncedFace() {
+  const c = state.current, ft = state.faceTrack; if (!ft || !c?._out) return null;
+  const M = ED.outCount(c.edits), NF = FACE_NAMES.length;
+  const values = new Float32Array(M * NF), head = new Float32Array(M * 4);
+  const nm = ft.marks ? ft.marks.length / ft.frameCount : 0, marks = nm ? new Float32Array(M * nm) : null;
+  for (let f = 0; f < M; f++) {
+    const i = faceIndexAt(f);
+    values.set(ft.values.subarray(i * NF, i * NF + NF), f * NF);
+    head.set(ft.head.subarray(i * 4, i * 4 + 4), f * 4);
+    if (marks) marks.set(ft.marks.subarray(i * nm, i * nm + nm), f * nm);
+  }
+  return { kind: 'face', fps: c._take.fps, frameCount: M, names: FACE_NAMES, values, head, marks };
+}
+$('#expFaceUnity').onclick = () => {
+  const c = state.current, sf = syncedFace(); if (!sf) return;
+  download(`${safeName(c.name)}.face.gestus.json`, toFaceJSON(sf, { name: `${c.name} (face)` }), 'application/json');
+};
+$('#expFaceCsv').onclick = () => {
+  const c = state.current, sf = syncedFace(); if (!sf) return;
+  download(`${safeName(c.name)}.face.csv`, toFaceCSV(sf), 'text/csv');
+};
+
 // ---------- takes ----------
 async function createTake(raw, name, extra = {}) {
   const n = (await listTakes()).length + 1;
@@ -490,6 +583,8 @@ async function openTake(take) {
   $('#animSec').open = false; // folded until you open it
   requestAnimationFrame(() => timeline.resize());
   el.lockSec.hidden = !rigged;
+  $('#faceSec').hidden = k !== 'body';
+  state.faceTrack = null; fillFaceSel();
   el.figWrap.hidden = !rigged;
   el.figSel.value = take.flat ? '2d' : '3d';
   viewer.editable = rigged;

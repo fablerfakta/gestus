@@ -1,7 +1,7 @@
 // Gestus – lightweight 3D skeleton viewer on a 2D canvas (no libraries).
 import { fk, q, v, skelOf } from './solver.js';
 import { HAND_LINKS, handPoints } from './hands.js';
-import { headMesh, planeTone } from './face3d.js';
+import { headMesh, headShape, planeTone } from './face3d.js';
 const HEAD = headMesh();
 
 const SIDE = (name) => (name.startsWith('Left') ? 'L' : name.startsWith('Right') ? 'R' : 'C');
@@ -394,14 +394,17 @@ export class Viewer {
     const { ctx } = this;
     const sc = v.len(v.sub(tipW, baseW)) * 0.95;
     const W = {}, P = {};
-    for (const [n, p] of Object.entries(HEAD.P)) {
+    // a face take added to the body take: the head shows its expressions
+    const face = this.faceAt ? this.faceAt(this.frame | 0) : null;
+    const shapeP = face ? headShape(face.V, face.marks) : HEAD.P;
+    for (const [n, p] of Object.entries(shapeP)) {
       W[n] = v.add(baseW, q.rotate(R, [p[0] * sc, (p[1] + 0.8) * sc, (p[2] - 0.05) * sc]));
       P[n] = this._project(W[n]);
     }
     const center = v.add(baseW, q.rotate(R, [0, 0.8 * sc, -0.05 * sc]));
     const eye = this.viewAxis(), light = v.norm([-0.65, 0.45, 0.62]);
     const faces = [];
-    for (const { ids, kind } of HEAD.polys) {
+    for (const { ids, kind, side } of HEAD.polys) {
       const w = ids.map((n) => W[n]);
       const c = v.scale(w.reduce((a, p) => v.add(a, p), [0, 0, 0]), 1 / w.length);
       let n = [0, 0, 0];
@@ -411,7 +414,7 @@ export class Viewer {
       const bias = kind === 'lid' ? 0.04 : kind === 'eyeball' ? 0.03 : kind === 'mouth' ? -0.02 : 0;
       if (kind !== 'eyeball' && kind !== 'lid' && kind !== 'mouth' && kind !== 'ear' && v.dot(n, eye) < -0.05) continue;
       const pts = ids.map((k) => P[k]);
-      faces.push({ pts, z: pts.reduce((a, p) => a + p[2], 0) / pts.length + bias * sc, fill: planeTone(n, kind, light) });
+      faces.push({ pts, z: pts.reduce((a, p) => a + p[2], 0) / pts.length + bias * sc, fill: planeTone(n, kind, light), iris: kind === 'eyeball' && face?.look ? face.look(side) : null });
     }
     faces.sort((a, b) => a.z - b.z);
     return { z: this._project(center)[2] + 0.01, draw: () => {
@@ -420,6 +423,14 @@ export class Viewer {
         ctx.beginPath(); f.pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
         ctx.fillStyle = f.fill; ctx.fill();
         ctx.strokeStyle = hi ? 'rgba(255,255,255,0.9)' : 'rgba(8,12,28,0.7)'; ctx.lineWidth = (hi ? 1.4 : 0.9) * this.dpr; ctx.stroke();
+        if (f.iris) {
+          // iris follows where the eyes look
+          const xs = f.pts.map((p) => p[0]), ys = f.pts.map((p) => p[1]);
+          const w = Math.max(...xs) - Math.min(...xs), ex = (Math.min(...xs) + Math.max(...xs)) / 2, ey = (Math.min(...ys) + Math.max(...ys)) / 2;
+          ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(12,18,40,0.8)';
+          ctx.beginPath(); ctx.arc(ex + f.iris[0] * w * 0.28, ey + f.iris[1] * w * 0.18, w * 0.15, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
       }
     } };
   }

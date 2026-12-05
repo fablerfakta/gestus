@@ -193,10 +193,12 @@ export function headMesh() {
     for (const side of ['Left', 'Right']) {
       const ids = names.map((n) => (P[n] ? n : n + side));
       if (ids.some((n) => !P[n] || NECK.has(n.replace(/(Left|Right)$/, '')))) { if (names.every((n) => MID[n])) break; continue; }
-      polys.push({ ids, kind });
+      polys.push({ ids, kind, side });
       if (names.every((n) => MID[n])) break;
     }
   }
   return { P, polys };
 }
 export function planeTone(n, kind, light) { return toneWith(n, kind, light); }
+// vertex positions for an expression (for the body skeleton's head)
+export function headShape(V, marks = null) { return shape(V, marks); }
