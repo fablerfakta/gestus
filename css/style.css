@@ -22,7 +22,7 @@ body {
 .top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 8px; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .mark { display: block; border-radius: 10px; }
-.splash { position: fixed; inset: 0; z-index: 100; background: #0A0A0F; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+.splash { position: fixed; inset: 0; z-index: 100; background: radial-gradient(circle at 50% 45%, #2E1A47, #120A1E 75%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
   transition: opacity 0.4s ease; }
 .splash img { width: min(62vw, 300px); height: auto; border-radius: 28px; }
 .splash h1 { font-size: 2.4rem; margin-top: 10px; }
