@@ -101,7 +101,7 @@ export const TEXT = {
       + '<li><b>Figur:</b> Streckgubbe är den vanliga riggen. Detaljerad visar en figur med kropp och huvud.</li>'
       + '<li><b>Ångra</b> med ↶ om något blev fel.</li>'
       + '<li><b>Exportera</b> – se guide 4.</li></ol>'
-      + '<p class="muted small">Animatörstips: tryck inte in för många nycklar. Rätta de viktigaste poserna först och låt inspelningen sköta resten.</p>',
+      + '<p class="muted small">Animatörstips: tryck inte in för många nyckelpositioner. Rätta de viktigaste poserna först och låt inspelningen sköta resten.</p>',
     gRoto: '<p><b>Rotoskopering</b> betyder att du lägger riggen över en film och ser till att den följer personen. Det fungerar precis likadant om du filmar själv i appen eller importerar en video.</p><ol>'
       + '<li><b>Öppna ☰ → Inställningar → Rotoskopering / import.</b></li>'
       + '<li><b>Välj rigg.</b> 3D-rigg ger en vanlig figur. 2D-rigg (platt, i lager) trycker ihop figuren i bildplanet med vänster sida framför och höger bakom – perfekt för cutout-animation i Blender.</li>'
@@ -226,7 +226,7 @@ export const TEXT = {
       + '<li><b>Figure:</b> Stick figure is the normal rig. Detailed shows a figure with a body and head.</li>'
       + '<li><b>Undo</b> with ↶ if something went wrong.</li>'
       + '<li><b>Export</b> – see guide 4.</li></ol>'
-      + '<p class="muted small">Animator tip: don\'t add too many keys. Fix the most important poses first and let the recording handle the rest.</p>',
+      + '<p class="muted small">Animator tip: don\'t add too many key positions. Fix the most important poses first and let the recording handle the rest.</p>',
     gRoto: '<p><b>Rotoscoping</b> means laying the rig over a video and making it follow the person. It works exactly the same whether you film in the app or import a video.</p><ol>'
       + '<li><b>Open ☰ → Settings → Rotoscoping / import.</b></li>'
       + '<li><b>Choose a rig.</b> 3D rig gives a normal character. 2D rig (flat, in layers) flattens the figure into the picture plane with the left side in front and the right side behind – perfect for cutout animation in Blender.</li>'
