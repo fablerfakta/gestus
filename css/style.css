@@ -1,9 +1,10 @@
 :root {
-  --bg: #1b1712;
-  --panel: #241f19;
-  --line: #3a3229;
-  --text: #efe8dc;
-  --muted: #a89d8d;
+  --bg: #0E2124;
+  --panel: #132D31;
+  --line: #244A4F;
+  --text: #F4ECD3;
+  --muted: #B9B79C;
+  --glass: rgba(9, 24, 27, 0.85);
   --amber: #f2b84b;
   --teal: #5fc3d6;
   --red: #e5584f;
@@ -42,7 +43,7 @@ h3 { margin: 0 0 10px; font-size: 1rem; }
 main { padding: 0 12px 24px; }
 
 .stage {
-  position: relative; background: #120f0c; border: 1px solid var(--line); border-radius: var(--radius);
+  position: relative; background: #0A1A1D; border: 1px solid var(--line); border-radius: var(--radius);
   overflow: hidden; aspect-ratio: 3 / 4; max-height: 68vh; width: 100%;
   display: flex; align-items: center; justify-content: center;
 }
@@ -146,14 +147,14 @@ footer a { color: var(--muted); }
 
 .savebar {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding: 12px;
-  border: 1px solid var(--amber); border-radius: var(--radius); background: #2c2418;
+  border: 1px solid var(--amber); border-radius: var(--radius); background: #17352F;
 }
 .savebar span { flex: 1 1 100%; font-weight: 600; }
 .savebar button { flex: 1; }
 
 .edit { padding-top: 10px; }
 .timeline { position: absolute; left: 8px; right: 8px; bottom: 8px; width: calc(100% - 16px); height: 72px; border-radius: 10px; display: block; touch-action: none;
-  background: rgba(21,18,14,0.82); border: 1px solid var(--line); border-radius: 10px; z-index: 2; }
+  background: var(--glass); border: 1px solid var(--line); border-radius: 10px; z-index: 2; }
 .stage.editing { aspect-ratio: auto; height: min(56vh, 520px); }
 .pick-hint { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: #000a; color: var(--muted);
   font-size: 0.78rem; padding: 5px 10px; border-radius: 99px; white-space: nowrap; pointer-events: none; }
@@ -214,10 +215,10 @@ body.menu-open { overflow: hidden; }
 
 /* transport inside the picture, just above the timeline */
 .stage .transport { position: absolute; left: 8px; right: 8px; bottom: 86px; z-index: 3; padding: 0; display: flex; align-items: center; gap: 4px; }
-.tbtn { width: 34px; height: 34px; padding: 0; border-radius: 9px; background: rgba(21,18,14,0.82); color: var(--text); border: 1px solid var(--line); font-size: 1rem; font-weight: 600; }
+.tbtn { width: 34px; height: 34px; padding: 0; border-radius: 9px; background: var(--glass); color: var(--text); border: 1px solid var(--line); font-size: 1rem; font-weight: 600; }
 #playBtn.tbtn, #pauseBtn.tbtn, #stopBtn.tbtn { color: var(--amber); }
 .tbtn.on { border-color: var(--teal); color: var(--teal); }
-.stage .time { background: rgba(21,18,14,0.82); border-radius: 9px; padding: 6px 8px; min-width: 0; font-size: 0.75rem; text-align: left; }
+.stage .time { background: var(--glass); border-radius: 9px; padding: 6px 8px; min-width: 0; font-size: 0.75rem; text-align: left; }
 .tspacer { flex: 1; }
 .guide-text h4 { margin: 14px 0 6px; font-size: 0.95rem; color: var(--amber); }
 .guide-text ol, .guide-text ul { margin-bottom: 8px; }
@@ -226,7 +227,7 @@ body.menu-open { overflow: hidden; }
 /* half circle of choices around a key in the timeline */
 .key-menu { position: absolute; z-index: 6; width: 0; height: 0; }
 .key-menu button { position: absolute; width: 42px; height: 42px; margin: -21px 0 0 -21px; padding: 0; border-radius: 50%;
-  background: #2a231b; border: 1.5px solid var(--amber); color: var(--text); box-shadow: 0 4px 14px #000a; transform: scale(0.4); opacity: 0;
+  background: #173439; border: 1.5px solid var(--amber); color: var(--text); box-shadow: 0 4px 14px #000a; transform: scale(0.4); opacity: 0;
   transition: transform 0.14s ease, opacity 0.14s ease; }
 .key-menu.open button { transform: scale(1); opacity: 1; }
 .key-menu button[data-act="delete"] { border-color: var(--red); color: var(--red); }

@@ -1,6 +1,6 @@
 // Gestus – timeline strip: seconds ruler, playhead, key positions (diamonds), joint keys (dots) and locks.
 // Keys can be dragged; a tap on a key asks the app to open its menu.
-const COL = { bg: '#1b1712', line: '#3a3229', amber: '#f2b84b', teal: '#5fc3d6', text: '#c9bfae', dim: '#6f6557', red: '#e5584f', cream: '#efe8dc' };
+const COL = { bg: '#0E2124', line: '#2B5257', amber: '#f2b84b', teal: '#5fc3d6', text: '#D9D3B8', dim: '#5F7D7C', red: '#e5584f', cream: '#F4ECD3' };
 
 export class Timeline {
   constructor(canvas, cb) {
@@ -90,7 +90,7 @@ export class Timeline {
     ctx.clearRect(0, 0, W, H);
     if (!this.data) return;
     const D = this.data, R = this._rows();
-    ctx.fillStyle = 'rgba(21,18,14,0.78)';
+    ctx.fillStyle = 'rgba(9,24,27,0.82)';
     ctx.fillRect(0, 0, W, H);
     // seconds ruler
     if (D.fps) {

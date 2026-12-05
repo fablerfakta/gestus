@@ -3,7 +3,7 @@ import { fk, q, v, skelOf } from './solver.js';
 import { HAND_LINKS, handPoints } from './hands.js';
 
 const SIDE = (name) => (name.startsWith('Left') ? 'L' : name.startsWith('Right') ? 'R' : 'C');
-const COLORS = { L: '#f2b84b', R: '#5fc3d6', C: '#efe8dc' };
+const COLORS = { L: '#f2b84b', R: '#5fc3d6', C: '#F4ECD3' };
 // thickness (meters) of each drawn segment in the detailed figure; a segment is named after the bone it ends at
 const HUMAN_W = {
   Spine: 0.24, Spine1: 0.26, Neck: 0.26, Head: 0.09,
@@ -285,7 +285,7 @@ export class Viewer {
     }
     for (const p of pos) {
       const s = this._project(p);
-      ctx.fillStyle = '#1b1712';
+      ctx.fillStyle = '#0E2124';
       ctx.beginPath(); ctx.arc(s[0], s[1], (this.editable ? 4.5 : 2.5) * this.dpr, 0, Math.PI * 2); ctx.fill();
       if (this.editable) { ctx.strokeStyle = 'rgba(239,232,220,0.7)'; ctx.lineWidth = 1.2 * this.dpr; ctx.stroke(); }
     }
