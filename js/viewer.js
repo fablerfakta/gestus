@@ -392,15 +392,18 @@ export class Viewer {
     const { ctx } = this;
     const up = v.sub(tipW, baseW), L = v.len(up) * 2.1;
     const at = (x, y, z) => v.add(baseW, q.rotate(R, [x * L, y * L, z * L]));
-    const V = [
-      at(0, 0.98, -0.02), // top
-      at(0, -0.06, 0.08), // chin
-      at(0, 0.46, 0.4), // front
-      at(0.38, 0.46, 0), // left
-      at(0, 0.46, -0.38), // back
-      at(-0.38, 0.46, 0), // right
-    ];
-    const F = [[0, 2, 3], [0, 3, 4], [0, 4, 5], [0, 5, 2], [1, 3, 2], [1, 4, 3], [1, 5, 4], [1, 2, 5]];
+    // a low-poly head (about 20 planes): rounded back of the skull, a hint of a chin, a ridge down the middle of the face
+    const R0 = [[0, 0.8, 0.33], [0.3, 0.78, 0.2], [0.3, 0.76, -0.3], [0, 0.8, -0.42], [-0.3, 0.76, -0.3], [-0.3, 0.78, 0.2]]; // upper skull
+    const R1 = [[0, 0.47, 0.44], [0.4, 0.45, 0.18], [0.38, 0.45, -0.33], [0, 0.45, -0.52], [-0.38, 0.45, -0.33], [-0.4, 0.45, 0.18]]; // eyes / widest
+    const R2 = [[0, 0.1, 0.37], [0.27, 0.15, 0.13], [0.25, 0.22, -0.25], [0, 0.2, -0.32], [-0.25, 0.22, -0.25], [-0.27, 0.15, 0.13]]; // jaw
+    const pts = [[0, 1.0, -0.05], ...R0, ...R1, ...R2, [0, -0.06, 0.3]];
+    const V = pts.map(([x, y, z]) => at(x, y, z));
+    const TOP = 0, A = (i) => 1 + (i % 6), B = (i) => 7 + (i % 6), C = (i) => 13 + (i % 6), CHIN = 19;
+    const F = [];
+    for (let i = 0; i < 6; i++) F.push([TOP, A(i), A(i + 1)]);
+    for (let i = 0; i < 6; i++) F.push([A(i), B(i), B(i + 1), A(i + 1)]);
+    for (let i = 0; i < 6; i++) F.push([B(i), C(i), C(i + 1), B(i + 1)]);
+    F.push([C(5), C(0), CHIN], [C(0), C(1), CHIN], [C(1), C(2), C(3), C(4), C(5), CHIN]);
     const P = V.map((p) => this._project(p));
     const center = at(0, 0.4, 0), cz = this._project(center)[2];
     const light = v.norm([-0.5, 0.6, 0.65]);
@@ -413,7 +416,7 @@ export class Viewer {
       if (v.dot(n, v.sub(mid, center)) < 0) n = v.scale(n, -1);
       if (v.dot(n, eye) <= 0.02) continue; // faces turned away
       const d = Math.max(0, v.dot(n, light));
-      faces.push({ pts: f.map((i) => P[i]), z: f.reduce((s, i) => s + P[i][2], 0) / 3, d });
+      faces.push({ pts: f.map((i) => P[i]), z: f.reduce((s, i) => s + P[i][2], 0) / f.length, d });
     }
     faces.sort((a, b) => a.z - b.z);
     return { z: cz + 0.01, draw: () => {
