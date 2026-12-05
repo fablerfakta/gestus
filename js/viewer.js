@@ -259,14 +259,20 @@ export class Viewer {
     if (this.style === 'detailed') this._drawDetailed(S, sk, pos, W, L, proj, tipOf);
     else {
       proj.sort((s1, s2) => (s1[0][2] + s1[1][2]) - (s2[0][2] + s2[1][2]));
+      const headItem = sk.human && S.ends.Head ? this._headEgg(pos[I.Head], tipOf('Head'), W[I.Head], I.Head === this.highlight) : null;
+      let headDone = !headItem;
       for (const [a, b, n, owner] of proj) {
+        // the head itself is drawn as a head shape (in depth order)
+        if (!headDone && (a[2] + b[2]) / 2 > headItem.z) { headItem.draw(); headDone = true; }
+        if (headItem && n === 'Head' && owner === I.Head) continue;
         const hi = owner === this.highlight && this.highlight >= 0;
         ctx.strokeStyle = hi ? '#ffffff' : n === 'Prop' ? '#d9d2c5' : COLORS[SIDE(n)];
         // squash & stretch: a stretched bone gets thinner, a squashed one thicker
         const thick = L && owner >= 0 ? 1 / Math.sqrt(Math.max(0.2, L[owner])) : 1;
-        ctx.lineWidth = (n === 'Head' ? 9 : n === 'Prop' ? 3.5 : hi ? 8 : 5) * thick * this.dpr;
+        ctx.lineWidth = (n === 'Prop' ? 3.5 : hi ? 8 : 5) * thick * this.dpr;
         ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
       }
+      if (!headDone) headItem.draw();
     }
     for (const p of pos) {
       const s = this._project(p);
@@ -342,6 +348,38 @@ export class Viewer {
     if (I.Prop !== undefined) items.push(this._propItem(S, pos[I.Prop], tipOf('Prop'), W[I.Prop]));
     items.sort((a, b) => a.z - b.z);
     for (const it of items) it.draw();
+  }
+
+  // stick figure head: an egg shape – rounder skull, narrower jaw, chin a little towards where the face looks
+  _headEgg(baseW, tipW, R, hi) {
+    const { ctx } = this;
+    const up3 = v.sub(tipW, baseW), H3 = v.len(up3) * 1.85;
+    const top = v.add(baseW, v.scale(up3, 1.65)), mid = v.add(baseW, v.scale(up3, 0.75));
+    const pb = this._project(v.add(baseW, v.scale(up3, -0.2))), pt = this._project(top), pc = this._project(mid);
+    const face = this._project(v.add(mid, v.scale(q.rotate(R, [0, 0, 1]), H3 * 0.3)));
+    const ux = pt[0] - pb[0], uy = pt[1] - pb[1], len = Math.hypot(ux, uy) || 1;
+    const ax = ux / len, ay = uy / len, nx = -ay, ny = ax; // along / across the head on screen
+    const w = H3 * 0.4 * this._scaleAt(mid);
+    // which way the face points across the screen (-1..1) pushes the jaw that way
+    const fx = ((face[0] - pc[0]) * nx + (face[1] - pc[1]) * ny) / (H3 * 0.3 * this._scaleAt(mid) || 1);
+    const P = (a, b) => [pb[0] + ax * a * len + nx * b, pb[1] + ay * a * len + ny * b];
+    const j = fx * w * 0.35;
+    return { z: pc[2] + 0.01, draw: () => {
+      ctx.beginPath();
+      const chin = P(0.04, j * 0.9);
+      ctx.moveTo(chin[0], chin[1]);
+      let c1 = P(0.05, j + w * 0.75), c2 = P(0.45, w * 1.05 + j * 0.3), e = P(0.62, w * 1.0);
+      ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], e[0], e[1]);
+      c1 = P(0.86, w * 0.95); c2 = P(1.0, w * 0.55); e = P(1.0, 0);
+      ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], e[0], e[1]);
+      c1 = P(1.0, -w * 0.55); c2 = P(0.86, -w * 0.95); e = P(0.62, -w * 1.0);
+      ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], e[0], e[1]);
+      c1 = P(0.45, -w * 1.05 + j * 0.3); c2 = P(0.05, j - w * 0.75);
+      ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], chin[0], chin[1]);
+      ctx.closePath();
+      ctx.fillStyle = hi ? '#3a3229' : '#1b1712'; ctx.fill();
+      ctx.strokeStyle = hi ? '#ffffff' : COLORS.C; ctx.lineWidth = (hi ? 4 : 3.2) * this.dpr; ctx.stroke();
+    } };
   }
 
   // a prop (stick, sword, golf club …) held in the hand

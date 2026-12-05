@@ -184,13 +184,13 @@ export function restOffsets(m) {
     Spine: [0, 0.3 * t, 0], Spine1: [0, 0.35 * t, 0], Neck: [0, 0.35 * t, 0], Head: [0, m.neck, 0],
     LeftArm: [m.shoulderHalf, 0.35 * t, 0], LeftForeArm: [m.upperArm, 0, 0], LeftHand: [m.foreArm, 0, 0],
     RightArm: [-m.shoulderHalf, 0.35 * t, 0], RightForeArm: [-m.upperArm, 0, 0], RightHand: [-m.foreArm, 0, 0],
-    LeftUpLeg: [m.hipHalf, 0, 0], LeftLeg: [0, -m.thigh, 0], LeftFoot: [0, -m.shin, 0], LeftToeBase: [0, -m.ankle, m.foot * 0.7],
-    RightUpLeg: [-m.hipHalf, 0, 0], RightLeg: [0, -m.thigh, 0], RightFoot: [0, -m.shin, 0], RightToeBase: [0, -m.ankle, m.foot * 0.7],
+    LeftUpLeg: [m.hipHalf, 0, 0], LeftLeg: [0, -m.thigh, 0], LeftFoot: [0, -m.shin, 0], LeftToeBase: [0, -m.ankle, m.foot * 0.5],
+    RightUpLeg: [-m.hipHalf, 0, 0], RightLeg: [0, -m.thigh, 0], RightFoot: [0, -m.shin, 0], RightToeBase: [0, -m.ankle, m.foot * 0.5],
   };
 }
 export const END_SITES = (m) => ({
   Head: [0, m.head, 0], LeftHand: [m.hand, 0, 0], RightHand: [-m.hand, 0, 0],
-  LeftToeBase: [0, 0, m.foot * 0.35], RightToeBase: [0, 0, m.foot * 0.35],
+  LeftToeBase: [0, 0, m.foot * 0.25], RightToeBase: [0, 0, m.foot * 0.25],
 });
 
 const X = [1, 0, 0], NX = [-1, 0, 0], Y = [0, 1, 0], NY = [0, -1, 0], Z = [0, 0, 1], NZ = [0, 0, -1];
