@@ -369,3 +369,12 @@ body.menu-open { overflow: hidden; }
 .top h1 { align-self: end; }
 .top .tagline { grid-column: 2 / 4; grid-row: 2; align-self: start; margin: 2px 0 0; white-space: nowrap; line-height: 1.25; }
 .top-right { grid-row: 1; align-self: center; }
+
+/* the five buttons inside the big picture, along its top */
+.stage > .controls.top-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 8; margin: 0; padding: 8px; background: linear-gradient(#0A1A1D 70%, rgba(10,26,29,0)); box-shadow: none; }
+.stage .pick-hint { top: 60px; }
+.stage .rec-badge { top: 60px; }
+.stage .intro { padding-top: 60px; padding-bottom: 10px; }
+.stage .intro h2 { margin-bottom: 10px; }
+.stage .isteps { gap: 6px; }
+.stage .istep { padding: 8px 12px; }

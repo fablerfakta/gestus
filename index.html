@@ -34,18 +34,18 @@
   </header>
 
   <main>
-    <section class="controls top-bar">
-      <div class="modes" role="group">
-        <button id="modeBody" type="button" class="mode on" aria-pressed="true" data-t-aria="modeBody"><span data-t="mBody"></span></button>
-        <button id="modeFace" type="button" class="mode" aria-pressed="false" data-t-aria="modeFace"><span data-t="mFace"></span></button>
-        <button id="camBtn" type="button" class="mode action cam-toggle" aria-pressed="false"><span data-t="camera"></span></button>
-              <button id="rotoBtn" type="button" class="mode action" data-t-aria="roto"><span data-t="mRoto"></span></button>
-        <button id="rigBtn" type="button" class="mode action" data-t-aria="charLoad"><span data-t="mRig"></span></button>
-        <button id="sampleBtn" type="button" hidden></button>
-      </div>
-      <input id="rotoIn" type="file" accept="video/*" hidden>
-    </section>
     <section id="stage" class="stage">
+      <div class="controls top-bar">
+        <div class="modes" role="group">
+          <button id="modeBody" type="button" class="mode on" aria-pressed="true" data-t-aria="modeBody"><span data-t="mBody"></span></button>
+          <button id="modeFace" type="button" class="mode" aria-pressed="false" data-t-aria="modeFace"><span data-t="mFace"></span></button>
+          <button id="camBtn" type="button" class="mode action cam-toggle" aria-pressed="false"><span data-t="camera"></span></button>
+                <button id="rotoBtn" type="button" class="mode action" data-t-aria="roto"><span data-t="mRoto"></span></button>
+          <button id="rigBtn" type="button" class="mode action" data-t-aria="charLoad"><span data-t="mRig"></span></button>
+          <button id="sampleBtn" type="button" hidden></button>
+        </div>
+        <input id="rotoIn" type="file" accept="video/*" hidden>
+      </div>
       <div id="intro" class="intro">
         <h2 data-t="introTitle"></h2>
         <ol class="isteps">
