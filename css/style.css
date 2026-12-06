@@ -395,3 +395,10 @@ body.menu-open { overflow: hidden; }
 .top-right { flex: none; }
 .brand > div { align-items: flex-start; text-align: left; }
 .top h1, .top .tagline { align-self: flex-start; }
+
+/* tagline v4: "Expressive MoCap" plain, "in your pocket" in the title's italic serif, amber; both as wide as "Gestus" */
+.top .tagline { letter-spacing: 0; line-height: 1.1; margin-top: 3px; }
+.top .tagline .tl1 { font-weight: 500; color: var(--muted); }
+.top .tagline .tl2 { font: italic 500 10px/1.05 Georgia, "Times New Roman", serif; color: #f2b84b; letter-spacing: 0; }
+.brand > div { justify-content: center; }
+.top .mark { width: 52px; height: 52px; }

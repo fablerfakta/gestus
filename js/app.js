@@ -988,15 +988,18 @@ function markLang() {
 }
 el.langSv.onclick = () => chooseLang('sv');
 el.langEn.onclick = () => chooseLang('en');
-// "in your pocket" is spread out to the same width as "Expressive mocap"
+// the two tagline lines are sized so each runs edge to edge with the word "Gestus" above them
 function fitTagline() {
-  const a = document.querySelector('.tagline .tl1'), b = document.querySelector('.tagline .tl2');
-  if (!a || !b) return;
-  b.style.letterSpacing = '0px';
-  // letter-spacing is added after every letter, the last one too, so spread over n−1 gaps and pull the trailing one back
-  const n = b.textContent.length - 1, extra = a.getBoundingClientRect().width - b.getBoundingClientRect().width;
-  const ls = n > 0 && extra > 0 ? extra / n : 0;
-  b.style.letterSpacing = `${ls}px`; b.style.marginRight = `-${ls}px`;
+  const h = document.querySelector('.top h1'), lines = document.querySelectorAll('.tagline .tl1, .tagline .tl2');
+  if (!h || !lines.length) return;
+  const w = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
+  const target = w(h);
+  if (!target) return;
+  for (const el of lines) {
+    el.style.letterSpacing = '0px'; el.style.marginRight = '0px'; el.style.fontSize = '10px';
+    const nat = w(el);
+    if (nat) el.style.fontSize = `${(10 * target) / nat}px`;
+  }
 }
 document.fonts?.ready.then(fitTagline); addEventListener('load', fitTagline); addEventListener('resize', fitTagline);
 function chooseLang(l) {
