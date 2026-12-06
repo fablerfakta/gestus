@@ -384,3 +384,14 @@ body.menu-open { overflow: hidden; }
 .top .mark { grid-row: 1; align-self: center; }
 .top h1 { align-self: center; }
 .top .tagline { margin-top: -4px; }
+
+/* header v3: icon, title and tagline in one block as tall as the icon, level with SV/EN and the menu */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.brand { display: flex; align-items: stretch; gap: 10px; min-width: 0; }
+.brand > div { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.top .mark { width: 48px; height: 48px; flex: none; align-self: center; }
+.top h1 { font-size: 1.55rem; line-height: 0.95; margin: 0; }
+.top .tagline { margin: 0; font-size: 0.6rem; line-height: 1.12; letter-spacing: 0.02em; display: block; }
+.top-right { flex: none; }
+.brand > div { align-items: flex-start; text-align: left; }
+.top h1, .top .tagline { align-self: flex-start; }
