@@ -403,11 +403,6 @@ body.menu-open { overflow: hidden; }
 .brand > div { justify-content: center; }
 .top .mark { width: 52px; height: 52px; }
 
-/* splash: same stacked title as the header */
-.splash-brand { display: flex; flex-direction: column; align-items: flex-start; margin-top: 10px; }
-.splash-brand h1 { margin: 0; line-height: 1; }
-.splash-brand .tagline { margin: 6px 0 0; line-height: 1.1; }
-.splash-brand .tl1, .splash-brand .tl2 { display: block; width: max-content; white-space: nowrap; }
-.splash-brand .tl1 { font-weight: 600; color: rgba(27,23,18,0.8); }
-.splash-brand .tl2 { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 600; color: #7a4a00; }
-.modes .mode span { hyphens: manual; overflow-wrap: normal; }
+
+/* header like the splash: Gestus, and the whole tagline on one small line under it */
+.top .tagline { display: block; width: max-content; white-space: nowrap; font: 500 10px/1.2 inherit; font-family: inherit; color: var(--muted); letter-spacing: 0; margin-top: 4px; }

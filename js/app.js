@@ -988,19 +988,14 @@ function markLang() {
 }
 el.langSv.onclick = () => chooseLang('sv');
 el.langEn.onclick = () => chooseLang('en');
-// the two tagline lines are sized so each runs edge to edge with the word "Gestus" above them
+// the tagline under "Gestus" gets the font size that fits the room before SV/EN (at most 12 px)
 function fitTagline() {
-  const w = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
-  for (const box of document.querySelectorAll('.top .brand, .splash-brand')) {
-    const h = box.querySelector('h1'), lines = box.querySelectorAll('.tagline .tl1, .tagline .tl2');
-    const target = h ? w(h) : 0;
-    if (!target) continue;
-    for (const el of lines) {
-      el.style.letterSpacing = '0px'; el.style.marginRight = '0px'; el.style.fontSize = '10px';
-      const nat = w(el);
-      if (nat) el.style.fontSize = `${(10 * target) / nat}px`;
-    }
-  }
+  const tl = document.querySelector('.top .tagline'), right = document.querySelector('.top-right');
+  if (!tl || !right) return;
+  tl.style.fontSize = '10px';
+  const w = tl.getBoundingClientRect().width, left = tl.getBoundingClientRect().left;
+  const room = right.getBoundingClientRect().left - 10 - left;
+  if (w > 0 && room > 0) tl.style.fontSize = `${Math.min(12, (10 * room) / w)}px`;
 }
 fitTagline(); document.fonts?.ready.then(fitTagline); addEventListener('load', fitTagline); addEventListener('resize', fitTagline);
 function chooseLang(l) {
