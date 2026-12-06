@@ -167,7 +167,6 @@ footer a { color: var(--muted); }
 .seg button.on { background: var(--amber); color: #20180c; }
 
 /* camera button: teal, so it stands apart from the amber mode switch */
-#camBtn { background: var(--teal); border-color: var(--teal); color: #0d2328; }
 
 .savebar {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding: 12px;
@@ -294,3 +293,18 @@ body.menu-open { overflow: hidden; }
 .hub-details > summary::-webkit-details-marker { display: none; }
 .hub-details[open] > summary i { transform: none; }
 .hub-details[open] > summary { margin-bottom: 10px; }
+
+/* camera bar above the stage: front cam, back cam, record */
+.cam-bar { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin: 0 0 8px; }
+.cam-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); color: var(--text); display: grid; place-items: center; min-height: 0; }
+.cam-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cam-btn svg .dot { fill: currentColor; stroke: none; }
+.cam-btn.on { background: #5fc3d6; border-color: #5fc3d6; color: #0E2124; }
+.rec-btn { width: 52px; height: 52px; padding: 0; border-radius: 50%; background: #d9443b; border: 3px solid #F4ECD3; display: grid; place-items: center; min-height: 0; box-shadow: 0 0 0 1px var(--line); }
+.rec-btn span { width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: border-radius 0.15s, width 0.15s, height 0.15s; }
+.rec-btn.recording { animation: recPulse 1.2s ease-in-out infinite; }
+.rec-btn.recording span { width: 16px; height: 16px; border-radius: 3px; }
+.rec-btn:disabled { opacity: 0.6; }
+@keyframes recPulse { 50% { box-shadow: 0 0 0 6px rgba(217,68,59,0.35); } }
+.install-btn { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 1.05rem; }
+.install-btn svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }

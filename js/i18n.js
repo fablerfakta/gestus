@@ -8,13 +8,14 @@ export const TEXT = {
     i3T: 'Rotoskopera', i3D: 'Lägg riggen över en egen film eller en importerad video.',
     i4T: 'Få in rörelsen i Unity och Blender', i4D: 'Exportera som JSON, BVH, CSV eller GLB.',
     i5T: 'Din egen figur', i5D: 'Riggar från Tripo, Meshy och Mixamo.',
-    installApp: 'Ladda ned appen', ok: 'OK',
+    installApp: 'Ladda ned app', ok: 'OK',
     installIOS: 'Tryck på <b>Dela</b> (rutan med en pil uppåt) längst ned eller uppe i webbläsaren och välj <b>Lägg till på hemskärmen</b>. Gestus hamnar då bland dina appar.',
     installAndroid: 'Öppna webbläsarens meny <b>⋮</b> och välj <b>Installera app</b> eller <b>Lägg till på startskärmen</b>. Gestus hamnar då bland dina appar.',
     installDesktop: 'Klicka på installationsikonen i adressfältet, eller öppna webbläsarens meny och välj <b>Installera Gestus</b>.',
     installDone: 'Gestus är installerad – du hittar den bland dina appar.',
     introTitle: 'Fånga en rörelse',
     introBody: 'Välj läge: kroppen – med händer och fingrar – eller ansiktet. Ställ telefonen stadigt så att det du vill fånga syns och tryck på Spela in. Allt räknas ut i telefonen – ingen video lämnar enheten.',
+    camFront: 'Frontkamera', camBack: 'Bakre kamera',
     camOn: 'Starta kamera', camOff: 'Stäng kamera', flip: 'Vänd kamera',
     record: 'Spela in', stop: 'Stoppa', importVideo: 'Importera video', sample: 'Prova exempel',
     quality: 'Tracking', qLite: 'Snabb', qFull: 'Standard', qHeavy: 'Noggrann',
@@ -67,7 +68,7 @@ export const TEXT = {
     menu: 'Meny', camSettings: 'Kamerainställningar', camera: 'Kamera', camFront: 'Framåt (selfie)', camBack: 'Bakåt', camFps: 'Bildfrekvens (fps)', language: 'Språk',
     rotoTitle: 'Rotoskopering', importHint: 'Filmen spelas bakom riggen. Du kan släcka och tända den med 🎞.',
     settings: 'Inställningar', rotoImport: 'Rotoskopering / import', rigType: 'Rigg', rig3d: '3D-rigg', rig2d: '2D-rigg (platt, i lager)',
-    rotoFilm: 'Filma med kameran', rotoCamReady: 'Kameran är redo – tryck Spela in. Filmen sparas och läggs bakom riggen.',
+    rotoFilm: 'Filma med kameran', rotoCamReady: 'Kameran är redo – tryck på den röda knappen. Filmen sparas och läggs bakom riggen.',
     rotoExplain: 'Har du bara en kamera kan du göra antingen en 2D-rigg eller en 3D-rigg av filmen: filmen trackas, och sedan lägger du själv riggen rätt i keyframes och med markörer. Det fungerar precis likadant om du filmar här med kameran eller importerar en video.',
     keyPositions: 'Nyckelpositioner', animation: 'Animation', mRoto: 'Import movie', mRig: 'Import rig',
     undo: 'Ångra', trimIn: 'Trimma början här', trimOut: 'Trimma slutet här', timing: 'Timing',
@@ -119,9 +120,9 @@ export const TEXT = {
       + '<li><b>Avstånd:</b> spelar ingen roll, och telefonerna behöver inte vara lika långt bort.</li>'
       + '<li><b>Samtidigt:</b> båda måste filma samma rörelse samtidigt. Klappa gärna händerna en gång i början för att få en gemensam referenspunkt för båda kamerorna. Appen synkar filmerna själv, men de behöver överlappa.</li>'
       + '<li><b>Sedan:</b> spela in med Gestus på den främre telefonen, öppna tagningen, gå till <b>Andra kameran</b> under tagningen, tryck <b>Importera andra kameran</b> och välj filmen från den andra telefonen. Det fungerar lika bra om den främre filmen också är importerad (Import movie).</li></ul></li>'
-      + '<li><b>Tryck Starta kamera</b> och vänta tills det står att kroppen eller ansiktet syns. Prickarna i bilden visar vad appen följer.</li>'
-      + '<li><b>Tryck Spela in.</b> Under nedräkningen hinner du ställa dig på plats. Stå still en sekund, gör rörelsen och stå still igen. En tagning kan vara högst 60 sekunder.</li>'
-      + '<li><b>Tryck Stoppa.</b> Appen räknar ut rörelsen och visar den på riggen.</li>'
+      + '<li><b>Välj kamera</b> uppe till höger – frontkameran (du ser dig själv) eller den bakre kameran – och vänta tills det står att kroppen eller ansiktet syns. Prickarna i bilden visar vad appen följer.</li>'
+      + '<li><b>Tryck på den röda knappen.</b> Under nedräkningen hinner du ställa dig på plats. Stå still en sekund, gör rörelsen och stå still igen. En tagning kan vara högst 60 sekunder.</li>'
+      + '<li><b>Tryck på den röda knappen igen</b> för att stoppa. Appen räknar ut rörelsen och visar den på riggen.</li>'
       + '<li><b>Spara eller släng.</b> Bara det du sparar hamnar i Dina sparade tagningar.</li></ol>'
       + '<h4>Gå på stället – treadmill (gåband)</h4><p>Vill du ha en figur som går eller springer på stället, som du sedan lägger mot en bakgrund som rör sig (som i ett spel eller en scrollande film)? Gå på ett gåband och filma från sidan eller framifrån. Bocka i <b>Treadmill/gåband</b> i tagningens inställningar om du vill göra om det till gång framåt – låt den vara urbockad så går figuren kvar på samma ställe.</p>'
       + '<p class="muted small">Kort är bra: en rörelse per tagning är lättare att rätta och återanvända än en lång film.</p>',
@@ -145,7 +146,7 @@ export const TEXT = {
     gRoto: '<p><b>Rotoskopering</b> betyder att du lägger riggen över en film och ser till att den följer personen. Det fungerar precis likadant om du filmar själv i appen eller importerar en video.</p><ol>'
       + '<li><b>Öppna ☰ → Inställningar → Rotoskopering / import.</b></li>'
       + '<li><b>Välj rigg.</b> 3D-rigg ger en vanlig figur. 2D-rigg (platt, i lager) trycker ihop figuren i bildplanet med vänster sida framför och höger bakom – perfekt för cutout-animation i Blender.</li>'
-      + '<li><b>Filma eller importera.</b> Filma med kameran startar kameran: tryck Spela in och sedan Stoppa. Importera video – eller knappen <i>Import movie</i> bredvid Body och Face – låter dig välja en film från telefonen. Högst 60 sekunder används.</li>'
+      + '<li><b>Filma eller importera.</b> Filma med kameran startar kameran: tryck på den röda knappen för att spela in och tryck igen för att stoppa. Importera video – eller knappen <i>Import movie</i> bredvid Body och Face – låter dig välja en film från telefonen. Högst 60 sekunder används.</li>'
       + '<li><b>Appen trackar filmen</b> och lägger riggen ovanpå. 🎞 tänder och släcker filmen bakom riggen.</li>'
       + '<li><b>Passa in.</b> Nyp och dra för att zooma och flytta så att riggen ligger över personen. 🔗 låser riggen mot filmen så att de zoomas tillsammans.</li>'
       + '<li><b>Sätt egna markörer</b> för bäst resultat. Under Markörer och tracking: tryck Visa markörer och dra dem till huvud, axlar, armbågar, händer, höfter, knän och fötter. Tryck Tracka härifrån så följer de filmen. Halkar en markör: spola dit, dra den rätt och tracka igen. Tryck sist Använd på riggen.</li>'
@@ -174,13 +175,14 @@ export const TEXT = {
     i3T: 'Rotoscope', i3D: 'Put the rig over your own video or an imported one.',
     i4T: 'Get the motion into Unity and Blender', i4D: 'Export as JSON, BVH, CSV or GLB.',
     i5T: 'Your own character', i5D: 'Rigs from Tripo, Meshy and Mixamo.',
-    installApp: 'Download the app', ok: 'OK',
+    installApp: 'Download app', ok: 'OK',
     installIOS: 'Tap <b>Share</b> (the square with an arrow pointing up) at the bottom or top of the browser and choose <b>Add to Home Screen</b>. Gestus then sits among your apps.',
     installAndroid: 'Open the browser menu <b>⋮</b> and choose <b>Install app</b> or <b>Add to Home screen</b>. Gestus then sits among your apps.',
     installDesktop: 'Click the install icon in the address bar, or open the browser menu and choose <b>Install Gestus</b>.',
     installDone: 'Gestus is installed – you will find it among your apps.',
     introTitle: 'Capture a motion',
     introBody: 'Pick a mode: the body – with hands and fingers – or the face. Put your phone somewhere steady so what you want to capture is visible and tap Record. Everything is computed on the phone – no video leaves the device.',
+    camFront: 'Front camera', camBack: 'Back camera',
     camOn: 'Start camera', camOff: 'Stop camera', flip: 'Flip camera',
     record: 'Record', stop: 'Stop', importVideo: 'Import video', sample: 'Try example',
     quality: 'Tracking', qLite: 'Fast', qFull: 'Standard', qHeavy: 'Accurate',
@@ -233,7 +235,7 @@ export const TEXT = {
     menu: 'Menu', camSettings: 'Camera settings', camera: 'Camera', camFront: 'Front (selfie)', camBack: 'Back', camFps: 'Frames per second', language: 'Language',
     rotoTitle: 'Rotoscoping', importHint: 'The video plays behind the rig. Turn it off and on with 🎞.',
     settings: 'Settings', rotoImport: 'Rotoscoping / import', rigType: 'Rig', rig3d: '3D rig', rig2d: '2D rig (flat, in layers)',
-    rotoFilm: 'Film with the camera', rotoCamReady: 'Camera ready – tap Record. The video is kept and placed behind the rig.',
+    rotoFilm: 'Film with the camera', rotoCamReady: 'Camera ready – tap the red button. The video is kept and placed behind the rig.',
     rotoExplain: 'With just one camera you can make either a 2D rig or a 3D rig from the video: the video is tracked, then you put the rig right yourself with keyframes and markers. It works exactly the same whether you film here with the camera or import a video.',
     keyPositions: 'Key positions', animation: 'Animation', mRoto: 'Import movie', mRig: 'Import rig',
     undo: 'Undo', trimIn: 'Trim start here', trimOut: 'Trim end here', timing: 'Timing',
@@ -285,9 +287,9 @@ export const TEXT = {
       + '<li><b>Distance:</b> doesn\'t matter, and the phones don\'t have to be equally far away.</li>'
       + '<li><b>At the same time:</b> both must film the same motion at the same time. Clap your hands once at the start to give both cameras a shared reference point. The app syncs the videos itself, but they need to overlap.</li>'
       + '<li><b>Then:</b> record with Gestus on the front phone, open the take, go to <b>Second camera</b> below the take, tap <b>Import second camera</b> and pick the video from the other phone. It works just as well if the front video was imported too (Import movie).</li></ul></li>'
-      + '<li><b>Tap Start camera</b> and wait until it says the body or face is visible. The dots in the picture show what the app follows.</li>'
-      + '<li><b>Tap Record.</b> The countdown gives you time to get in place. Stand still for a second, do the motion and stand still again. A take can be at most 60 seconds.</li>'
-      + '<li><b>Tap Stop.</b> The app works out the motion and shows it on the rig.</li>'
+      + '<li><b>Pick a camera</b> at the top right – the front camera (you see yourself) or the back camera – and wait until it says the body or face is visible. The dots in the picture show what the app follows.</li>'
+      + '<li><b>Tap the red button.</b> The countdown gives you time to get in place. Stand still for a second, do the motion and stand still again. A take can be at most 60 seconds.</li>'
+      + '<li><b>Tap the red button again</b> to stop. The app works out the motion and shows it on the rig.</li>'
       + '<li><b>Save or discard.</b> Only what you save ends up in Your saved takes.</li></ol>'
       + '<h4>Walking on the spot – treadmill</h4><p>Want a character that walks or runs on the spot, to put against a moving background (as in a game or a scrolling film)? Walk on a treadmill and film it from the side or the front. Tick <b>Treadmill</b> in the take settings to turn it into walking forward – leave it unticked and the character stays on the spot.</p>'
       + '<p class="muted small">Short is good: one motion per take is easier to fix and reuse than one long video.</p>',
@@ -311,7 +313,7 @@ export const TEXT = {
     gRoto: '<p><b>Rotoscoping</b> means laying the rig over a video and making it follow the person. It works exactly the same whether you film in the app or import a video.</p><ol>'
       + '<li><b>Open ☰ → Settings → Rotoscoping / import.</b></li>'
       + '<li><b>Choose a rig.</b> 3D rig gives a normal character. 2D rig (flat, in layers) flattens the figure into the picture plane with the left side in front and the right side behind – perfect for cutout animation in Blender.</li>'
-      + '<li><b>Film or import.</b> Film with the camera starts the camera: tap Record and then Stop. Import video – or the <i>Import movie</i> button next to Body and Face – lets you pick a video from your phone. At most 60 seconds are used.</li>'
+      + '<li><b>Film or import.</b> Film with the camera starts the camera: tap the red button to record and again to stop. Import video – or the <i>Import movie</i> button next to Body and Face – lets you pick a video from your phone. At most 60 seconds are used.</li>'
       + '<li><b>The app tracks the video</b> and puts the rig on top. 🎞 shows and hides the video behind the rig.</li>'
       + '<li><b>Line it up.</b> Pinch and drag to zoom and move so the rig sits over the person. 🔗 locks the rig to the video so they zoom together.</li>'
       + '<li><b>Place your own markers</b> for the best result. Under Markers and tracking: tap Show markers and drag them to the head, shoulders, elbows, hands, hips, knees and feet. Tap Track from here and they follow the video. If a marker slips: scrub there, drag it right and track again. Finally tap Use on the rig.</li>'

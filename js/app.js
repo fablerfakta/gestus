@@ -298,8 +298,7 @@ async function startCamera() {
   show('cam');
   stopPlayback();
   state.running = true;
-  el.camBtn.dataset.t = 'camOff'; el.camBtn.textContent = t('camOff');
-  el.recBtn.disabled = false;
+  camUI();
   try { state.wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
   loop();
 }
@@ -309,8 +308,7 @@ function stopCamera() {
   state.running = false;
   state.stream?.getTracks().forEach((tr) => tr.stop());
   state.stream = null;
-  el.camBtn.dataset.t = 'camOn'; el.camBtn.textContent = t('camOn');
-  el.recBtn.disabled = true;
+  camUI();
   setStatus('');
   try { state.wakeLock?.release(); } catch {}
   state.wakeLock = null;
@@ -373,16 +371,14 @@ async function startRecording() {
   state.recording = true;
   el.recBadge.hidden = false;
   el.recBtn.disabled = false;
-  el.recBtn.classList.add('recording');
-  el.recBtn.dataset.t = 'stop'; el.recBtn.textContent = t('stop');
+  el.recBtn.classList.add('recording'); el.recBtn.setAttribute('aria-label', t('stop'));
   setStatus('');
 }
 
 async function stopRecording() {
   state.recording = false;
   el.recBadge.hidden = true; el.recBadge.textContent = 'REC';
-  el.recBtn.classList.remove('recording');
-  el.recBtn.dataset.t = 'record'; el.recBtn.textContent = t('record');
+  el.recBtn.classList.remove('recording'); el.recBtn.setAttribute('aria-label', t('record'));
   beep(520, 0.12);
   const raw = state.raw; state.raw = null;
   let video = null;
@@ -731,7 +727,23 @@ function tick(now) {
 }
 
 // ---------- events ----------
-el.camBtn.onclick = () => (state.running ? stopCamera() : startCamera());
+// camera bar: front camera, back camera (tap the lit one again to turn the camera off), record
+function camUI() {
+  for (const [b, f] of [[$('#camFront'), 'user'], [$('#camBack'), 'environment']]) {
+    const on = state.running && state.facing === f;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+  }
+}
+async function useCam(f) {
+  if (state.running && state.facing === f) { stopCamera(); return; }
+  state.facing = f; el.facingSel.value = f;
+  try { localStorage.setItem('gestus.facing', f); } catch {}
+  if (state.running) stopCamera();
+  await startCamera();
+  camUI();
+}
+$('#camFront').onclick = () => useCam('user');
+$('#camBack').onclick = () => useCam('environment');
 // ---------- menu (☰) ----------
 function openMenu(on) {
   el.menu.hidden = !on; el.menuBackdrop.hidden = !on;
@@ -796,7 +808,11 @@ el.camFps.onchange = async () => {
   try { localStorage.setItem('gestus.camFps', el.camFps.value); } catch {}
   if (state.running) { stopCamera(); await startCamera(); }
 };
-el.recBtn.onclick = () => (state.recording ? stopRecording() : startRecording());
+el.recBtn.onclick = async () => {
+  if (state.recording) { stopRecording(); return; }
+  if (!state.running) { await startCamera(); camUI(); if (!state.running) return; }
+  startRecording();
+};
 el.importBtn.onclick = () => { openMenu(false); el.fileIn.click(); };
 el.fileIn.onchange = () => { const f = el.fileIn.files[0]; el.fileIn.value = ''; if (f) importVideo(f, { roto: true }); };
 el.cancelBtn.onclick = () => { state.cancelImport = true; el.progress.hidden = true; };
