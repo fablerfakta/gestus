@@ -137,8 +137,9 @@ function toneWith(n, kind, L) {
 export function drawPlanarHead(ctx, W, H, V, yawDeg, pitchDeg, rollDeg, look, marks = null) {
   const P = shape(V, marks);
   const yaw = yawDeg * Math.PI / 180, pitch = pitchDeg * Math.PI / 180, roll = rollDeg * Math.PI / 180;
-  const s = Math.min(W / 2.6, H / 3.9);
-  const cx = W / 2, cy = H * 0.37;
+  // a little smaller and lower, so the buttons along the top of the picture never cover the head
+  const s = Math.min(W / 3.1, H / 4.8);
+  const cx = W / 2, cy = H * 0.42;
   const R = {};
   for (const [n, p] of Object.entries(P)) {
     const k = NECK.has(n.replace(/(Left|Right)$/, '')) ? 0.25 : 1;

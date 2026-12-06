@@ -988,6 +988,17 @@ function markLang() {
 }
 el.langSv.onclick = () => chooseLang('sv');
 el.langEn.onclick = () => chooseLang('en');
+// "in your pocket" is spread out to the same width as "Expressive mocap"
+function fitTagline() {
+  const a = document.querySelector('.tagline .tl1'), b = document.querySelector('.tagline .tl2');
+  if (!a || !b) return;
+  b.style.letterSpacing = '0px';
+  // letter-spacing is added after every letter, the last one too, so spread over n−1 gaps and pull the trailing one back
+  const n = b.textContent.length - 1, extra = a.getBoundingClientRect().width - b.getBoundingClientRect().width;
+  const ls = n > 0 && extra > 0 ? extra / n : 0;
+  b.style.letterSpacing = `${ls}px`; b.style.marginRight = `-${ls}px`;
+}
+document.fonts?.ready.then(fitTagline); addEventListener('load', fitTagline); addEventListener('resize', fitTagline);
 function chooseLang(l) {
   if (getLang() === l) return;
   setLang(l); markLang(); fillCharOpts(); showCharInfo();
