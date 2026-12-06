@@ -15,7 +15,7 @@ export const TEXT = {
     installDone: 'Gestus är installerad – du hittar den bland dina appar.',
     introTitle: 'Fånga en rörelse',
     introBody: 'Välj läge: kroppen – med händer och fingrar – eller ansiktet. Ställ telefonen stadigt så att det du vill fånga syns och tryck på Spela in. Allt räknas ut i telefonen – ingen video lämnar enheten.',
-    camFront: 'Frontkamera', camBack: 'Bakre kamera', camFrontL: 'Front', camBackL: 'Bak',
+    camFront: 'Frontkamera', camBack: 'Bakre kamera', camFrontL: 'Front', camBackL: 'Bak', camera: 'Kamera',
     camOn: 'Starta kamera', camOff: 'Stäng kamera', flip: 'Vänd kamera',
     record: 'Spela in', stop: 'Stoppa', importVideo: 'Importera video', sample: 'Prova exempel',
     quality: 'Tracking', qLite: 'Snabb', qFull: 'Standard', qHeavy: 'Noggrann',
@@ -120,7 +120,7 @@ export const TEXT = {
       + '<li><b>Avstånd:</b> spelar ingen roll, och telefonerna behöver inte vara lika långt bort.</li>'
       + '<li><b>Samtidigt:</b> båda måste filma samma rörelse samtidigt. Klappa gärna händerna en gång i början för att få en gemensam referenspunkt för båda kamerorna. Appen synkar filmerna själv, men de behöver överlappa.</li>'
       + '<li><b>Sedan:</b> spela in med Gestus på den främre telefonen, öppna tagningen, gå till <b>Andra kameran</b> under tagningen, tryck <b>Importera andra kameran</b> och välj filmen från den andra telefonen. Det fungerar lika bra om den främre filmen också är importerad (Import movie).</li></ul></li>'
-      + '<li><b>Välj kamera</b> under bilden – frontkameran (du ser dig själv) eller den bakre kameran – och vänta tills det står att kroppen eller ansiktet syns. Prickarna i bilden visar vad appen följer.</li>'
+      + '<li><b>Tryck på Kamera</b> under bilden. Byt mellan frontkameran och den bakre kameran med knappen nere i högra hörnet av bilden. Vänta tills det står att kroppen eller ansiktet syns. Prickarna i bilden visar vad appen följer.</li>'
       + '<li><b>Tryck på den röda knappen.</b> Under nedräkningen hinner du ställa dig på plats. Stå still en sekund, gör rörelsen och stå still igen. En tagning kan vara högst 60 sekunder.</li>'
       + '<li><b>Tryck på den röda knappen igen</b> för att stoppa. Appen räknar ut rörelsen och visar den på riggen.</li>'
       + '<li><b>Spara eller släng.</b> Bara det du sparar hamnar i Dina sparade tagningar.</li></ol>'
@@ -182,7 +182,7 @@ export const TEXT = {
     installDone: 'Gestus is installed – you will find it among your apps.',
     introTitle: 'Capture a motion',
     introBody: 'Pick a mode: the body – with hands and fingers – or the face. Put your phone somewhere steady so what you want to capture is visible and tap Record. Everything is computed on the phone – no video leaves the device.',
-    camFront: 'Front camera', camBack: 'Back camera', camFrontL: 'Front', camBackL: 'Back',
+    camFront: 'Front camera', camBack: 'Back camera', camFrontL: 'Front', camBackL: 'Back', camera: 'Camera',
     camOn: 'Start camera', camOff: 'Stop camera', flip: 'Flip camera',
     record: 'Record', stop: 'Stop', importVideo: 'Import video', sample: 'Try example',
     quality: 'Tracking', qLite: 'Fast', qFull: 'Standard', qHeavy: 'Accurate',
@@ -287,7 +287,7 @@ export const TEXT = {
       + '<li><b>Distance:</b> doesn\'t matter, and the phones don\'t have to be equally far away.</li>'
       + '<li><b>At the same time:</b> both must film the same motion at the same time. Clap your hands once at the start to give both cameras a shared reference point. The app syncs the videos itself, but they need to overlap.</li>'
       + '<li><b>Then:</b> record with Gestus on the front phone, open the take, go to <b>Second camera</b> below the take, tap <b>Import second camera</b> and pick the video from the other phone. It works just as well if the front video was imported too (Import movie).</li></ul></li>'
-      + '<li><b>Pick a camera</b> below the picture – the front camera (you see yourself) or the back camera – and wait until it says the body or face is visible. The dots in the picture show what the app follows.</li>'
+      + '<li><b>Tap Camera</b> below the picture. Switch between the front and back camera with the button in the bottom right corner of the picture. Wait until it says the body or face is visible. The dots in the picture show what the app follows.</li>'
       + '<li><b>Tap the red button.</b> The countdown gives you time to get in place. Stand still for a second, do the motion and stand still again. A take can be at most 60 seconds.</li>'
       + '<li><b>Tap the red button again</b> to stop. The app works out the motion and shows it on the rig.</li>'
       + '<li><b>Save or discard.</b> Only what you save ends up in Your saved takes.</li></ol>'

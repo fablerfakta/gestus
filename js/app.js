@@ -737,23 +737,18 @@ function tick(now) {
 }
 
 // ---------- events ----------
-// camera bar: front camera, back camera (tap the lit one again to turn the camera off), record
+// Camera: one button turns the camera on and off; the round button in the picture's corner flips front/back
 function camUI() {
-  for (const [b, f] of [[$('#camFront'), 'user'], [$('#camBack'), 'environment']]) {
-    const on = state.running && state.facing === f;
-    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
-  }
+  el.camBtn.classList.toggle('on', state.running); el.camBtn.setAttribute('aria-pressed', String(state.running));
 }
-async function useCam(f) {
-  if (state.running && state.facing === f) { stopCamera(); return; }
+el.camBtn.onclick = async () => { if (state.running) stopCamera(); else { await startCamera(); camUI(); } };
+$('#flipBtn').onclick = async () => {
+  if (state.recording) return;
+  const f = state.facing === 'user' ? 'environment' : 'user';
   state.facing = f; el.facingSel.value = f;
   try { localStorage.setItem('gestus.facing', f); } catch {}
-  if (state.running) stopCamera();
-  await startCamera();
-  camUI();
-}
-$('#camFront').onclick = () => useCam('user');
-$('#camBack').onclick = () => useCam('environment');
+  if (state.running) { stopCamera(); await startCamera(); camUI(); }
+};
 // ---------- menu (☰) ----------
 function openMenu(on) {
   el.menu.hidden = !on; el.menuBackdrop.hidden = !on;
