@@ -114,8 +114,18 @@ function setMode(m) {
   el.qualityWrap.hidden = m === 'face' || m === 'hands';
   try { localStorage.setItem('gestus.mode', m); } catch {}
   if (state.running) { stopCamera(); if (m === 'face') { state.facing = 'user'; el.facingSel.value = 'user'; } startCamera(); }
-  // while an example is showing, switching mode shows that mode's example
-  else if (state.current?.example && state.current.unsaved && state.current.kind !== m) showExample();
+}
+// Body mode / Face mode: show that mode's example rig at once; tap the same mode again to go back to the start text.
+// A recording that is not saved yet is never thrown away by this.
+async function modeClick(m) {
+  if (state.recording) return;
+  if (state.running) { setMode(m); return; }
+  const c = state.current;
+  const keep = c && c.unsaved && !c.example; // an unsaved recording: only switch mode
+  if (keep) { setMode(m); return; }
+  if (c && state.mode === m && c.kind === m) { closeTake(); return; }
+  setMode(m);
+  await showExample();
 }
 function beep(freq = 880, dur = 0.09) {
   try {
@@ -915,8 +925,8 @@ el.rootXZ.onchange = () => { if (!state.current) return; state.current.rootXZ = 
 el.rootY.onchange = () => { if (!state.current) return; state.current.rootY = el.rootY.checked; debRebuild(); persist(); };
 el.plant.onchange = () => { if (!state.current) return; state.current.plant = el.plant.checked; debRebuild(); persist(); };
 el.swapLR.onchange = () => { if (!state.current) return; state.current.swapLR = el.swapLR.checked; debRebuild(); persist(); };
-el.modeBody.onclick = () => setMode('body');
-el.modeFace.onclick = () => setMode('face');
+el.modeBody.onclick = () => modeClick('body');
+el.modeFace.onclick = () => modeClick('face');
 
 el.expUnity.onclick = () => {
   const c = state.current; if (!c?._take) return;
