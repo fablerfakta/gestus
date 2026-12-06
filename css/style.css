@@ -380,3 +380,7 @@ body.menu-open { overflow: hidden; }
 .stage .istep { padding: 8px 12px; }
 .top .tagline { display: inline-block; justify-self: start; overflow: visible; }
 .top .tagline .tl1, .top .tagline .tl2 { display: block; width: max-content; white-space: nowrap; }
+/* logo on the same height as the SV/EN and menu buttons */
+.top .mark { grid-row: 1; align-self: center; }
+.top h1 { align-self: center; }
+.top .tagline { margin-top: -4px; }
