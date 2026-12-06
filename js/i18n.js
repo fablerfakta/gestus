@@ -70,7 +70,7 @@ export const TEXT = {
     settings: 'Inställningar', rotoImport: 'Rotoskopering / import', rigType: 'Rigg', rig3d: '3D-rigg', rig2d: '2D-rigg (platt, i lager)',
     rotoFilm: 'Filma med kameran', rotoCamReady: 'Kameran är redo – tryck på den röda knappen. Filmen sparas och läggs bakom riggen.',
     rotoExplain: 'Har du bara en kamera kan du göra antingen en 2D-rigg eller en 3D-rigg av filmen: filmen trackas, och sedan lägger du själv riggen rätt i keyframes och med markörer. Det fungerar precis likadant om du filmar här med kameran eller importerar en video.',
-    keyPositions: 'Nyckelpositioner', animation: 'Animation', mRoto: 'Import movie', mRig: 'Import rig',
+    keyPositions: 'Nyckelpositioner', animation: 'Animation', mRoto: 'Importera film', mRig: 'Importera rigg',
     undo: 'Ångra', trimIn: 'Trimma början här', trimOut: 'Trimma slutet här', timing: 'Timing',
     timingHint: 'Sätt nyckelpositioner och dra dem i tidslinjen för att sträcka ut eller trycka ihop rörelsen mellan dem. Hold fryser rörelsen här.',
     addKey: '+ Nyckelposition', hold: 'Hold (frames)', slower: 'Långsammare', faster: 'Snabbare', resetTiming: 'Återställ timing',
@@ -119,7 +119,7 @@ export const TEXT = {
       + '<li><b>Höjd:</b> ställ båda kamerorna ungefär lika högt, gärna i höft- eller brösthöjd, och se till att hela kroppen syns i båda.</li>'
       + '<li><b>Avstånd:</b> spelar ingen roll, och telefonerna behöver inte vara lika långt bort.</li>'
       + '<li><b>Samtidigt:</b> båda måste filma samma rörelse samtidigt. Klappa gärna händerna en gång i början för att få en gemensam referenspunkt för båda kamerorna. Appen synkar filmerna själv, men de behöver överlappa.</li>'
-      + '<li><b>Sedan:</b> spela in med Gestus på den främre telefonen, öppna tagningen, gå till <b>Andra kameran</b> under tagningen, tryck <b>Importera andra kameran</b> och välj filmen från den andra telefonen. Det fungerar lika bra om den främre filmen också är importerad (Import movie).</li></ul></li>'
+      + '<li><b>Sedan:</b> spela in med Gestus på den främre telefonen, öppna tagningen, gå till <b>Andra kameran</b> under tagningen, tryck <b>Importera andra kameran</b> och välj filmen från den andra telefonen. Det fungerar lika bra om den främre filmen också är importerad (Importera film).</li></ul></li>'
       + '<li><b>Tryck på Kamera</b> under bilden. Byt mellan frontkameran och den bakre kameran med knappen nere i högra hörnet av bilden. Vänta tills det står att kroppen eller ansiktet syns. Prickarna i bilden visar vad appen följer.</li>'
       + '<li><b>Tryck på den röda knappen</b> i bildens högra hörn. Under nedräkningen hinner du ställa dig på plats. Stå still en sekund, gör rörelsen och stå still igen. En tagning kan vara högst 60 sekunder.</li>'
       + '<li><b>Tryck på den röda knappen igen</b> för att stoppa. Appen räknar ut rörelsen och visar den på riggen.</li>'
@@ -146,7 +146,7 @@ export const TEXT = {
     gRoto: '<p><b>Rotoskopering</b> betyder att du lägger riggen över en film och ser till att den följer personen. Det fungerar precis likadant om du filmar själv i appen eller importerar en video.</p><ol>'
       + '<li><b>Öppna ☰ → Inställningar → Rotoskopering / import.</b></li>'
       + '<li><b>Välj rigg.</b> 3D-rigg ger en vanlig figur. 2D-rigg (platt, i lager) trycker ihop figuren i bildplanet med vänster sida framför och höger bakom – perfekt för cutout-animation i Blender.</li>'
-      + '<li><b>Filma eller importera.</b> Filma med kameran startar kameran: tryck på den röda knappen för att spela in och tryck igen för att stoppa. Importera video – eller knappen <i>Import movie</i> bredvid Body och Face – låter dig välja en film från telefonen. Högst 60 sekunder används.</li>'
+      + '<li><b>Filma eller importera.</b> Filma med kameran startar kameran: tryck på den röda knappen för att spela in och tryck igen för att stoppa. Importera video – eller knappen <i>Importera film</i> – låter dig välja en film från telefonen. Högst 60 sekunder används.</li>'
       + '<li><b>Appen trackar filmen</b> och lägger riggen ovanpå. 🎞 tänder och släcker filmen bakom riggen.</li>'
       + '<li><b>Passa in.</b> Nyp och dra för att zooma och flytta så att riggen ligger över personen. 🔗 låser riggen mot filmen så att de zoomas tillsammans.</li>'
       + '<li><b>Sätt egna markörer</b> för bäst resultat. Under Markörer och tracking: tryck Visa markörer och dra dem till huvud, axlar, armbågar, händer, höfter, knän och fötter. Tryck Tracka härifrån så följer de filmen. Halkar en markör: spola dit, dra den rätt och tracka igen. Tryck sist Använd på riggen.</li>'
@@ -154,7 +154,7 @@ export const TEXT = {
       + '<p class="muted small">Hittar appen ingen person i filmen står riggen still, och du poserar den själv mot filmen frame för frame – klassisk rotoskopering.</p>',
     gExportT: 'Få in rörelsen i Unity och Blender',
     gExportIntro: 'Exportknapparna finns längst ner i tagningens inställningar. Kropp (med händer och fingrar) och ansikte kan gå till Unity. Kroppen kan gå till Blender som BVH – även redskap. Har du laddat in en egen figur kan du exportera den som GLB med animationen i: Blender öppnar den direkt, och Unity läser den med Unitys gratispaket glTFast.',
-    mBody: 'Body mode', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face mode',
+    mBody: 'Kropps\u00ADläge', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Ansikts\u00ADläge',
     figStyle: 'Figur', styleDetailed: 'Detaljerad', styleStick: 'Streckgubbe',
     prop: 'Redskap', propNone: 'Inget', propStick: 'Stav', propSword: 'Svärd', propGolf: 'Golfklubba', propBat: 'Slagträ', propRacket: 'Racket', propHand: 'I handen', rightHand: 'Höger', leftHand: 'Vänster',
     sideTitle: 'Andra kameran', sideOff: 'Ta bort', sideRemoved: 'Andra kameran är borttagen – djupet räknas från en kamera igen.',
