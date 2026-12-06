@@ -25,14 +25,18 @@
         <p class="tagline" data-t="tagline">Expressive motion capture in your pocket</p>
       </div>
     </div>
-    <button id="menuBtn" class="menu-btn" type="button" data-t-aria="menu"><span></span><span></span><span></span></button>
+    <div class="top-right">
+        <div class="lang-seg" role="group" aria-label="Language">
+          <button id="langSv" type="button" lang="sv">SV</button><button id="langEn" type="button" lang="en">EN</button>
+        </div>
+      <button id="menuBtn" class="menu-btn" type="button" data-t-aria="menu"><span></span><span></span><span></span></button>
+    </div>
   </header>
 
   <main>
     <section id="stage" class="stage">
       <div id="intro" class="intro">
         <h2 data-t="introTitle"></h2>
-        <p class="intro-sub" data-t="introSub"></p>
         <ol class="isteps">
           <li><button type="button" class="istep" data-guide="gMocap"><span><span class="it" data-t="i1T"></span><span class="id" data-t="i1D"></span></span><i aria-hidden="true">›</i></button></li>
           <li><button type="button" class="istep" data-guide="gAnim"><span><span class="it" data-t="i2T"></span><span class="id" data-t="i2D"></span></span><i aria-hidden="true">›</i></button></li>
@@ -40,6 +44,7 @@
           <li><button type="button" class="istep" data-guide="gRoto"><span><span class="it" data-t="i3T"></span><span class="id" data-t="i3D"></span></span><i aria-hidden="true">›</i></button></li>
           <li><button type="button" class="istep" data-guide="gExport"><span><span class="it" data-t="i4T"></span><span class="id" data-t="i4D"></span></span><i aria-hidden="true">›</i></button></li>
         </ol>
+        <button id="installBtn" class="install-btn" type="button" hidden><span aria-hidden="true">⬇</span> <span data-t="installApp"></span></button>
       </div>
       <div id="cam" class="cam" hidden>
         <video id="video" playsinline muted></video>
@@ -230,6 +235,15 @@
         <p class="muted small" data-t="rotoHint"></p>
       </div>
       <label class="field"><span data-t="name"></span><input id="takeName" type="text" maxlength="60"></label>
+      <div id="sideWrap" class="side-cam">
+        <b class="side-title"><span aria-hidden="true">📷</span> <span data-t="sideTitle"></span></b>
+        <p id="sideInfo" class="muted small" data-t="addSideHint"></p>
+        <div class="row">
+          <button id="sideBtn" type="button" data-t="addSide"></button>
+          <button id="sideOff" class="ghost small" type="button" data-t="sideOff" hidden></button>
+        </div>
+        <input id="sideIn" type="file" accept="video/*" hidden>
+      </div>
       <label class="field"><span><span data-t="smoothing"></span> <b id="smoothVal">50</b></span>
         <input id="smooth" type="range" min="0" max="100" value="50"></label>
       <div class="row settings">
@@ -268,11 +282,6 @@
           <label class="field"><span data-t="beltSpeed"></span><input id="beltKmh" type="number" min="0" max="30" step="0.1" inputmode="decimal" placeholder="auto"></label>
           <p id="beltInfo" class="muted small"></p>
         </div>
-        <div id="sideWrap" class="side-cam">
-          <button id="sideBtn" class="ghost small" type="button" data-t="addSide"></button>
-          <input id="sideIn" type="file" accept="video/*" hidden>
-          <p id="sideInfo" class="muted small" data-t="addSideHint"></p>
-        </div>
       </div>
       <div id="faceOpts" hidden>
         <label class="check"><input id="swapLR" type="checkbox"> <span data-t="swapLR"></span></label>
@@ -283,6 +292,7 @@
         <button id="expBvh" class="ghost" type="button" data-t="exportBvh"></button>
         <button id="expGlb" class="ghost" type="button" data-t="exportGlb" hidden></button>
         <button id="expCsv" class="ghost" type="button" data-t="exportCsv" hidden></button>
+        <button id="expVideo" class="ghost" type="button" data-t="exportVideo"></button>
       </div>
       <button id="delBtn" class="danger small" type="button" data-t="delete"></button>
     </section>
@@ -293,14 +303,23 @@
 
 
   <div id="menuBackdrop" class="backdrop" hidden></div>
+  <dialog id="installDlg" class="install-dlg">
+    <h3 data-t="installApp"></h3>
+    <p id="installHow"></p>
+    <button id="installOk" type="button" data-t="ok"></button>
+  </dialog>
+
   <aside id="menu" class="drawer" hidden aria-modal="true" role="dialog">
     <div class="drawer-head">
       <b data-t="menu"></b>
-      <div class="lang-seg" role="group" aria-label="Language">
-        <button id="langSv" type="button" lang="sv">SV</button><button id="langEn" type="button" lang="en">EN</button>
-      </div>
       <button id="menuClose" class="ghost small" type="button" aria-label="Close">✕</button>
     </div>
+    <section class="panel hub">
+      <button id="openLibSet" class="hub-title hub-toggle" type="button" aria-expanded="false"><span class="gear" aria-hidden="true">🎞</span> <span data-t="library"></span><i>▾</i></button>
+      <div id="libSet" hidden>
+        <div id="library" class="library"></div>
+      </div>
+    </section>
     <section class="panel hub">
       <button id="settingsToggle" class="hub-title hub-toggle" type="button" aria-expanded="false" aria-controls="settingsBody"><span class="gear" aria-hidden="true">⚙</span> <span data-t="settings"></span><i>▾</i></button>
       <div id="settingsBody" hidden>
@@ -377,15 +396,10 @@
         </label>
       </div>
       </div>
-      <button id="openLibSet" class="hub-btn" type="button" aria-expanded="false"><span data-t="library"></span><i>▾</i></button>
-      <div id="libSet" class="sub" hidden>
-        <div id="library" class="library"></div>
-      </div>
       </div>
     </section>
     <section class="panel hub guide">
       <h3 class="hub-title"><span class="gear" aria-hidden="true">📖</span> <span data-t="guideTitle"></span></h3>
-      <p class="muted small" data-t="guideIntro"></p>
       <button class="hub-btn" type="button" aria-expanded="false" data-open="gMocap"><span data-t="gMocapT"></span><i>▾</i></button>
       <div id="gMocap" class="sub guide-text" hidden data-t-html="gMocap"></div>
       <button class="hub-btn" type="button" aria-expanded="false" data-open="gAnim"><span data-t="gAnimT"></span><i>▾</i></button>

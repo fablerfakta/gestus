@@ -574,9 +574,11 @@ async function openTake(take) {
   el.bodyOpts.hidden = k !== 'body'; el.faceOpts.hidden = !(face || k === 'hands'); el.faceHint.hidden = !face;
   el.expBvh.hidden = face || k === 'hands'; el.expCsv.hidden = !face;
   el.expUnity.hidden = false;
+  $('#expVideo').hidden = !(face || k === 'body');
   el.propWrap.hidden = !(k === 'body' || k === 'upper');
   el.propSel.value = take.prop?.kind || ''; el.propHand.value = take.prop?.hand || 'R'; el.propHand.disabled = !take.prop;
   el.sideWrap.hidden = k !== 'body' || !!take.flat;
+  $('#sideOff').hidden = !take.twoCam;
   el.sideInfo.textContent = take.twoCam ? `✓ ${t('sideOn')}${take.camAngle ? ` · ${take.camAngle}°` : ''}` : t('addSideHint');
   el.takePanel.hidden = false;
   el.editPanel.hidden = false;
@@ -746,6 +748,28 @@ document.querySelectorAll('.istep').forEach((b) => {
     requestAnimationFrame(() => hb?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
   };
 });
+// ---------- download the app (install as a PWA, works on any phone) ----------
+let installEvt = null;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+$('#installBtn').hidden = standalone();
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
+addEventListener('appinstalled', () => { installEvt = null; $('#installBtn').hidden = true; toast(t('installDone')); });
+$('#installBtn').onclick = async () => {
+  if (installEvt) {
+    installEvt.prompt();
+    const r = await installEvt.userChoice.catch(() => null);
+    if (r?.outcome === 'accepted') $('#installBtn').hidden = true;
+    installEvt = null;
+    return;
+  }
+  // no install prompt from the browser: show how to do it on this phone
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  $('#installHow').innerHTML = t(ios ? 'installIOS' : /Android|Mobile/.test(ua) ? 'installAndroid' : 'installDesktop');
+  $('#installDlg').showModal();
+};
+$('#installOk').onclick = () => $('#installDlg').close();
+
 $('#settingsToggle').onclick = () => {
   const b = $('#settingsToggle'), body = $('#settingsBody');
   body.hidden = !body.hidden; b.setAttribute('aria-expanded', String(!body.hidden));
@@ -794,6 +818,62 @@ el.countSel.onchange = () => { try { localStorage.setItem('gestus.countdown', el
 el.playBtn.onclick = () => play();
 el.pauseBtn.onclick = () => stopPlayback();
 el.stopBtn.onclick = () => { stopPlayback(); el.scrub.value = 0; drawFrame(0); updateTime(0); syncJointSliders(); };
+// ---------- export as a video file (Body and Face) ----------
+// Plays the take once in real time onto a canvas and records it (MP4 where the browser can, otherwise WebM).
+async function exportVideo() {
+  const c = state.current, tk = c?._out;
+  if (!tk || state.videoBusy) return;
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { toast(t('videoFail')); return; }
+  const mime = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
+    .find((m) => MediaRecorder.isTypeSupported(m));
+  if (!mime) { toast(t('videoFail')); return; }
+  stopPlayback();
+  const face = c.kind === 'face';
+  const layers = face ? [el.faceView] : [$('#charCv'), $('#view3d')].filter((cv) => !cv.hidden);
+  const src = layers[layers.length - 1];
+  const out = document.createElement('canvas');
+  out.width = src.width & ~1; out.height = src.height & ~1;
+  const ctx = out.getContext('2d');
+  const stream = out.captureStream(0), track = stream.getVideoTracks()[0];
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6e6 });
+  const chunks = [];
+  rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  const done = new Promise((res) => { rec.onstop = res; });
+  const btn = $('#expVideo'), label = btn.textContent, hl = viewer.highlightId;
+  state.videoBusy = true; btn.disabled = true; viewer.highlightId = null;
+  const paint = (f) => {
+    drawFrame(f);
+    ctx.fillStyle = '#0A1A1D'; ctx.fillRect(0, 0, out.width, out.height);
+    for (const cv of layers) ctx.drawImage(cv, 0, 0, out.width, out.height);
+    track.requestFrame?.();
+  };
+  try {
+    paint(0);
+    rec.start(250);
+    const t0 = performance.now(), M = tk.frameCount;
+    for (let f = 0; f < M; f++) {
+      const due = t0 + (f * 1000) / tk.fps;
+      await new Promise((r) => setTimeout(r, Math.max(0, due - performance.now())));
+      paint(f);
+      if (f % 6 === 0) btn.textContent = t('videoRec').replace('{p}', Math.round((f / M) * 100));
+    }
+    await new Promise((r) => setTimeout(r, 1000 / tk.fps + 60));
+    rec.stop(); await done;
+    const type = mime.split(';')[0], ext = type === 'video/mp4' ? 'mp4' : 'webm';
+    const blob = new Blob(chunks, { type });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `${safeName(c.name)}.${ext}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    if (ext === 'webm') toast(t('videoWebm'));
+  } catch (err) { console.error(err); toast(t('videoFail')); }
+  finally {
+    state.videoBusy = false; btn.disabled = false; btn.textContent = label;
+    viewer.highlightId = hl; drawFrame(+el.scrub.value);
+  }
+}
+$('#expVideo').onclick = exportVideo;
+
 function drawFrame(f) {
   syncReference(f);
   if (state.markMode) drawMarkers();
@@ -1096,9 +1176,16 @@ el.sideIn.onchange = async () => {
   c.raw = { ...front, world: m.world };
   c.twoCam = true;
   c.camAngle = Math.round(m.angle);
-  el.sideInfo.textContent = `✓ ${t('sideOn')} · ${c.camAngle}°`;
+  el.sideInfo.textContent = `✓ ${t('sideOn')} · ${c.camAngle}°`; $('#sideOff').hidden = false;
   rebuild(); persist();
   toast(t('sideDone').replace('{a}', Math.round(m.angle)), 5000);
+};
+$('#sideOff').onclick = () => {
+  const c = state.current; if (!c?.twoCam || !c.rawFront) return;
+  pushUndo();
+  c.raw = c.rawFront; delete c.rawFront; c.twoCam = false; delete c.camAngle;
+  el.sideInfo.textContent = t('addSideHint'); $('#sideOff').hidden = true;
+  rebuild(); persist(); toast(t('sideRemoved'), 4000);
 };
 // figure style: detailed body or simple stick figure (a viewing choice, remembered on this device)
 function setStyle(st) {

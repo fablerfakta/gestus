@@ -3,11 +3,16 @@ export const TEXT = {
   sv: {
     tagline: 'Expressive motion capture in your pocket',
     introSub: 'Fem korta guider – tryck på ett steg för att läsa mer.',
-    i1T: 'Spela in motion capture', i1D: 'Kroppen med händer, eller ansiktet – med telefonens kamera.',
+    i1T: 'Spela in motion capture', i1D: 'Kroppen eller ansiktet – med telefonens kamera.',
     i2T: 'Animera det du har spelat in', i2D: 'Rätta leder, sätt keyframes och ändra timingen.',
     i3T: 'Rotoskopera', i3D: 'Lägg riggen över en egen film eller en importerad video.',
     i4T: 'Få in rörelsen i Unity och Blender', i4D: 'Exportera som JSON, BVH, CSV eller GLB.',
     i5T: 'Din egen figur', i5D: 'Riggar från Tripo, Meshy och Mixamo.',
+    installApp: 'Ladda ned appen', ok: 'OK',
+    installIOS: 'Tryck på <b>Dela</b> (rutan med en pil uppåt) längst ned eller uppe i webbläsaren och välj <b>Lägg till på hemskärmen</b>. Gestus hamnar då bland dina appar.',
+    installAndroid: 'Öppna webbläsarens meny <b>⋮</b> och välj <b>Installera app</b> eller <b>Lägg till på startskärmen</b>. Gestus hamnar då bland dina appar.',
+    installDesktop: 'Klicka på installationsikonen i adressfältet, eller öppna webbläsarens meny och välj <b>Installera Gestus</b>.',
+    installDone: 'Gestus är installerad – du hittar den bland dina appar.',
     introTitle: 'Fånga en rörelse',
     introBody: 'Välj läge: kroppen – med händer och fingrar – eller ansiktet. Ställ telefonen stadigt så att det du vill fånga syns och tryck på Spela in. Allt räknas ut i telefonen – ingen video lämnar enheten.',
     camOn: 'Starta kamera', camOff: 'Stäng kamera', flip: 'Vänd kamera',
@@ -34,7 +39,7 @@ export const TEXT = {
     privacy: 'All analys sker i din telefon. Video och rörelser sparas bara på den här enheten.',
     play: 'Spela', pause: 'Paus', resetView: 'Återställ vy', points: 'Visa tracking-punkter',
     modeBody: 'Body Mode', modeFace: 'Face Mode', faceOk: 'Ansiktet syns', noFace: 'Inget ansikte syns', faceTake: 'Ansikte',
-    swapLR: 'Byt vänster/höger', exportCsv: 'Exportera CSV (Blender)',
+    swapLR: 'Byt vänster/höger', exportCsv: 'Exportera CSV (Blender)', exportVideo: 'Exportera film (MP4)', videoRec: 'Gör film… {p} %', videoWebm: 'Din webbläsare kan bara spara film som WebM. Den går att öppna i de flesta spelare och klippprogram.', videoFail: 'Det gick inte att göra en film i den här webbläsaren.',
     faceHint: '51 uttryck med ARKit-namn (blinkningar, leenden, ögonbryn, käke …). Om ögon eller mungipor hamnar på fel sida på din figur: bocka i Byt vänster/höger.',
     unityFace: 'Ansiktstagningar blir blendshape-kurvor. Din figur behöver blendshapes med ARKit-namn (t.ex. eyeBlinkLeft, jawOpen) – vanligt i VRoid, Ready Player Me, Character Creator och många Blender-riggar.',
     modeUpper: 'Upper Body Mode', modeHands: 'Hand Mode', handsOk: 'Händerna syns', noHands: 'Inga händer syns', handsTake: 'Händer', upperTake: 'Överkropp',
@@ -102,7 +107,7 @@ export const TEXT = {
     charLoad: 'Ladda in figur (GLB)', charDelete: 'Ta bort figuren', charSkeleton: 'Visa skelettet över figuren', styleChar: 'Min figur',
     charLoaded: 'Figuren är inladdad', charFound: 'leder hittade', charNone: 'Ingen figur inladdad.', charFail: 'Kunde inte läsa figuren. Är det en riggad GLB-fil?', charNoRig: 'Hittade ingen rigg i filen – figuren behöver ett skelett.',
     exportGlb: 'Exportera GLB (din figur)', noWebgl: 'Telefonen kan inte visa 3D-figurer (WebGL2 saknas).',
-    guideTitle: 'Så gör du',
+    guideTitle: 'Manual',
     guideIntro: 'Fem korta guider: spela in en rörelse, animera den, använda din egen figur, rotoskopera en film och få in rörelsen i Unity och Blender.',
     gMocap: '<p><b>Motion capture</b> betyder att kameran ser hur du rör dig och gör om det till en rigg – ett digitalt skelett som en figur i Unity eller Blender kan följa.</p><ol>'
       + '<li><b>Välj läge</b> med ikonerna: kropp eller ansikte. Kroppen följer även händer och fingrar. Vill du bara se hur det fungerar först? Tryck Prova exempel.</li>'
@@ -113,7 +118,7 @@ export const TEXT = {
       + '<li><b>Höjd:</b> ställ båda kamerorna ungefär lika högt, gärna i höft- eller brösthöjd, och se till att hela kroppen syns i båda.</li>'
       + '<li><b>Avstånd:</b> spelar ingen roll, och telefonerna behöver inte vara lika långt bort.</li>'
       + '<li><b>Samtidigt:</b> båda måste filma samma rörelse samtidigt. Klappa gärna händerna en gång i början för att få en gemensam referenspunkt för båda kamerorna. Appen synkar filmerna själv, men de behöver överlappa.</li>'
-      + '<li><b>Sedan:</b> spela in med Gestus på den främre telefonen, öppna tagningen, tryck <b>Lägg till andra kameran (sidovy)</b> och välj filmen från den andra telefonen.</li></ul></li>'
+      + '<li><b>Sedan:</b> spela in med Gestus på den främre telefonen, öppna tagningen, gå till <b>Andra kameran</b> under tagningen, tryck <b>Importera andra kameran</b> och välj filmen från den andra telefonen. Det fungerar lika bra om den främre filmen också är importerad (Import movie).</li></ul></li>'
       + '<li><b>Tryck Starta kamera</b> och vänta tills det står att kroppen eller ansiktet syns. Prickarna i bilden visar vad appen följer.</li>'
       + '<li><b>Tryck Spela in.</b> Under nedräkningen hinner du ställa dig på plats. Stå still en sekund, gör rörelsen och stå still igen. En tagning kan vara högst 60 sekunder.</li>'
       + '<li><b>Tryck Stoppa.</b> Appen räknar ut rörelsen och visar den på riggen.</li>'
@@ -151,7 +156,8 @@ export const TEXT = {
     mBody: 'Body', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face',
     figStyle: 'Figur', styleDetailed: 'Detaljerad', styleStick: 'Streckgubbe',
     prop: 'Redskap', propNone: 'Inget', propStick: 'Stav', propSword: 'Svärd', propGolf: 'Golfklubba', propBat: 'Slagträ', propRacket: 'Racket', propHand: 'I handen', rightHand: 'Höger', leftHand: 'Vänster',
-    addSide: 'Lägg till andra kameran (sidovy)', addSideHint: 'Har du filmat samma rörelse samtidigt med en andra telefon från sidan (helst 60–90°)? Välj den filmen så tar appen djupet från den.',
+    sideTitle: 'Andra kameran', sideOff: 'Ta bort', sideRemoved: 'Andra kameran är borttagen – djupet räknas från en kamera igen.',
+    addSide: 'Importera andra kameran', addSideHint: 'Har du filmat samma rörelse samtidigt med en andra telefon från sidan (helst 60–90°)? Välj den filmen så tar appen djupet från den.',
     sideAnalysing: 'Analyserar sidovyn', sideDone: 'Sidovyn är tillagd. Kamerorna står ca {a}° från varandra, och djupet kommer nu från den andra kameran.', sideNarrow: 'Kamerorna står bara ca {a}° från varandra – då ser den andra kameran nästan inget djup. Ställ den mer från sidan, helst 60–90°.', sideFail: 'Kunde inte synka sidovyn med tagningen. Filmade båda kamerorna samma rörelse samtidigt?', sideOn: 'Två kameror används',
     maxLen: 'Max 60 sekunder – inspelningen stoppades.', maxImport: 'Bara de första 60 sekunderna av filmen används.',
     feedback: '✉ Hittat ett fel eller har en idé?', feedbackHint: 'Hittat ett fel eller har en idé? Mejla fablerfakta@proton.me.',
@@ -163,11 +169,16 @@ export const TEXT = {
   en: {
     tagline: 'Expressive motion capture in your pocket',
     introSub: 'Five short guides – tap a step to read more.',
-    i1T: 'Record motion capture', i1D: 'The body with hands, or the face – with your phone camera.',
+    i1T: 'Record motion capture', i1D: 'The body or the face – with your phone camera.',
     i2T: 'Animate what you recorded', i2D: 'Fix joints, set keyframes and change the timing.',
     i3T: 'Rotoscope', i3D: 'Put the rig over your own video or an imported one.',
     i4T: 'Get the motion into Unity and Blender', i4D: 'Export as JSON, BVH, CSV or GLB.',
     i5T: 'Your own character', i5D: 'Rigs from Tripo, Meshy and Mixamo.',
+    installApp: 'Download the app', ok: 'OK',
+    installIOS: 'Tap <b>Share</b> (the square with an arrow pointing up) at the bottom or top of the browser and choose <b>Add to Home Screen</b>. Gestus then sits among your apps.',
+    installAndroid: 'Open the browser menu <b>⋮</b> and choose <b>Install app</b> or <b>Add to Home screen</b>. Gestus then sits among your apps.',
+    installDesktop: 'Click the install icon in the address bar, or open the browser menu and choose <b>Install Gestus</b>.',
+    installDone: 'Gestus is installed – you will find it among your apps.',
     introTitle: 'Capture a motion',
     introBody: 'Pick a mode: the body – with hands and fingers – or the face. Put your phone somewhere steady so what you want to capture is visible and tap Record. Everything is computed on the phone – no video leaves the device.',
     camOn: 'Start camera', camOff: 'Stop camera', flip: 'Flip camera',
@@ -194,7 +205,7 @@ export const TEXT = {
     privacy: 'All analysis happens on your phone. Video and motion are only stored on this device.',
     play: 'Play', pause: 'Pause', resetView: 'Reset view', points: 'Show tracking points',
     modeBody: 'Body Mode', modeFace: 'Face Mode', faceOk: 'Face visible', noFace: 'No face visible', faceTake: 'Face',
-    swapLR: 'Swap left/right', exportCsv: 'Export CSV (Blender)',
+    swapLR: 'Swap left/right', exportCsv: 'Export CSV (Blender)', exportVideo: 'Export video (MP4)', videoRec: 'Making video… {p} %', videoWebm: 'Your browser can only save video as WebM. It opens in most players and editors.', videoFail: 'This browser cannot make a video.',
     faceHint: '51 expressions with ARKit names (blinks, smiles, brows, jaw …). If eyes or mouth corners end up on the wrong side of your character, tick Swap left/right.',
     unityFace: 'Face takes become blendshape curves. Your character needs blendshapes with ARKit names (e.g. eyeBlinkLeft, jawOpen) – common in VRoid, Ready Player Me, Character Creator and many Blender rigs.',
     modeUpper: 'Upper Body Mode', modeHands: 'Hand Mode', handsOk: 'Hands visible', noHands: 'No hands visible', handsTake: 'Hands', upperTake: 'Upper body',
@@ -262,7 +273,7 @@ export const TEXT = {
     charLoad: 'Load character (GLB)', charDelete: 'Remove character', charSkeleton: 'Show the skeleton on the character', styleChar: 'My character',
     charLoaded: 'Character loaded', charFound: 'joints found', charNone: 'No character loaded.', charFail: 'Could not read the character. Is it a rigged GLB file?', charNoRig: 'No rig found in the file – the character needs a skeleton.',
     exportGlb: 'Export GLB (your character)', noWebgl: 'This phone can\'t show 3D characters (no WebGL2).',
-    guideTitle: 'How to',
+    guideTitle: 'Manual',
     guideIntro: 'Five short guides: record a motion, animate it, use your own character, rotoscope a video and get the motion into Unity and Blender.',
     gMocap: '<p><b>Motion capture</b> means the camera sees how you move and turns it into a rig – a digital skeleton that a character in Unity or Blender can follow.</p><ol>'
       + '<li><b>Choose a mode</b> with the icons: body or face. The body also follows the hands and fingers. Just want to see how it works first? Tap Try example.</li>'
@@ -273,7 +284,7 @@ export const TEXT = {
       + '<li><b>Height:</b> put both cameras at about the same height, ideally hip or chest height, and make sure the whole body is visible in both.</li>'
       + '<li><b>Distance:</b> doesn\'t matter, and the phones don\'t have to be equally far away.</li>'
       + '<li><b>At the same time:</b> both must film the same motion at the same time. Clap your hands once at the start to give both cameras a shared reference point. The app syncs the videos itself, but they need to overlap.</li>'
-      + '<li><b>Then:</b> record with Gestus on the front phone, open the take, tap <b>Add second camera (side view)</b> and pick the video from the other phone.</li></ul></li>'
+      + '<li><b>Then:</b> record with Gestus on the front phone, open the take, go to <b>Second camera</b> below the take, tap <b>Import second camera</b> and pick the video from the other phone. It works just as well if the front video was imported too (Import movie).</li></ul></li>'
       + '<li><b>Tap Start camera</b> and wait until it says the body or face is visible. The dots in the picture show what the app follows.</li>'
       + '<li><b>Tap Record.</b> The countdown gives you time to get in place. Stand still for a second, do the motion and stand still again. A take can be at most 60 seconds.</li>'
       + '<li><b>Tap Stop.</b> The app works out the motion and shows it on the rig.</li>'
@@ -311,7 +322,8 @@ export const TEXT = {
     mBody: 'Body', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face',
     figStyle: 'Figure', styleDetailed: 'Detailed', styleStick: 'Stick figure',
     prop: 'Prop', propNone: 'None', propStick: 'Staff', propSword: 'Sword', propGolf: 'Golf club', propBat: 'Bat', propRacket: 'Racket', propHand: 'In hand', rightHand: 'Right', leftHand: 'Left',
-    addSide: 'Add second camera (side view)', addSideHint: 'Filmed the same motion at the same time with a second phone from the side (ideally 60–90°)? Pick that video and the app takes the depth from it.',
+    sideTitle: 'Second camera', sideOff: 'Remove', sideRemoved: 'Second camera removed – depth comes from one camera again.',
+    addSide: 'Import second camera', addSideHint: 'Filmed the same motion at the same time with a second phone from the side (ideally 60–90°)? Pick that video and the app takes the depth from it.',
     sideAnalysing: 'Analysing side view', sideDone: 'Side view added. The cameras are about {a}° apart, and the depth now comes from the second camera.', sideNarrow: 'The cameras are only about {a}° apart – the second camera then sees almost no depth. Put it more to the side, ideally 60–90°.', sideFail: 'Could not sync the side view with the take. Did both cameras film the same motion at the same time?', sideOn: 'Two cameras in use',
     maxLen: 'Max 60 seconds – recording stopped.', maxImport: 'Only the first 60 seconds of the video are used.',
     feedback: '✉ Found a bug or have an idea?', feedbackHint: 'Found a bug or have an idea? Email fablerfakta@proton.me.',
