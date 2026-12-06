@@ -308,3 +308,10 @@ body.menu-open { overflow: hidden; }
 @keyframes recPulse { 50% { box-shadow: 0 0 0 6px rgba(217,68,59,0.35); } }
 .install-btn { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 1.05rem; }
 .install-btn svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* big mode buttons */
+.modes { gap: 8px; }
+.mode { padding: 12px 2px 9px; gap: 6px; font-size: 0.74rem; border-radius: 16px; }
+.mode svg { width: 46px; height: 46px; stroke-width: 1.5; }
+.mode svg.film { width: 54px; stroke-width: 1.3; }
+.mode svg .up { stroke-width: 1.9; }
