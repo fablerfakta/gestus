@@ -324,3 +324,10 @@ body.menu-open { overflow: hidden; }
 .rec-btn { width: 38px; height: 38px; border-width: 2px; margin-left: 4px; }
 .rec-btn span { width: 13px; height: 13px; }
 .rec-btn.recording span { width: 12px; height: 12px; border-radius: 2px; }
+
+/* mode buttons: no boxes, the chosen one is amber */
+.mode { background: transparent; border: 0; padding: 6px 0 4px; color: var(--muted); }
+.mode.action { color: var(--text); }
+.mode.on { background: transparent; color: #f2b84b; }
+.mode:active { background: rgba(255,255,255,0.05); }
+.sample-link { grid-column: 1 / span 2; justify-self: center; background: transparent; border: 0; color: #5fc3d6; font-weight: 600; font-size: 0.9rem; padding: 2px 10px 6px; min-height: 0; text-decoration: underline; text-underline-offset: 3px; }
