@@ -280,3 +280,11 @@ body.menu-open { overflow: hidden; }
 .anim-sec details { margin-left: 4px; }
 #sampleBtn { flex: 1; }
 .mode.action { color: var(--text); }
+
+/* header: the tagline runs under the title across the full width, so it stays on one line */
+.top { display: grid; grid-template-columns: auto 1fr auto; column-gap: 10px; row-gap: 0; align-items: center; }
+.brand, .brand > div { display: contents; }
+.top .mark { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+.top h1 { grid-column: 2; grid-row: 1; }
+.top .tagline { grid-column: 2 / 4; grid-row: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-right { grid-column: 3; grid-row: 1; }
