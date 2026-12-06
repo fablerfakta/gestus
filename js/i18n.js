@@ -1,7 +1,7 @@
 // Gestus – UI texts (Swedish / English)
 export const TEXT = {
   sv: {
-    tagline: 'Expressive motion capture in your pocket',
+    tagline: 'Expressive motion capture in your pocket', taglineTop: 'Expressive motion capture<br>in your pocket',
     introSub: 'Fem korta guider – tryck på ett steg för att läsa mer.',
     i1T: 'Spela in motion capture', i1D: 'Kroppen eller ansiktet – med telefonens kamera.',
     i2T: 'Animera det du har spelat in', i2D: 'Rätta leder, sätt keyframes och ändra timingen.',
@@ -168,7 +168,7 @@ export const TEXT = {
     gRotoT: 'Rotoskopera – egen film eller importerad video',
   },
   en: {
-    tagline: 'Expressive motion capture in your pocket',
+    tagline: 'Expressive motion capture in your pocket', taglineTop: 'Expressive motion capture<br>in your pocket',
     introSub: 'Five short guides – tap a step to read more.',
     i1T: 'Record motion capture', i1D: 'The body or the face – with your phone camera.',
     i2T: 'Animate what you recorded', i2D: 'Fix joints, set keyframes and change the timing.',
