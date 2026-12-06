@@ -57,7 +57,7 @@ main { padding: 0 12px 24px; }
 .isteps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; }
 .istep { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px;
   background: rgba(19,45,49,0.7); border: 1px solid var(--line); color: var(--text); font: inherit; cursor: pointer; text-align: left; }
-.install-btn { margin-top: 14px; width: 100%; background: #5fc3d6; border-color: #5fc3d6; color: #0E2124; font-weight: 700; }
+.install-btn { width: 100%; background: #5fc3d6; border-color: #5fc3d6; color: #0E2124; font-weight: 700; }
 .install-dlg { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 16px; padding: 18px; max-width: 340px; }
 .install-dlg::backdrop { background: rgba(0,0,0,0.55); }
 .install-dlg h3 { margin: 0 0 8px; }
@@ -288,3 +288,4 @@ body.menu-open { overflow: hidden; }
 .top h1 { grid-column: 2; grid-row: 1; }
 .top .tagline { grid-column: 2 / 4; grid-row: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top-right { grid-column: 3; grid-row: 1; }
+.install-sec:has(#installBtn[hidden]) { display: none; }
