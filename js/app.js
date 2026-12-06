@@ -99,7 +99,7 @@ function show(mode) { // 'intro' | 'cam' | 'view'
   el.jointDock.hidden = !(mode === 'view' && (k === 'body' || k === 'upper'));
   el.pickHint.hidden = el.jointDock.hidden;
   if (!el.jointDock.hidden && typeof syncJointSliders === 'function') syncJointSliders();
-  viewer.centerY = mode === 'view' ? 0.47 : 0.55;
+  viewer.centerY = mode === 'view' ? 0.42 : 0.55;
   if (mode === 'view') requestAnimationFrame(() => timeline.resize());
   if (typeof refUrl !== 'undefined') showReference();
   el.pointsBtn.hidden = el.resetViewBtn.hidden = face;

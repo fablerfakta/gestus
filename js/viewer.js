@@ -17,7 +17,7 @@ export class Viewer {
   constructor(canvas) {
     this.c = canvas;
     this.ctx = canvas.getContext('2d');
-    this.yaw = -0.5; this.pitch = 0.15; this.zoom = 1;
+    this.yaw = -0.5; this.pitch = 0.15; this.zoom = 0.55;
     this.solved = null; this.frame = 0; this.showPoints = true;
     this._bindInput();
     this._resize = () => this.resize();
@@ -37,7 +37,16 @@ export class Viewer {
     this.draw();
   }
 
-  resetView() { this.yaw = this.frontView ? 0 : -0.5; this.pitch = this.frontView ? 0 : 0.15; this.zoom = 1; this.panX = 0; this.panY = 0; this.draw(); }
+  // look at the middle of where the figure moves, so a take that travels stays in the picture
+  _pathCenter() {
+    const S = this.solved;
+    if (!S?.roots?.length) return [0, 0.85, 0];
+    if (S._viewCenter) return S._viewCenter;
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const r of S.roots) { x0 = Math.min(x0, r[0]); x1 = Math.max(x1, r[0]); z0 = Math.min(z0, r[2]); z1 = Math.max(z1, r[2]); }
+    return (S._viewCenter = [(x0 + x1) / 2, 0.85, (z0 + z1) / 2]);
+  }
+  resetView() { this.yaw = this.frontView ? 0 : -0.5; this.pitch = this.frontView ? 0 : 0.15; this.zoom = this.frontView ? 1 : 0.55; this.panX = 0; this.panY = 0; this.draw(); }
 
   _bindInput() {
     const pts = new Map();
@@ -192,7 +201,7 @@ export class Viewer {
     const { ctx, c } = this;
     ctx.clearRect(0, 0, c.width, c.height);
     const handsOnly = !!this.solved?.handsOnly;
-    this.target = handsOnly ? [0, 1.0, 0.15] : (this.solved?.viewTarget || [0, 0.85, 0]);
+    this.target = handsOnly ? [0, 1.0, 0.15] : (this.solved?.viewTarget || (this.frontView ? [0, 0.85, 0] : this._pathCenter()));
     this.zoomMul = handsOnly ? 5 : (this.solved?.viewZoom || 1);
     // the user's own character takes over the picture
     if (this.char && this.solved && !handsOnly && this.char.active()) { this._drawChar(); return; }
