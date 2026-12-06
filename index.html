@@ -398,8 +398,8 @@
       </div>
     </section>
     <section class="panel hub guide">
-      <button id="guideToggle" class="hub-title hub-toggle" type="button" aria-expanded="false" aria-controls="guideBody"><span class="gear" aria-hidden="true">📖</span> <span data-t="guideTitle"></span><i>▾</i></button>
-      <div id="guideBody" hidden>
+      <details id="guideBody" class="hub-details">
+        <summary class="hub-title hub-toggle"><span class="gear" aria-hidden="true">📖</span> <span data-t="guideTitle"></span><i>▾</i></summary>
       <button class="hub-btn" type="button" aria-expanded="false" data-open="gMocap"><span data-t="gMocapT"></span><i>▾</i></button>
       <div id="gMocap" class="sub guide-text" hidden data-t-html="gMocap"></div>
       <button class="hub-btn" type="button" aria-expanded="false" data-open="gAnim"><span data-t="gAnimT"></span><i>▾</i></button>
@@ -429,7 +429,7 @@
         </ol>
         <a class="button ghost" href="blender/gestus_face_import.py" download data-t="downloadBlender"></a>
       </div>
-      </div>
+      </details>
     </section>
     <section class="panel hub install-sec">
       <button id="installBtn" class="install-btn" type="button" hidden><span aria-hidden="true">⬇</span> <span data-t="installApp"></span></button>

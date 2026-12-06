@@ -1,5 +1,5 @@
 // Gestus service worker: app shell offline, tracking model cached after first use.
-const VERSION = 'gestus-v75';
+const VERSION = 'gestus-v76';
 const SHELL = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',
   'js/app.js', 'js/i18n.js', 'js/process.js', 'js/solver.js', 'js/viewer.js', 'js/sample.js', 'js/store.js', 'js/face.js', 'js/hands.js', 'js/samples.js', 'js/edit.js', 'js/timeline.js', 'js/track2d.js', 'js/twocam.js', 'js/face3d.js', 'js/glb.js', 'js/charrig.js', 'js/charview.js',
@@ -28,7 +28,9 @@ self.addEventListener('fetch', (e) => {
   }
   if (url.origin !== location.origin) return;
   // own files: network first, fall back to cache when offline
-  e.respondWith(fetch(e.request).then((res) => {
+  // no-cache: always check with the server, so the page and its scripts never come from different versions
+  const fresh = e.request.mode === 'navigate' ? new Request(e.request.url, { cache: 'no-cache' }) : new Request(e.request, { cache: 'no-cache' });
+  e.respondWith(fetch(fresh).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
     return res;
   }).catch(() => caches.match(e.request, { ignoreSearch: true })));

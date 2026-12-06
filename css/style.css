@@ -290,3 +290,7 @@ body.menu-open { overflow: hidden; }
 .top .tagline { grid-column: 2 / 4; grid-row: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top-right { grid-column: 3; grid-row: 1; }
 .install-sec:has(#installBtn[hidden]) { display: none; }
+.hub-details > summary { list-style: none; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.hub-details > summary::-webkit-details-marker { display: none; }
+.hub-details[open] > summary i { transform: none; }
+.hub-details[open] > summary { margin-bottom: 10px; }
