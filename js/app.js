@@ -113,7 +113,7 @@ function setMode(m) {
   }
   el.qualityWrap.hidden = m === 'face' || m === 'hands';
   try { localStorage.setItem('gestus.mode', m); } catch {}
-  if (state.running) { stopCamera(); if (m === 'face') { state.facing = 'user'; el.facingSel.value = 'user'; } startCamera(); }
+  if (state.running) { if (m === 'face') { state.facing = 'user'; el.facingSel.value = 'user'; } getTracker().then(() => switchCamera(), () => {}); }
 }
 // Body mode / Face mode: show that mode's example rig at once; tap the same mode again to go back to the start text.
 // A recording that is not saved yet is never thrown away by this.
@@ -325,9 +325,29 @@ function stopCamera() {
   show(state.current ? 'view' : 'intro');
 }
 
+// switch to the other camera while the camera stays open (no flash of the start screen)
+async function switchCamera() {
+  if (!state.running) { await startCamera(); return; }
+  if (state.recording) return;
+  state.stream?.getTracks().forEach((tr) => tr.stop());
+  try {
+    state.stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: state.facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: +el.camFps.value || 30 } }, audio: false,
+    });
+  } catch (e) { console.error(e); toast(t('camFail'), 5000); stopCamera(); return; }
+  el.video.srcObject = state.stream;
+  el.video.classList.toggle('mirror', state.facing === 'user');
+  el.overlay.classList.toggle('mirror', state.facing === 'user');
+  await el.video.play().catch(() => {});
+  // keep the tracking loop going on the new stream
+  const seen = state.loopAt;
+  setTimeout(() => { if (state.running && state.loopAt === seen) loop(); }, 400);
+}
+
 let lastFrameTime = 0;
 function loop() {
   if (!state.running) return;
+  state.loopAt = performance.now();
   const v = el.video;
   const next = () => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(loop) : requestAnimationFrame(loop));
   if (state.recording) {
@@ -747,7 +767,7 @@ $('#flipBtn').onclick = async () => {
   const f = state.facing === 'user' ? 'environment' : 'user';
   state.facing = f; el.facingSel.value = f;
   try { localStorage.setItem('gestus.facing', f); } catch {}
-  if (state.running) { stopCamera(); await startCamera(); camUI(); }
+  if (state.running) await switchCamera();
 };
 // ---------- menu (☰) ----------
 function openMenu(on) {
@@ -807,7 +827,7 @@ el.library.addEventListener('click', (e) => { if (e.target.closest('.take-item')
 el.facingSel.onchange = async () => {
   state.facing = el.facingSel.value;
   try { localStorage.setItem('gestus.facing', state.facing); } catch {}
-  if (state.running) { stopCamera(); await startCamera(); }
+  if (state.running) await switchCamera();
 };
 el.camFps.onchange = async () => {
   try { localStorage.setItem('gestus.camFps', el.camFps.value); } catch {}

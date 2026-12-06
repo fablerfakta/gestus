@@ -359,3 +359,7 @@ body.menu-open { overflow: hidden; }
 .rec-btn.in-cam span { width: 18px; height: 18px; }
 .rec-btn.in-cam.recording span { width: 16px; height: 16px; border-radius: 3px; }
 .flip-btn { right: 14px; }
+
+/* the five buttons sit at the top and stay reachable while scrolling */
+.controls.top-bar { position: sticky; top: 0; z-index: 20; margin: 0 -12px 8px; padding: 6px 12px; background: var(--bg); box-shadow: 0 6px 10px -8px rgba(0,0,0,0.6); }
+.top-bar .modes .mode { padding: 6px 2px; font-size: 0.74rem; border-radius: 10px; }
