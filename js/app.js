@@ -1746,11 +1746,6 @@ try {
 setMode(state.mode);
 apply();
 markLang();
-// splash: show the icon big for a moment when the app opens
-{
-  const sp = document.getElementById('splash');
-  if (sp) setTimeout(() => { sp.classList.add('gone'); setTimeout(() => sp.remove(), 450); }, 1300);
-}
 try {
   state.facing = localStorage.getItem('gestus.facing') || 'user';
   el.camFps.value = localStorage.getItem('gestus.camFps') || '30';
