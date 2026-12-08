@@ -13,6 +13,66 @@ export const TEXT = {
     installAndroid: 'Öppna webbläsarens meny <b>⋮</b> och välj <b>Installera app</b> eller <b>Lägg till på startskärmen</b>. Gestus hamnar då bland dina appar.',
     installDesktop: 'Klicka på installationsikonen i adressfältet, eller öppna webbläsarens meny och välj <b>Installera Gestus</b>.',
     installDone: 'Gestus är installerad – du hittar den bland dina appar.',
+    tabPrompt: 'Animera med AI-prompt', tabHands: 'Hands on animation',
+    promptHint: 'Skriv vad som ska ändras – kroppsdel och animationsprincip. Ändringen blir vanliga keys som du kan justera för hand, och ↶ ångrar.',
+    promptPh: 't.ex. höger arm anticipation follow-through', promptGo: 'Kör',
+    openGloss: 'Ordlista – animationstermer',
+    promptEx: ['höger arm anticipation follow-through', 'vänster arm overlap', 'hela kroppen anticipation stor', 'huvud follow-through liten', 'line of action', 'överdriv höger arm 30 %', 'hold 0,5 s', 'ease in-out', 'långsammare'],
+    promptDone: 'Klart: {what}{part}. Dra i keysen eller ångra med ↶ om du vill ändra.',
+    promptUnknown: 'Jag förstod inte riktigt. Skriv en kroppsdel och en princip, t.ex. ”höger arm anticipation” – se Ordlista för vad som går.',
+    promptNoMove: 'Jag hittade ingen tydlig rörelse i {part} att arbeta med. Välj en annan kroppsdel eller ange tid, t.ex. ”vid 1,5 s”.',
+    promptBodyOnly: 'Den principen fungerar på kroppen (Kroppsläge). I Ansiktsläge går timing: hold, ease, långsammare och snabbare.',
+    promptNoTake: 'Öppna en tagning eller exemplet först.',
+    opNames: { anticipation: 'anticipation', follow: 'follow-through', overlap: 'overlapping action', exaggerate: 'exaggeration', tonedown: 'dämpad rörelse', line: 'line of action', hold: 'hold', movingHold: 'moving hold', easeIn: 'ease in', easeOut: 'ease out', easeInOut: 'ease in-out', slower: 'långsammare', faster: 'snabbare' },
+    partNames: { rightArm: 'höger arm', leftArm: 'vänster arm', rightLeg: 'höger ben', leftLeg: 'vänster ben', head: 'huvudet', spine: 'ryggen', body: 'hela kroppen' },
+    gGlossT: 'Ordlista – animationstermer',
+    gGloss: '<p>Termer som används i animation, oftast på engelska även i Sverige. ✦ = går att skriva i <i>Animera med AI-prompt</i>.</p>'
+      + '<h4>Timing – när och hur fort</h4><ul class="gloss">'
+      + '<li><b>Keyframe / key</b> – en ruta där du bestämt en pose eller en tid. Allt mellan keys räknas fram.</li>'
+      + '<li><b>Key pose</b> – de viktigaste poserna som berättar rörelsen; resten är mellanlägen.</li>'
+      + '<li><b>Breakdown</b> – posen mitt emellan två key poses som bestämmer vägen dit, t.ex. en båge eller en släpning.</li>'
+      + '<li><b>In-between / tween</b> – alla rutor mellan keys.</li>'
+      + '<li><b>Timing</b> – hur många frames en rörelse tar. Få frames = snabbt och hårt, många = långsamt och tungt.</li>'
+      + '<li><b>Spacing</b> – hur långt det rör sig mellan varje frame. Tätt = långsamt, glest = snabbt.</li>'
+      + '<li><b>Ease in</b> ✦ – rörelsen börjar långsamt och tar fart (så heter kurvan i appen och i de flesta program).</li>'
+      + '<li><b>Ease out</b> ✦ – rörelsen bromsar in mot slutet.</li>'
+      + '<li><b>Ease in-out</b> ✦ – mjuk start och mjukt slut.</li>'
+      + '<li><b>Slow in / slow out</b> ✦ – den klassiska principen: sakta in mot en pose och sakta ut från den. ”Slow in” = bromsa in (ease out i appen), ”slow out” = ta fart (ease in).</li>'
+      + '<li><b>Linjär</b> – samma fart hela vägen, ser mekaniskt ut.</li>'
+      + '<li><b>Hold</b> ✦ – posen står still en stund. Skriv t.ex. ”hold 0,5 s” eller ”hold 12 frames”.</li>'
+      + '<li><b>Moving hold</b> ✦ – en hold som rör sig lite, så att figuren inte dör.</li>'
+      + '<li><b>Anticipation</b> ✦ – en liten rörelse åt motsatt håll innan själva rörelsen, som att ta sats. Säger vad som ska hända.</li>'
+      + '<li><b>Follow-through</b> ✦ – efter rörelsen fortsätter kroppen lite förbi slutposen och sätter sig.</li>'
+      + '<li><b>Overshoot</b> ✦ – att gå förbi målet och studsa tillbaka; en del av follow-through.</li>'
+      + '<li><b>Settle</b> – när rörelsen landar och lugnar sig i slutposen.</li>'
+      + '<li><b>Overlapping action</b> ✦ – olika delar rör sig i olika takt: handen kommer efter underarmen, som en piska.</li>'
+      + '<li><b>Drag</b> ✦ – det som släpar efter, t.ex. hand och huvud när kroppen drar iväg.</li>'
+      + '<li><b>Snappy</b> – snabb rörelse mellan lugna poser; ger energi.</li>'
+      + '<li><b>Frame / fps</b> – en bildruta / bildrutor per sekund. 24, 25 eller 30 är vanligt.</li>'
+      + '<li><b>On ones / on twos</b> – en ny pose varje frame, eller varannan (mer tecknad känsla).</li>'
+      + '<li><b>Trimma</b> – klippa bort början eller slutet.</li>'
+      + '<li><b>Retime</b> ✦ – göra rörelsen långsammare eller snabbare (skriv ”långsammare” / ”snabbare”).</li>'
+      + '</ul><h4>Posing – hur det ser ut</h4><ul class="gloss">'
+      + '<li><b>Line of action</b> ✦ – en tänkt linje genom hela kroppen, gärna en mjuk C- eller S-kurva. En tydlig linje gör posen läsbar och dynamisk.</li>'
+      + '<li><b>Silhouette</b> – posen ska gå att läsa som svart skugga: armar och ben fria från kroppen.</li>'
+      + '<li><b>Weight / balance</b> – kroppen ska se ut att bära sin vikt; tyngdpunkten över stödfoten.</li>'
+      + '<li><b>Center of gravity</b> – tyngdpunkten, ungefär vid höften.</li>'
+      + '<li><b>Contrapposto</b> – vikten på ett ben: höften lutar ena vägen, axlarna den andra.</li>'
+      + '<li><b>Twinning</b> – när båda sidor gör exakt samma sak; ser stelt ut och bör undvikas.</li>'
+      + '<li><b>Arcs</b> – naturliga rörelser går i bågar, inte raka linjer.</li>'
+      + '<li><b>Exaggeration</b> ✦ – förstärka posen eller rörelsen för tydlighet. Skriv t.ex. ”överdriv 30 %”; ”dämpa” gör tvärtom.</li>'
+      + '<li><b>Squash &amp; stretch</b> – tryckas ihop och sträckas ut; ger tyngd och elasticitet.</li>'
+      + '<li><b>Secondary action</b> – en mindre rörelse som stöder huvudrörelsen, t.ex. huvudet som följer med i ett kast.</li>'
+      + '<li><b>Staging</b> – hur posen visas för kameran så att den syns tydligt.</li>'
+      + '<li><b>Appeal</b> – att figuren är intressant att titta på.</li>'
+      + '<li><b>Foot plant</b> – foten står still i marken medan den bär vikt.</li>'
+      + '<li><b>Root motion</b> – hela figurens förflyttning, via höften.</li>'
+      + '</ul><h4>Så skriver du i AI-prompten</h4><ul class="gloss">'
+      + '<li><b>Kroppsdel:</b> höger arm, vänster arm, höger ben, vänster ben, huvud, rygg, hela kroppen. Utan kroppsdel väljer appen den som rör sig mest.</li>'
+      + '<li><b>Princip:</b> anticipation, follow-through, overlap, överdriv, dämpa, line of action, hold, moving hold, ease in, ease out, ease in-out, långsammare, snabbare.</li>'
+      + '<li><b>Styrka:</b> liten / stor, ett antal frames (”8 frames”) eller procent (”30 %”).</li>'
+      + '<li><b>Tid:</b> ”vid 1,5 s” eller ”mellan 1 och 2 s”. Line of action och hold görs där tidslinjen står.</li>'
+      + '</ul>',
     introTitle: 'Fånga en rörelse',
     introBody: 'Välj läge: kroppen – med händer och fingrar – eller ansiktet. Ställ telefonen stadigt så att det du vill fånga syns och tryck på Spela in. Allt räknas ut i telefonen – ingen video lämnar enheten.',
     camFront: 'Frontkamera', camBack: 'Bakre kamera', camFrontL: 'Front', camBackL: 'Bak', camera: 'Kamera',
@@ -140,6 +200,7 @@ export const TEXT = {
       + '<li><b>Lägg till ansiktet från Face Mode.</b> Spela in ansiktet i Face Mode och spara tagningen – gärna samtidigt som kroppen, med en andra telefon riktad mot ansiktet. Öppna sedan Body-tagningen, gå till <i>Animation → Ansikte (från Face Mode)</i> och välj Face-tagningen. Skelettets huvud får då ansiktsuttrycken, blinkningarna och blicken.'
       + '<br><b>Synka:</b> spela upp och leta efter ett tydligt ögonblick, t.ex. en klapp eller en blinkning. Stega med ◀ 1 frame / 1 frame ▶ (eller 10 frames åt gången) tills ansiktet hamnar rätt. <i>Starta ansiktet här</i> lägger ansiktets början på den frame du står på.'
       + '<br>Ansiktet följer kroppens timing: trimma, Hold och ändrade nyckelpositioner flyttar ansiktet också. Ändringar du gör i Face-tagningen syns här nästa gång du öppnar Body-tagningen. Exportera ansiktet synkat med <i>Ansiktet → Unity</i> eller <i>Ansiktet → CSV (Blender)</i> – det får samma fps och antal frames som kroppen.</li>'
+      + '<li><b>Animera med AI-prompt eller Hands on animation.</b> Under <i>Animation</i> väljer du hur du vill arbeta. I <i>Hands on animation</i> sätter du keys och drar i leder. I <i>Animera med AI-prompt</i> skriver du vad som ska hända, t.ex. ”höger arm anticipation follow-through” eller ”hold 0,5 s”, så gör appen keysen åt dig. Se <i>Ordlista – animationstermer</i> för vad som går att skriva.</li>'
       + '<li><b>Ångra</b> med ↶ om något blev fel.</li>'
       + '<li><b>Exportera</b> – se guiden <i>Få in rörelsen i Unity och Blender</i>.</li></ol>'
       + '<p class="muted small">Animatörstips: sätt inte för många keyframes. Rätta de viktigaste poserna först och låt inspelningen sköta resten.</p>',
@@ -180,6 +241,66 @@ export const TEXT = {
     installAndroid: 'Open the browser menu <b>⋮</b> and choose <b>Install app</b> or <b>Add to Home screen</b>. Gestus then sits among your apps.',
     installDesktop: 'Click the install icon in the address bar, or open the browser menu and choose <b>Install Gestus</b>.',
     installDone: 'Gestus is installed – you will find it among your apps.',
+    tabPrompt: 'Animate with AI prompt', tabHands: 'Hands on animation',
+    promptHint: 'Write what should change – body part and animation principle. The change becomes ordinary keys you can adjust by hand, and ↶ undoes it.',
+    promptPh: 'e.g. right arm anticipation follow-through', promptGo: 'Run',
+    openGloss: 'Glossary – animation terms',
+    promptEx: ['right arm anticipation follow-through', 'left arm overlap', 'whole body anticipation big', 'head follow-through small', 'line of action', 'exaggerate right arm 30 %', 'hold 0.5 s', 'ease in-out', 'slower'],
+    promptDone: 'Done: {what}{part}. Drag the keys or undo with ↶ if you want to change it.',
+    promptUnknown: 'I did not quite get that. Write a body part and a principle, e.g. “right arm anticipation” – see the Glossary for what works.',
+    promptNoMove: 'I found no clear movement in the {part} to work with. Pick another body part or give a time, e.g. “at 1.5 s”.',
+    promptBodyOnly: 'That principle works on the body (Body mode). In Face mode, timing works: hold, ease, slower and faster.',
+    promptNoTake: 'Open a take or the example first.',
+    opNames: { anticipation: 'anticipation', follow: 'follow-through', overlap: 'overlapping action', exaggerate: 'exaggeration', tonedown: 'toned down', line: 'line of action', hold: 'hold', movingHold: 'moving hold', easeIn: 'ease in', easeOut: 'ease out', easeInOut: 'ease in-out', slower: 'slower', faster: 'faster' },
+    partNames: { rightArm: 'right arm', leftArm: 'left arm', rightLeg: 'right leg', leftLeg: 'left leg', head: 'head', spine: 'back', body: 'whole body' },
+    gGlossT: 'Glossary – animation terms',
+    gGloss: '<p>Terms used in animation. ✦ = can be written in <i>Animate with AI prompt</i>.</p>'
+      + '<h4>Timing – when and how fast</h4><ul class="gloss">'
+      + '<li><b>Keyframe / key</b> – a frame where you set a pose or a time. Everything between keys is calculated.</li>'
+      + '<li><b>Key pose</b> – the main poses that tell the movement; the rest are in-betweens.</li>'
+      + '<li><b>Breakdown</b> – the pose between two key poses that decides the path, e.g. an arc or a drag.</li>'
+      + '<li><b>In-between / tween</b> – all frames between keys.</li>'
+      + '<li><b>Timing</b> – how many frames a movement takes. Few = fast and hard, many = slow and heavy.</li>'
+      + '<li><b>Spacing</b> – how far it moves each frame. Close = slow, wide = fast.</li>'
+      + '<li><b>Ease in</b> ✦ – the movement starts slowly and speeds up (the curve name in the app and most programs).</li>'
+      + '<li><b>Ease out</b> ✦ – the movement slows down towards the end.</li>'
+      + '<li><b>Ease in-out</b> ✦ – soft start and soft end.</li>'
+      + '<li><b>Slow in / slow out</b> ✦ – the classic principle: slow into a pose and slow out of it. “Slow in” = slow down (ease out in the app), “slow out” = speed up (ease in).</li>'
+      + '<li><b>Linear</b> – same speed all the way, looks mechanical.</li>'
+      + '<li><b>Hold</b> ✦ – the pose stays still for a while. Write e.g. “hold 0.5 s” or “hold 12 frames”.</li>'
+      + '<li><b>Moving hold</b> ✦ – a hold that moves a little, so the character stays alive.</li>'
+      + '<li><b>Anticipation</b> ✦ – a small move the opposite way before the main move, like winding up.</li>'
+      + '<li><b>Follow-through</b> ✦ – after the move the body carries on a little past the end pose and settles.</li>'
+      + '<li><b>Overshoot</b> ✦ – going past the target and coming back; part of follow-through.</li>'
+      + '<li><b>Settle</b> – when the movement lands and calms down in the end pose.</li>'
+      + '<li><b>Overlapping action</b> ✦ – parts move at different times: the hand comes after the forearm, like a whip.</li>'
+      + '<li><b>Drag</b> ✦ – what trails behind, e.g. hand and head when the body pulls away.</li>'
+      + '<li><b>Snappy</b> – fast moves between calm poses; gives energy.</li>'
+      + '<li><b>Frame / fps</b> – one picture / pictures per second. 24, 25 or 30 is common.</li>'
+      + '<li><b>On ones / on twos</b> – a new pose every frame, or every other (more hand-drawn feel).</li>'
+      + '<li><b>Trim</b> – cut off the start or the end.</li>'
+      + '<li><b>Retime</b> ✦ – make the movement slower or faster (write “slower” / “faster”).</li>'
+      + '</ul><h4>Posing – how it looks</h4><ul class="gloss">'
+      + '<li><b>Line of action</b> ✦ – an imagined line through the whole body, ideally a smooth C or S curve. A clear line makes the pose readable and dynamic.</li>'
+      + '<li><b>Silhouette</b> – the pose should read as a black shadow: arms and legs clear of the body.</li>'
+      + '<li><b>Weight / balance</b> – the body should look like it carries its weight; centre of gravity over the supporting foot.</li>'
+      + '<li><b>Center of gravity</b> – the balance point, roughly at the hips.</li>'
+      + '<li><b>Contrapposto</b> – weight on one leg: the hips tilt one way, the shoulders the other.</li>'
+      + '<li><b>Twinning</b> – both sides doing exactly the same; looks stiff and is best avoided.</li>'
+      + '<li><b>Arcs</b> – natural movement follows arcs, not straight lines.</li>'
+      + '<li><b>Exaggeration</b> ✦ – push the pose or movement for clarity. Write e.g. “exaggerate 30 %”; “tone down” does the opposite.</li>'
+      + '<li><b>Squash &amp; stretch</b> – squeezing and stretching; gives weight and elasticity.</li>'
+      + '<li><b>Secondary action</b> – a smaller movement supporting the main one, e.g. the head following a throw.</li>'
+      + '<li><b>Staging</b> – presenting the pose to the camera so it reads clearly.</li>'
+      + '<li><b>Appeal</b> – the character is interesting to watch.</li>'
+      + '<li><b>Foot plant</b> – the foot stays still on the ground while it carries weight.</li>'
+      + '<li><b>Root motion</b> – the whole character moving through space, via the hips.</li>'
+      + '</ul><h4>Writing in the AI prompt</h4><ul class="gloss">'
+      + '<li><b>Body part:</b> right arm, left arm, right leg, left leg, head, back, whole body. Without a body part the app picks the one that moves most.</li>'
+      + '<li><b>Principle:</b> anticipation, follow-through, overlap, exaggerate, tone down, line of action, hold, moving hold, ease in, ease out, ease in-out, slower, faster.</li>'
+      + '<li><b>Strength:</b> small / big, a number of frames (“8 frames”) or percent (“30 %”).</li>'
+      + '<li><b>Time:</b> “at 1.5 s” or “between 1 and 2 s”. Line of action and hold happen where the timeline is.</li>'
+      + '</ul>',
     introTitle: 'Capture a motion',
     introBody: 'Pick a mode: the body – with hands and fingers – or the face. Put your phone somewhere steady so what you want to capture is visible and tap Record. Everything is computed on the phone – no video leaves the device.',
     camFront: 'Front camera', camBack: 'Back camera', camFrontL: 'Front', camBackL: 'Back', camera: 'Camera',
@@ -307,6 +428,7 @@ export const TEXT = {
       + '<li><b>Add the face from Face Mode.</b> Record the face in Face Mode and save the take – ideally at the same time as the body, with a second phone aimed at the face. Then open the Body take, go to <i>Animation → Face (from Face Mode)</i> and pick the Face take. The skeleton\'s head now gets the expressions, blinks and eye direction.'
       + '<br><b>Sync:</b> play and look for a clear moment, like a clap or a blink. Step with ◀ 1 frame / 1 frame ▶ (or 10 frames at a time) until the face lines up. <i>Start the face here</i> puts the start of the face on the frame you are on.'
       + '<br>The face follows the body\'s timing: trimming, Hold and moved key positions move the face too. Changes you make in the Face take show up here the next time you open the Body take. Export the face in sync with <i>Face → Unity</i> or <i>Face → CSV (Blender)</i> – it gets the same fps and frame count as the body.</li>'
+      + '<li><b>Animate with AI prompt or Hands on animation.</b> Under <i>Animation</i> you choose how to work. In <i>Hands on animation</i> you set keys and drag joints. In <i>Animate with AI prompt</i> you write what should happen, e.g. “right arm anticipation follow-through” or “hold 0.5 s”, and the app makes the keys for you. See <i>Glossary – animation terms</i> for what you can write.</li>'
       + '<li><b>Undo</b> with ↶ if something went wrong.</li>'
       + '<li><b>Export</b> – see the guide <i>Get the motion into Unity and Blender</i>.</li></ol>'
       + '<p class="muted small">Animator tip: don\'t set too many keyframes. Fix the most important poses first and let the recording handle the rest.</p>',
@@ -347,5 +469,6 @@ export function apply(root = document) {
   document.documentElement.lang = lang;
   root.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
   root.querySelectorAll('[data-t-html]').forEach((el) => { el.innerHTML = t(el.dataset.tHtml); });
+  root.querySelectorAll('[data-t-ph]').forEach((el) => { el.placeholder = t(el.dataset.tPh); });
   root.querySelectorAll('[data-t-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.tAria)); el.title = t(el.dataset.tAria); });
 }

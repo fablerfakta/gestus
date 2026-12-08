@@ -13,6 +13,7 @@ import { saveTake, getTake, deleteTake, listTakes, saveChar, getChar, deleteChar
 import { loadCharacter, worldMatrices, exportAnimatedGLB } from './glb.js';
 import { prepareRig, poseCharacter, charJoints, RIG_BONES } from './charrig.js';
 import { CharView } from './charview.js';
+import { parseCommand, runCommand, TIMING_OPS } from './principles.js';
 import { readHands, newHandsRaw, pushHands, drawHandsOverlay } from './hands.js';
 import { readFaceResult, newFaceRaw, pushFaceSample, packFaceRaw, processFace, toFaceJSON, toFaceCSV, faceFrame, FACE_NAMES, FaceViewer, drawFaceOverlay } from './face.js';
 
@@ -776,16 +777,15 @@ function openMenu(on) {
 }
 el.menuBtn.onclick = () => openMenu(true);
 // the start screen's steps open that guide in the menu
-document.querySelectorAll('.istep').forEach((b) => {
-  b.onclick = () => {
-    const id = b.dataset.guide, p = document.getElementById(id), hb = document.querySelector(`#menu [data-open="${id}"]`);
-    document.querySelectorAll('#menu [data-open]').forEach((o) => { const q2 = document.getElementById(o.dataset.open); if (q2 && q2 !== p && q2.classList.contains('guide-text')) { q2.hidden = true; o.setAttribute('aria-expanded', 'false'); } });
-    $('#guideBody').open = true;
-    p.hidden = false; hb?.setAttribute('aria-expanded', 'true');
-    openMenu(true);
-    requestAnimationFrame(() => hb?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
-  };
-});
+function openGuide(id) {
+  const p = document.getElementById(id), hb = document.querySelector(`#menu [data-open="${id}"]`);
+  document.querySelectorAll('#menu [data-open]').forEach((o) => { const q2 = document.getElementById(o.dataset.open); if (q2 && q2 !== p && q2.classList.contains('guide-text')) { q2.hidden = true; o.setAttribute('aria-expanded', 'false'); } });
+  $('#guideBody').open = true;
+  p.hidden = false; hb?.setAttribute('aria-expanded', 'true');
+  openMenu(true);
+  requestAnimationFrame(() => hb?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+}
+document.querySelectorAll('.istep').forEach((b) => { b.onclick = () => openGuide(b.dataset.guide); });
 // ---------- download the app (install as a PWA, works on any phone) ----------
 let installEvt = null;
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -1003,7 +1003,7 @@ function chooseLang(l) {
   setLang(l); markLang(); fillCharOpts(); showCharInfo();
   fillBones(); if (state.current) { fillLockParts(state.current.kind); drawTimeline(); }
   el.lockBtn.textContent = t(state.pendingLock === null ? 'lockFrom' : 'lockTo');
-  renderLibrary();
+  renderLibrary(); fillPromptChips();
 };
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'visible' && state.running && !state.wakeLock) {
@@ -1071,6 +1071,60 @@ function edit(fn) {
 }
 const curFrame = () => +el.scrub.value;
 const curSource = () => ED.mapTime(state.current.edits, curFrame());
+
+// ---------- Animation: "Animera med AI-prompt" (written commands) or "Hands on animation" (keys and joints) ----------
+function setAnimTab(which) {
+  const prompt = which === 'prompt';
+  $('#tabPrompt').classList.toggle('on', prompt); $('#tabPrompt').setAttribute('aria-selected', String(prompt));
+  $('#tabHands').classList.toggle('on', !prompt); $('#tabHands').setAttribute('aria-selected', String(!prompt));
+  $('#promptPane').hidden = !prompt; $('#handsPane').hidden = prompt;
+  try { localStorage.setItem('gestus.animTab', which); } catch {}
+}
+$('#tabPrompt').onclick = () => setAnimTab('prompt');
+$('#tabHands').onclick = () => setAnimTab('hands');
+function fillPromptChips() {
+  const box = $('#promptChips'); box.innerHTML = '';
+  for (const ex of t('promptEx')) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = ex;
+    b.onclick = () => { $('#promptIn').value = ex; $('#promptIn').focus(); };
+    box.appendChild(b);
+  }
+}
+function runPrompt() {
+  const out = $('#promptOut'), c = state.current, text = $('#promptIn').value.trim();
+  out.classList.remove('bad');
+  const say = (msg, bad) => { out.textContent = msg; out.classList.toggle('bad', !!bad); };
+  if (!text) return;
+  if (!c?.edits || !c._take) { say(t('promptNoTake'), true); return; }
+  const cmd = parseCommand(text);
+  if (!cmd.ops.length) { say(t('promptUnknown'), true); return; }
+  stopPlayback();
+  pushUndo();
+  const ctx = () => ({ S: state.base, E: c.kind === 'face' ? null : state.edited, e: c.edits, o: curFrame(), fps: c._take.fps, kind: c.kind });
+  const timing = { ...cmd, ops: cmd.ops.filter((x) => TIMING_OPS.includes(x)) };
+  const pose = { ...cmd, ops: cmd.ops.filter((x) => !TIMING_OPS.includes(x)) };
+  let r1 = null, r2 = null;
+  try {
+    if (timing.ops.length) { r1 = runCommand(timing, ctx()); refresh(); }
+    if (pose.ops.length) { r2 = runCommand(pose, ctx()); refresh(); }
+  } catch (err) { console.error(err); }
+  const done = [...(r1?.ok ? r1.done : []), ...(r2?.ok ? r2.done : [])];
+  if (!done.length) {
+    c.edits = state.undo.pop(); refresh();
+    const why = r2?.reason || r1?.reason || 'unknown';
+    const part = t('partNames')[r2?.part || r1?.part] || '';
+    say(why === 'noMove' ? t('promptNoMove').replace('{part}', part) : why === 'bodyOnly' ? t('promptBodyOnly') : t('promptUnknown'), true);
+    return;
+  }
+  persist();
+  const names = t('opNames'), part = (r2?.ok && r2.part) ? ` – ${t('partNames')[r2.part]}` : '';
+  say(t('promptDone').replace('{what}', done.map((x) => names[x] || x).join(', ')).replace('{part}', part));
+}
+$('#promptGo').onclick = runPrompt;
+$('#promptIn').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); runPrompt(); } });
+$('#openGloss').onclick = () => openGuide('gGloss');
+fillPromptChips();
+try { setAnimTab(localStorage.getItem('gestus.animTab') === 'prompt' ? 'prompt' : 'hands'); } catch { setAnimTab('hands'); }
 
 el.undoBtn.onclick = () => { const c = state.current; if (!c || !state.undo.length) return; c.edits = state.undo.pop(); refresh(); persist(); };
 el.trimInBtn.onclick = () => edit((e) => { ED.trimStart(e, curFrame()); el.scrub.value = 0; });

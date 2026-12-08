@@ -128,6 +128,21 @@
     <section id="editPanel" class="panel edit" hidden>
       <details id="animSec" class="anim-sec">
         <summary data-t="animation"></summary>
+        <div class="anim-modes" role="tablist">
+          <button id="tabPrompt" type="button" class="anim-tab" role="tab" aria-selected="false" data-t="tabPrompt"></button>
+          <button id="tabHands" type="button" class="anim-tab on" role="tab" aria-selected="true" data-t="tabHands"></button>
+        </div>
+        <div id="promptPane" class="prompt-pane" hidden>
+          <p class="muted small" data-t="promptHint"></p>
+          <div class="prompt-row">
+            <input id="promptIn" type="text" autocomplete="off" enterkeyhint="go" data-t-ph="promptPh">
+            <button id="promptGo" type="button" data-t="promptGo"></button>
+          </div>
+          <div id="promptChips" class="prompt-chips"></div>
+          <p id="promptOut" class="prompt-out" aria-live="polite"></p>
+          <button id="openGloss" class="linkish" type="button" data-t="openGloss"></button>
+        </div>
+        <div id="handsPane">
         <details open>
           <summary data-t="keyPositions"></summary>
           <p class="muted small" data-t="timingHint"></p>
@@ -208,7 +223,8 @@
           </div>
           <div id="lockList" class="lock-list"></div>
         </details>
-      </details>
+              </div>
+</details>
     </section>
 
 
@@ -423,6 +439,8 @@
         </ol>
         <a class="button ghost" href="blender/gestus_face_import.py" download data-t="downloadBlender"></a>
       </div>
+      <button class="hub-btn" type="button" aria-expanded="false" data-open="gGloss"><span data-t="gGlossT"></span><i>▾</i></button>
+      <div id="gGloss" class="sub guide-text" hidden data-t-html="gGloss"></div>
       </details>
     </section>
     <section class="panel hub install-sec">

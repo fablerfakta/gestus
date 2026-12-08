@@ -401,3 +401,21 @@ body.menu-open { overflow: hidden; }
 /* header like the splash: Gestus, and the whole tagline on one small line under it */
 .top .tagline { display: block; width: max-content; white-space: nowrap; font: 500 10px/1.2 inherit; font-family: inherit; color: var(--muted); letter-spacing: 0; margin-top: 4px; }
 .page-foot { margin-top: 28px; }
+
+/* Animation: two ways to work */
+.anim-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
+.anim-tab { background: var(--panel); border: 1.5px solid var(--line); color: var(--muted); border-radius: 12px; padding: 10px 6px; font-weight: 700; font-size: 0.9rem; line-height: 1.2; }
+.anim-tab.on { border-color: #f2b84b; color: #f2b84b; background: rgba(242,184,75,0.1); }
+.prompt-pane p { margin: 0 0 10px; }
+.prompt-row { display: flex; gap: 8px; }
+.prompt-row input { flex: 1; min-width: 0; background: #0A1A1D; border: 1.5px solid var(--line); color: var(--text); border-radius: 12px; padding: 10px 12px; font: inherit; }
+.prompt-row input:focus { outline: none; border-color: #5fc3d6; }
+.prompt-row button { flex: none; background: #5fc3d6; border-color: #5fc3d6; color: #0E2124; font-weight: 700; border-radius: 12px; padding: 0 16px; }
+.prompt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.chip { background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 5px 10px; font-size: 0.78rem; min-height: 0; }
+.chip:active { border-color: #5fc3d6; color: var(--text); }
+.prompt-out { min-height: 1.2em; font-size: 0.86rem; color: #5fc3d6; margin: 4px 0 8px; }
+.prompt-out.bad { color: #f2b84b; }
+.linkish { background: none; border: 0; padding: 0; color: #5fc3d6; text-decoration: underline; text-underline-offset: 3px; font-size: 0.86rem; min-height: 0; }
+.guide-text ul.gloss { padding-left: 1.1em; margin: 6px 0 12px; }
+.guide-text ul.gloss li { margin: 0 0 6px; line-height: 1.4; }
