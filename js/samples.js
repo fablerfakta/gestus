@@ -49,13 +49,14 @@ function plantFeet(S, plants, fps, facing) {
   const pos0 = fk(S.world[0], S.offsets, S.roots[0]);
   const fwd = q.rotate(facing, [0, 0, 1]);
   const BLEND = 0.12; // seconds to roll into / out of a plant
-  for (const { side, from, to } of plants) {
+  for (const { side, from, to, x, z } of plants) {
     const leg = { up: side + 'UpLeg', mid: side + 'Leg', end: side + 'Foot' };
     const ie = BONE_INDEX[leg.end];
     const f0 = Math.min(N - 1, Math.round(from * fps)), f1 = Math.min(N - 1, Math.round(to * fps));
     const p0 = fk(S.world[f0], S.offsets, S.roots[f0]);
     // the floor: where this foot stood in the first frame; the sole flat, turned the way it landed
-    const target = [p0[ie][0], pos0[ie][1], p0[ie][2]];
+    // x / z (optional): where on the floor the foot should land, in world metres, so the feet never cross
+    const target = [x ?? p0[ie][0], pos0[ie][1], z ?? p0[ie][2]];
     const yaw = (Wq) => { const d = q.rotate(Wq, [0, 0, 1]); return Math.atan2(d[0], d[2]); };
     const flat = q.mul(q.axisAngle([0, 1, 0], yaw(S.world[f0][ie]) - yaw(S.world[0][ie])), S.world[0][ie]);
     const bf = Math.round(BLEND * fps);
@@ -184,8 +185,10 @@ export function makeThrowRaw() {
   // which foot carries the weight when: the back (right) foot until it pushes off after the release,
   // the front (left, yellow) foot from the moment the stride lands; the right foot then steps through and lands
   const plants = [
-    { side: 'Left', from: 0, to: 0.55 }, { side: 'Left', from: 1.42, to: 3.6 },
-    { side: 'Right', from: 0, to: 1.6 }, { side: 'Right', from: 2.75, to: 3.6 },
+    // the stride foot lands to the left of the body's line (body left = −z) and the back foot comes through
+    // and lands to the right of it, a little ahead – a wide, balanced stance with no crossed feet
+    { side: 'Left', from: 0, to: 0.55 }, { side: 'Left', from: 1.42, to: 3.6, z: -0.15 },
+    { side: 'Right', from: 0, to: 1.6 }, { side: 'Right', from: 2.75, to: 3.6, x: 0.72, z: 0.17 },
   ];
   return buildBodyRaw(keys, { seconds: 3.6, facingDeg: 90, plants });
 }
