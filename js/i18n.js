@@ -29,7 +29,7 @@ export const TEXT = {
     partNames: { rightArm: 'höger arm', leftArm: 'vänster arm', rightLeg: 'höger ben', leftLeg: 'vänster ben', head: 'huvudet', spine: 'ryggen', body: 'hela kroppen' },
     // what can be written in AI animation – shown both in the AI guide and in the glossary (one list, kept in step)
     aiTerms: ''
-      + '<h4>Det här kan du skriva</h4><ul class="gloss">'
+      + '<ul class="gloss">'
       + '<li><b>Kroppsdel:</b> höger arm, vänster arm, höger ben, vänster ben, huvud, rygg, hela kroppen. Skriver du ingen väljer appen den del som rör sig mest.</li>'
       + '<li><b>Anticipation</b> – en liten rörelse åt motsatt håll innan själva rörelsen, som att ta sats.</li>'
       + '<li><b>Follow-through</b> – rörelsen fortsätter lite förbi slutposen och sätter sig.</li>'
@@ -47,7 +47,7 @@ export const TEXT = {
       + '<li><b>Tryck på ••• på tidslinjen → AI-animation.</b></li>'
       + '<li><b>Skriv kroppsdel och animationsprincip</b>, t.ex. ”höger arm anticipation follow-through”, och tryck <i>Kör</i>. Du kan också trycka på ett av exemplen under fältet.</li>'
       + '<li><b>Titta på resultatet.</b> Nya keys syns som prickar i tidslinjen. Dra i dem eller i lederna för att finjustera, eller ångra med ↶.</li></ol>'
-      + '{aiTerms}'
+      + '<h4>Ordlista</h4>{aiTerms}'
       + '<p class="note">Bra att veta: appen känner igen animationstermer och kroppsdelar på svenska och engelska och räknar fram keys utifrån dem – den förstår inte fritt formulerade meningar. Squash och stretch, anticipation och de andra principerna fungerar i Kroppsläge; i Ansiktsläge går bara timing. Alla termer förklaras i <a href="#gGloss" class="gloss-link">Ordlista – animationstermer</a>.</p>',
     gGlossT: 'Ordlista – animationstermer',
     gGloss: '<p>Termer som används i animation, oftast på engelska även i Sverige.</p>'
@@ -211,6 +211,7 @@ export const TEXT = {
       + '<p class="muted small">Kort är bra: en rörelse per tagning är lättare att rätta och återanvända än en lång film.</p>',
     gAnim: '<p>Inspelningen är din <b>råanimation</b>. Nu gör du den till din egen: rätta det som blev fel, förstärk det som ska synas och ändra timingen.</p><ol>'
       + '<li><b>Titta igenom.</b> ▷ spelar, ‖ pausar och □ går tillbaka till början. ◂ och ▸ stegar en frame i taget. Dra i tidslinjen för att spola – sekunderna står ovanför. Ett finger snurrar vyn, två fingrar zoomar och flyttar. ⟲ återställer vyn.</li>'
+      + '<li><b>Zooma i tidslinjen.</b> Nyp med två fingrar på tidslinjen – du behöver inte trycka på den först, och riggen rör sig inte medan du nyper. Dra isär fingrarna för att zooma in: då syns varje frame som en ljus linje med framenummer. Nyp ihop för att se hela tagningen igen.</li>'
       + '<li><b>Rätta en led.</b> Pausa på rätt frame och tryck på leden i bilden – namnet, t.ex. Höger axelled, visas under bilden. Dra leden dit du vill, eller vrid med reglagen X, Y och Z.</li>'
       + '<li><b>Det blir en keyframe.</b> Ändringen sparas som en prick i tidslinjen och tonas mjukt in och ut. <i>Falloff</i> bestämmer över hur många frames.</li>'
       + '<li><b>Tryck på en keyframe eller nyckelposition i tidslinjen</b> så kommer en halvcirkel med val upp runt den: radera, kopiera, klistra in och flytta en frame åt vänster eller höger. Du kan också dra den längs tidslinjen. Kopiera en pose och klistra in den på en annan nyckel – bra för loopar och för att hålla en pose.</li>'
@@ -285,7 +286,7 @@ export const TEXT = {
     partNames: { rightArm: 'right arm', leftArm: 'left arm', rightLeg: 'right leg', leftLeg: 'left leg', head: 'head', spine: 'back', body: 'whole body' },
     // what can be written in AI animation – shown both in the AI guide and in the glossary (one list, kept in step)
     aiTerms: ''
-      + '<h4>What you can write</h4><ul class="gloss">'
+      + '<ul class="gloss">'
       + '<li><b>Body part:</b> right arm, left arm, right leg, left leg, head, back, whole body. Without one the app picks the part that moves most.</li>'
       + '<li><b>Anticipation</b> – a small move the opposite way before the main move, like winding up.</li>'
       + '<li><b>Follow-through</b> – the movement carries on a little past the end pose and settles.</li>'
@@ -303,7 +304,7 @@ export const TEXT = {
       + '<li><b>Tap ••• on the timeline → AI animation.</b></li>'
       + '<li><b>Write a body part and an animation principle</b>, e.g. “right arm anticipation follow-through”, and tap <i>Run</i>. You can also tap one of the examples under the field.</li>'
       + '<li><b>Look at the result.</b> New keys show as dots on the timeline. Drag them or the joints to fine-tune, or undo with ↶.</li></ol>'
-      + '{aiTerms}'
+      + '<h4>Glossary</h4>{aiTerms}'
       + '<p class="note">Good to know: the app recognises animation terms and body parts in English and Swedish and works out keys from them – it does not understand free sentences. Squash and stretch, anticipation and the other principles work in Body mode; in Face mode only timing works. All terms are explained in <a href="#gGloss" class="gloss-link">Glossary – animation terms</a>.</p>',
     gGlossT: 'Glossary – animation terms',
     gGloss: '<p>Terms used in animation.</p>'
@@ -467,6 +468,7 @@ export const TEXT = {
       + '<p class="muted small">Short is good: one motion per take is easier to fix and reuse than one long video.</p>',
     gAnim: '<p>The recording is your <b>raw animation</b>. Now make it your own: fix what went wrong, push what should read, and change the timing.</p><ol>'
       + '<li><b>Watch it.</b> ▷ plays, ‖ pauses and □ goes back to the start. ◂ and ▸ step one frame at a time. Drag the timeline to scrub – the seconds are shown above it. One finger orbits the view, two fingers zoom and pan. ⟲ resets the view.</li>'
+      + '<li><b>Zoom the timeline.</b> Pinch with two fingers on the timeline – no need to tap it first, and the rig stays still while you pinch. Spread your fingers to zoom in: each frame then shows as a light line with its frame number. Pinch together to see the whole take again.</li>'
       + '<li><b>Fix a joint.</b> Pause on the right frame and tap the joint in the picture – its name, e.g. Right shoulder, shows below the picture. Drag the joint where you want it, or turn it with the X, Y and Z sliders.</li>'
       + '<li><b>It becomes a keyframe.</b> The change is stored as a dot in the timeline and blends smoothly in and out. <i>Falloff</i> sets over how many frames.</li>'
       + '<li><b>Tap a key in the timeline</b> and a half circle of choices opens around it: delete, copy, paste and move one frame left or right. You can also drag the key along the timeline. Copy a pose and paste it on another key – great for loops and holds.</li>'

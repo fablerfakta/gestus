@@ -62,7 +62,7 @@ export class Timeline {
       const mid = (a[0] + b[0]) / 2, pad = this._pad(), [v0, sp] = this._view();
       this.pinch = { dist: Math.max(10, Math.abs(a[0] - b[0])), span: sp, f: v0 + ((mid - pad) / (this.c.width - pad * 2)) * sp };
     };
-    this.c.addEventListener('pointerdown', (e) => {
+    const down = (e) => {
       if (!this.data) return;
       try { this.c.setPointerCapture(e.pointerId); } catch {}
       this.pts.set(e.pointerId, pos(e));
@@ -81,8 +81,8 @@ export class Timeline {
         else { this.selectedPose = hit.s; this.selected = -1; }
       } else { this.drag = { seek: true }; this.cb.onSeek?.(this._o(x)); }
       this.draw();
-    });
-    this.c.addEventListener('pointermove', (e) => {
+    };
+    const move = (e) => {
       if (this.pts.has(e.pointerId)) this.pts.set(e.pointerId, pos(e));
       if (this.pinch && this.pts.size >= 2) {
         const [a, b] = [...this.pts.values()];
@@ -106,7 +106,7 @@ export class Timeline {
         const o = this._o(x);
         if (o !== this.drag.o) { const s = this.cb.onMovePose?.(this.drag.s, o); if (s !== undefined) { this.drag.s = s; this.drag.o = o; this.selectedPose = s; } }
       }
-    });
+    };
     const end = (e) => {
       this.pts.delete(e.pointerId);
       if (this.pinch) { if (!this.pts.size) this.pinch = null; return; }
@@ -119,8 +119,26 @@ export class Timeline {
         this.cb.onKeyMenu?.(d, cx, cy);
       }
     };
-    this.c.addEventListener('pointerup', end);
-    this.c.addEventListener('pointercancel', (e) => { this.pts.delete(e.pointerId); if (!this.pts.size) this.pinch = null; this.drag = null; });
+    const cancel = (e) => { this.pts.delete(e.pointerId); if (!this.pts.size) this.pinch = null; this.drag = null; };
+    // The timeline is thin, so a pinch often lands a finger just above it on the 3D view.
+    // Catch touches in a band around it (and any second finger while one is on it) before
+    // the 3D view sees them, so pinching zooms the timeline at once and never turns the rig.
+    const inZone = (e) => {
+      if (this.c.hidden || !this.data) return false;
+      const r = this.c.getBoundingClientRect();
+      return e.clientX >= r.left - 8 && e.clientX <= r.right + 8 && e.clientY >= r.top - 34 && e.clientY <= r.bottom + 4;
+    };
+    const mine = (e) => {
+      if (e.target === this.c) return true;
+      const t = e.target;
+      if (t.closest?.('button, a, input, select, textarea, dialog, .more-menu, .key-menu')) return false;
+      return inZone(e) || (this.pts.size > 0 && e.pointerType === 'touch');
+    };
+    const grab = (e) => { if (e.target !== this.c) { e.stopPropagation(); e.preventDefault(); } };
+    addEventListener('pointerdown', (e) => { if (!mine(e)) return; grab(e); down(e); }, true);
+    addEventListener('pointermove', (e) => { if (!this.pts.has(e.pointerId)) return; grab(e); move(e); }, true);
+    addEventListener('pointerup', (e) => { if (!this.pts.has(e.pointerId)) return; grab(e); end(e); }, true);
+    addEventListener('pointercancel', (e) => { if (!this.pts.has(e.pointerId)) return; grab(e); cancel(e); }, true);
   }
 
   draw() {
