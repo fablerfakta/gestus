@@ -454,3 +454,5 @@ body[data-sheet="export"] #takePanel > .tp-export { display: flex !important; fl
 /* three buttons on top: Body mode, Face mode, Camera */
 .modes { grid-template-columns: repeat(3, 1fr); }
 .modes .mode[hidden] { display: none !important; }
+/* a bigger picture: it fills most of the screen under the header, in every mode */
+.stage, .stage.editing { aspect-ratio: auto; max-height: none; height: max(440px, calc(100dvh - 210px)); }
