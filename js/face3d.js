@@ -195,8 +195,15 @@ export function drawPlanarHead(ctx, W, H, V, yawDeg, pitchDeg, rollDeg, look, ma
     loadMeshHead(meshOf());
     if (meshHeadReady(meshOf())) {
       const yaw = yawDeg * Math.PI / 180, pitch = pitchDeg * Math.PI / 180, roll = rollDeg * Math.PI / 180;
-      const s = Math.min(W / 3.1, H / 4.8), cx = W / 2, cy = H * 0.42;
-      const ok = drawMeshHead(meshOf(), ctx, V, marks, look, (p) => euler(p, yaw, pitch, roll),
+      // centred in the picture: the model runs from the collar (y ≈ -1.0) to the crown (y ≈ 1.28)
+      const s = Math.min(W / 3.1, H / 4.4), cx = W / 2, cy = H * 0.5 + 0.14 * s;
+      // the head turns on top of the neck; the bottom of the neck stays put (a fixed point)
+      const PIV = [0, -0.55, -0.1];
+      const place = (p) => {
+        const w = Math.min(1, Math.max(0, (p[1] + 0.98) / 0.45)), k = w * w * (3 - 2 * w);
+        return add(euler(sub(p, PIV), yaw * k, pitch * k, roll * k), PIV);
+      };
+      const ok = drawMeshHead(meshOf(), ctx, V, marks, look, place,
         (p) => { const f = 1 / (1 - p[2] * 0.09); return [cx + p[0] * s * f, cy - p[1] * s * f, p[2]]; },
         (n, kind) => toneRGB(n, kind), meshSmooth());
       if (ok) return;

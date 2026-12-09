@@ -628,6 +628,9 @@ async function openTake(take) {
   el.expUnity.hidden = false;
   $('#expVideo').hidden = !(face || k === 'body');
   el.propWrap.hidden = !(k === 'body' || k === 'upper');
+  // settings differ per mode: fingers and figure only for the body rig
+  $('#showHands').closest('label').hidden = !rigged;
+  $('#styleWrap').closest('.row').hidden = !rigged;
   el.propSel.value = take.prop?.kind || ''; el.propHand.value = take.prop?.hand || 'R'; el.propHand.disabled = !take.prop;
   el.sideWrap.hidden = k !== 'body' || !!take.flat;
   $('#sideOff').hidden = !take.twoCam;
