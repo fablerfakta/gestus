@@ -13,9 +13,9 @@ export const TEXT = {
     installAndroid: 'Öppna webbläsarens meny <b>⋮</b> och välj <b>Installera app</b> eller <b>Lägg till på startskärmen</b>. Gestus hamnar då bland dina appar.',
     installDesktop: 'Klicka på installationsikonen i adressfältet, eller öppna webbläsarens meny och välj <b>Installera Gestus</b>.',
     installDone: 'Gestus är installerad – du hittar den bland dina appar.',
-    mmAi: 'AI-animation', mmHands: 'Hands on animation', mmSide: 'Andra kameran', mmRecord: 'Record MoCap', mmImportRig: 'Import rig', mmExport: 'Export rig', mmSave: 'Spara', more: 'Mer',
+    mmAi: 'AI-animation', mmHands: 'Animera för hand', mmSide: 'Importera kamera 2', mmRecord: 'Spela in MoCap', mmImportRig: 'Importera rigg', mmExport: 'Exportera rigg', mmSave: 'Spara', more: 'Mer',
     takeSettings: 'Inställningar för tagningen', confirmLeave: 'Tagningen är inte sparad. Vill du lämna den ändå?', savedAlready: 'Tagningen är sparad.',
-    tabPrompt: 'Animera med AI-prompt', tabHands: 'Hands on animation',
+    tabPrompt: 'Animera med AI-prompt', tabHands: 'Animera för hand',
     promptHint: 'Skriv vad som ska ändras – kroppsdel och animationsprincip. Ändringen blir vanliga keys som du kan justera för hand, och ↶ ångrar.',
     promptPh: 't.ex. höger arm anticipation follow-through', promptGo: 'Kör',
     openGloss: 'Ordlista – animationstermer',
@@ -181,7 +181,7 @@ export const TEXT = {
       + '<li><b>Höjd:</b> ställ båda kamerorna ungefär lika högt, gärna i höft- eller brösthöjd, och se till att hela kroppen syns i båda.</li>'
       + '<li><b>Avstånd:</b> spelar ingen roll, och telefonerna behöver inte vara lika långt bort.</li>'
       + '<li><b>Samtidigt:</b> båda måste filma samma rörelse samtidigt. Klappa gärna händerna en gång i början för att få en gemensam referenspunkt för båda kamerorna. Appen synkar filmerna själv, men de behöver överlappa.</li>'
-      + '<li><b>Sedan:</b> spela in med Gestus på den främre telefonen, öppna tagningen, gå till <b>Andra kameran</b> under tagningen, tryck <b>Importera andra kameran</b> och välj filmen från den andra telefonen. Det fungerar lika bra om den främre filmen också är importerad (Importera film).</li></ul></li>'
+      + '<li><b>Sedan:</b> spela in med Gestus på den främre telefonen, öppna tagningen, välj <b>Importera kamera 2</b> under ••• på tidslinjen, tryck <b>Importera andra kameran</b> och välj filmen från den andra telefonen. Det fungerar lika bra om den främre filmen också är importerad (Importera film).</li></ul></li>'
       + '<li><b>Tryck på Kamera</b> under bilden. Byt mellan frontkameran och den bakre kameran med knappen nere i högra hörnet av bilden. Vänta tills det står att kroppen eller ansiktet syns. Prickarna i bilden visar vad appen följer.</li>'
       + '<li><b>Tryck på den röda knappen</b> i bildens högra hörn. Under nedräkningen hinner du ställa dig på plats. Stå still en sekund, gör rörelsen och stå still igen. En tagning kan vara högst 60 sekunder.</li>'
       + '<li><b>Tryck på den röda knappen igen</b> för att stoppa. Appen räknar ut rörelsen och visar den på riggen.</li>'
@@ -202,7 +202,7 @@ export const TEXT = {
       + '<li><b>Lägg till ansiktet från Face Mode.</b> Spela in ansiktet i Face Mode och spara tagningen – gärna samtidigt som kroppen, med en andra telefon riktad mot ansiktet. Öppna sedan Body-tagningen, gå till <i>Animation → Ansikte (från Face Mode)</i> och välj Face-tagningen. Skelettets huvud får då ansiktsuttrycken, blinkningarna och blicken.'
       + '<br><b>Synka:</b> spela upp och leta efter ett tydligt ögonblick, t.ex. en klapp eller en blinkning. Stega med ◀ 1 frame / 1 frame ▶ (eller 10 frames åt gången) tills ansiktet hamnar rätt. <i>Starta ansiktet här</i> lägger ansiktets början på den frame du står på.'
       + '<br>Ansiktet följer kroppens timing: trimma, Hold och ändrade nyckelpositioner flyttar ansiktet också. Ändringar du gör i Face-tagningen syns här nästa gång du öppnar Body-tagningen. Exportera ansiktet synkat med <i>Ansiktet → Unity</i> eller <i>Ansiktet → CSV (Blender)</i> – det får samma fps och antal frames som kroppen.</li>'
-      + '<li><b>Animera med AI-prompt eller Hands on animation.</b> Under <i>Animation</i> väljer du hur du vill arbeta. I <i>Hands on animation</i> sätter du keys och drar i leder. I <i>Animera med AI-prompt</i> skriver du vad som ska hända, t.ex. ”höger arm anticipation follow-through” eller ”hold 0,5 s”, så gör appen keysen åt dig. Se <i>Ordlista – animationstermer</i> för vad som går att skriva.</li>'
+      + '<li><b>AI-animation eller Animera för hand.</b> Under ••• på tidslinjen väljer du hur du vill arbeta. I <i>Animera för hand</i> sätter du keys och drar i leder. I <i>AI-animation</i> skriver du vad som ska hända, t.ex. ”höger arm anticipation follow-through” eller ”hold 0,5 s”, så gör appen keysen åt dig. Se <i>Ordlista – animationstermer</i> för vad som går att skriva.</li>'
       + '<li><b>Ångra</b> med ↶ om något blev fel.</li>'
       + '<li><b>Exportera</b> – se guiden <i>Få in rörelsen i Unity och Blender</i>.</li></ol>'
       + '<p class="muted small">Animatörstips: sätt inte för många keyframes. Rätta de viktigaste poserna först och låt inspelningen sköta resten.</p>',
@@ -219,7 +219,7 @@ export const TEXT = {
     mBody: 'Kropps\u00ADläge', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Ansikts\u00ADläge',
     figStyle: 'Figur', styleDetailed: 'Detaljerad', styleStick: 'Streckgubbe',
     prop: 'Redskap', propNone: 'Inget', propStick: 'Stav', propSword: 'Svärd', propGolf: 'Golfklubba', propBat: 'Slagträ', propRacket: 'Racket', propHand: 'I handen', rightHand: 'Höger', leftHand: 'Vänster',
-    sideTitle: 'Andra kameran', sideOff: 'Ta bort', sideRemoved: 'Andra kameran är borttagen – djupet räknas från en kamera igen.',
+    sideTitle: 'Importera kamera 2', sideOff: 'Ta bort', sideRemoved: 'Kamera 2 är borttagen – djupet räknas från en kamera igen.',
     addSide: 'Importera andra kameran', addSideHint: 'Har du filmat samma rörelse samtidigt med en andra telefon från sidan (helst 60–90°)? Välj den filmen så tar appen djupet från den.',
     sideAnalysing: 'Analyserar sidovyn', sideDone: 'Sidovyn är tillagd. Kamerorna står ca {a}° från varandra, och djupet kommer nu från den andra kameran.', sideNarrow: 'Kamerorna står bara ca {a}° från varandra – då ser den andra kameran nästan inget djup. Ställ den mer från sidan, helst 60–90°.', sideFail: 'Kunde inte synka sidovyn med tagningen. Filmade båda kamerorna samma rörelse samtidigt?', sideOn: 'Två kameror används',
     maxLen: 'Max 60 sekunder – inspelningen stoppades.', maxImport: 'Bara de första 60 sekunderna av filmen används.',
@@ -242,7 +242,7 @@ export const TEXT = {
     installAndroid: 'Open the browser menu <b>⋮</b> and choose <b>Install app</b> or <b>Add to Home screen</b>. Gestus then sits among your apps.',
     installDesktop: 'Click the install icon in the address bar, or open the browser menu and choose <b>Install Gestus</b>.',
     installDone: 'Gestus is installed – you will find it among your apps.',
-    mmAi: 'AI animation', mmHands: 'Hands on animation', mmSide: 'Second camera', mmRecord: 'Record MoCap', mmImportRig: 'Import rig', mmExport: 'Export rig', mmSave: 'Save', more: 'More',
+    mmAi: 'AI animation', mmHands: 'Hands on animation', mmSide: 'Import camera 2', mmRecord: 'Record MoCap', mmImportRig: 'Import rig', mmExport: 'Export rig', mmSave: 'Save', more: 'More',
     takeSettings: 'Take settings', confirmLeave: 'The take is not saved. Leave it anyway?', savedAlready: 'The take is saved.',
     tabPrompt: 'Animate with AI prompt', tabHands: 'Hands on animation',
     promptHint: 'Write what should change – body part and animation principle. The change becomes ordinary keys you can adjust by hand, and ↶ undoes it.',
@@ -410,7 +410,7 @@ export const TEXT = {
       + '<li><b>Height:</b> put both cameras at about the same height, ideally hip or chest height, and make sure the whole body is visible in both.</li>'
       + '<li><b>Distance:</b> doesn\'t matter, and the phones don\'t have to be equally far away.</li>'
       + '<li><b>At the same time:</b> both must film the same motion at the same time. Clap your hands once at the start to give both cameras a shared reference point. The app syncs the videos itself, but they need to overlap.</li>'
-      + '<li><b>Then:</b> record with Gestus on the front phone, open the take, go to <b>Second camera</b> below the take, tap <b>Import second camera</b> and pick the video from the other phone. It works just as well if the front video was imported too (Import movie).</li></ul></li>'
+      + '<li><b>Then:</b> record with Gestus on the front phone, open the take, choose <b>Import camera 2</b> under ••• on the timeline, tap <b>Import second camera</b> and pick the video from the other phone. It works just as well if the front video was imported too (Import movie).</li></ul></li>'
       + '<li><b>Tap Camera</b> below the picture. Switch between the front and back camera with the button in the bottom right corner of the picture. Wait until it says the body or face is visible. The dots in the picture show what the app follows.</li>'
       + '<li><b>Tap the red button</b> in the right corner of the picture. The countdown gives you time to get in place. Stand still for a second, do the motion and stand still again. A take can be at most 60 seconds.</li>'
       + '<li><b>Tap the red button again</b> to stop. The app works out the motion and shows it on the rig.</li>'
@@ -431,7 +431,7 @@ export const TEXT = {
       + '<li><b>Add the face from Face Mode.</b> Record the face in Face Mode and save the take – ideally at the same time as the body, with a second phone aimed at the face. Then open the Body take, go to <i>Animation → Face (from Face Mode)</i> and pick the Face take. The skeleton\'s head now gets the expressions, blinks and eye direction.'
       + '<br><b>Sync:</b> play and look for a clear moment, like a clap or a blink. Step with ◀ 1 frame / 1 frame ▶ (or 10 frames at a time) until the face lines up. <i>Start the face here</i> puts the start of the face on the frame you are on.'
       + '<br>The face follows the body\'s timing: trimming, Hold and moved key positions move the face too. Changes you make in the Face take show up here the next time you open the Body take. Export the face in sync with <i>Face → Unity</i> or <i>Face → CSV (Blender)</i> – it gets the same fps and frame count as the body.</li>'
-      + '<li><b>Animate with AI prompt or Hands on animation.</b> Under <i>Animation</i> you choose how to work. In <i>Hands on animation</i> you set keys and drag joints. In <i>Animate with AI prompt</i> you write what should happen, e.g. “right arm anticipation follow-through” or “hold 0.5 s”, and the app makes the keys for you. See <i>Glossary – animation terms</i> for what you can write.</li>'
+      + '<li><b>AI animation or Hands on animation.</b> Under ••• on the timeline you choose how to work. In <i>Hands on animation</i> you set keys and drag joints. In <i>AI animation</i> you write what should happen, e.g. “right arm anticipation follow-through” or “hold 0.5 s”, and the app makes the keys for you. See <i>Glossary – animation terms</i> for what you can write.</li>'
       + '<li><b>Undo</b> with ↶ if something went wrong.</li>'
       + '<li><b>Export</b> – see the guide <i>Get the motion into Unity and Blender</i>.</li></ol>'
       + '<p class="muted small">Animator tip: don\'t set too many keyframes. Fix the most important poses first and let the recording handle the rest.</p>',
@@ -448,7 +448,7 @@ export const TEXT = {
     mBody: 'Body mode', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face mode',
     figStyle: 'Figure', styleDetailed: 'Detailed', styleStick: 'Stick figure',
     prop: 'Prop', propNone: 'None', propStick: 'Staff', propSword: 'Sword', propGolf: 'Golf club', propBat: 'Bat', propRacket: 'Racket', propHand: 'In hand', rightHand: 'Right', leftHand: 'Left',
-    sideTitle: 'Second camera', sideOff: 'Remove', sideRemoved: 'Second camera removed – depth comes from one camera again.',
+    sideTitle: 'Import camera 2', sideOff: 'Remove', sideRemoved: 'Second camera removed – depth comes from one camera again.',
     addSide: 'Import second camera', addSideHint: 'Filmed the same motion at the same time with a second phone from the side (ideally 60–90°)? Pick that video and the app takes the depth from it.',
     sideAnalysing: 'Analysing side view', sideDone: 'Side view added. The cameras are about {a}° apart, and the depth now comes from the second camera.', sideNarrow: 'The cameras are only about {a}° apart – the second camera then sees almost no depth. Put it more to the side, ideally 60–90°.', sideFail: 'Could not sync the side view with the take. Did both cameras film the same motion at the same time?', sideOn: 'Two cameras in use',
     maxLen: 'Max 60 seconds – recording stopped.', maxImport: 'Only the first 60 seconds of the video are used.',
