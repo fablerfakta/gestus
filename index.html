@@ -92,6 +92,7 @@
         <button type="button" role="menuitem" data-sheet="rig" data-t="mmImportRig"></button>
         <button type="button" role="menuitem" data-sheet="export" data-t="mmExport"></button>
         <button type="button" role="menuitem" data-sheet="save" data-t="mmSave"></button>
+        <button type="button" role="menuitem" data-sheet="settings" data-t="mmSettings"></button>
       </div>
       <div id="keyMenu" class="key-menu" hidden>
         <button type="button" data-act="delete" data-t-aria="kmDelete"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13M10.5 10.5v6M13.5 10.5v6"/></svg></button>
@@ -316,6 +317,7 @@
       </div>
       <details class="tp-settings">
         <summary data-t="takeSettings"></summary>
+      <label class="check"><input id="showHands" type="checkbox"> <span data-t="showHands"></span></label>
       <div id="refOpts" hidden>
         <label class="field"><span><span data-t="refOpacity"></span> <b id="refOpacityVal">60</b></span><input id="refOpacity" type="range" min="0" max="100" value="60"></label>
         <p class="muted small" data-t="rotoHint"></p>

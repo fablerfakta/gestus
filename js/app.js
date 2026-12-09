@@ -957,14 +957,22 @@ function drawFrame(f) {
 el.scrub.oninput = () => { stopPlayback(); drawFrame(+el.scrub.value); updateTime(+el.scrub.value); syncJointSliders(); };
 el.resetViewBtn.onclick = () => viewer.resetView();
 // ••• on the timeline: the menu with everything that used to sit below the controls
-const SHEETS = { ai: 'mmAi', hands: 'mmHands', side: 'mmSide', export: 'mmExport', save: 'keepTake', roto: 'mmRoto', rig: 'mmImportRig' };
+const SHEETS = { ai: 'mmAi', hands: 'mmHands', side: 'mmSide', export: 'mmExport', save: 'keepTake', settings: 'mmSettings', roto: 'mmRoto', rig: 'mmImportRig' };
 function setSheet(p) {
   if (p) document.body.dataset.sheet = p; else delete document.body.dataset.sheet;
   $('#sheetHead').hidden = !p;
   $('#sheetTitle').textContent = p ? t(SHEETS[p]) : '';
   if (p === 'ai' || p === 'hands') { $('#animSec').open = true; setAnimTab(p === 'ai' ? 'prompt' : 'hands'); }
+  if (p === 'settings') document.querySelector('#takePanel > .tp-settings').open = true;
   showSaveBar();
   if (p) requestAnimationFrame(() => $('#sheetHead').scrollIntoView({ block: 'start', behavior: 'smooth' }));
+}
+// hands with fingers on the rig (a general setting, kept between visits)
+{
+  const cb = $('#showHands');
+  try { cb.checked = localStorage.getItem('gestus.hands') === '1'; } catch {}
+  viewer.showHands = cb.checked;
+  cb.onchange = () => { try { localStorage.setItem('gestus.hands', cb.checked ? '1' : '0'); } catch {} viewer.showHands = cb.checked; viewer.draw(); };
 }
 const moreMenu = $('#moreMenu');
 function openMore(on) {

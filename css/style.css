@@ -439,10 +439,10 @@ body.menu-open { overflow: hidden; }
 .sheet-head[hidden] { display: none; }
 .sheet-head b { font-size: 1.1rem; }
 body:not([data-sheet="ai"]):not([data-sheet="hands"]) #editPanel { display: none !important; }
-body:not([data-sheet="hands"]):not([data-sheet="side"]):not([data-sheet="export"]) #takePanel { display: none !important; }
+body:not([data-sheet="settings"]):not([data-sheet="side"]):not([data-sheet="export"]) #takePanel { display: none !important; }
 body:not([data-sheet="save"]) #saveBar { display: none !important; }
 #takePanel > * { display: none !important; }
-body[data-sheet="hands"] #takePanel > .tp-settings,
+body[data-sheet="settings"] #takePanel > .tp-settings,
 body[data-sheet="side"] #takePanel > .tp-side:not([hidden]),
 body[data-sheet="save"] #takePanel > .tp-name,
 body[data-sheet="save"] #takePanel > .tp-del { display: block !important; }
@@ -480,3 +480,5 @@ body:not([data-sheet="roto"]) #rotoPane, body:not([data-sheet="rig"]) #charPane 
 .cam-pane { margin-top: 12px; }
 .cam-pane-title { display: block; margin-bottom: 8px; }
 .gloss-link{color:#f2b84b;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+
+body[data-sheet="settings"] #takePanel > .tp-settings > summary { display: none; }

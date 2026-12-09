@@ -1,6 +1,13 @@
 // Gestus – lightweight 3D skeleton viewer on a 2D canvas (no libraries).
 import { fk, q, v, skelOf } from './solver.js';
-import { HAND_LINKS, handPoints } from './hands.js';
+import { HAND_LINKS, handPoints, makeHand } from './hands.js';
+// a relaxed hand in the skeleton's rest frame (T-pose, palm down, thumb forward), wrist at the origin
+const REST_HAND = {};
+for (const side of ['L', 'R']) {
+  const f = makeHand(side, [0.15, 0.22, 0.26, 0.3, 0.34]);
+  const P = []; for (let i = 0; i < 21; i++) P.push([f[i * 3], -f[i * 3 + 1], -f[i * 3 + 2]]);
+  REST_HAND[side] = P.map((p) => v.sub(p, P[0]));
+}
 import { headMesh, headShape, planeTone } from './face3d.js';
 const HEAD = headMesh();
 
@@ -19,7 +26,7 @@ export class Viewer {
     this.c = canvas;
     this.ctx = canvas.getContext('2d');
     this.yaw = -0.5; this.pitch = 0.15; this.zoom = 0.55;
-    this.solved = null; this.frame = 0; this.showPoints = true;
+    this.solved = null; this.frame = 0; this.showPoints = true; this.showHands = false;
     this._bindInput();
     this._resize = () => this.resize();
     window.addEventListener('resize', this._resize);
@@ -309,11 +316,14 @@ export class Viewer {
       if (this.editable) { ctx.strokeStyle = sel ? '#ffffff' : 'rgba(239,232,220,0.7)'; ctx.lineWidth = (sel ? 2 : 1.2) * this.dpr; ctx.stroke(); }
       if (sel) { ctx.strokeStyle = 'rgba(242,184,75,0.55)'; ctx.lineWidth = 2 * this.dpr; ctx.beginPath(); ctx.arc(s[0], s[1], 12 * this.dpr, 0, Math.PI * 2); ctx.stroke(); }
     }
-    if (S.hands && sk.human) {
+    if (this.showHands && sk.human) {
       for (const [side, bone] of [['L', 'LeftHand'], ['R', 'RightHand']]) {
-        const P = handPoints(S.hands, f, side);
         const at = pos[I[bone]];
-        this._drawHand(P, v.sub(at, P[0]), COLORS[side], this.style === 'detailed' ? 3 : 1.6);
+        if (at === undefined) continue;
+        if (S.hands) { const P = handPoints(S.hands, f, side); this._drawHand(P, v.sub(at, P[0]), COLORS[side], 2); continue; }
+        // no finger capture in this take: a relaxed hand that turns with the wrist
+        const R = W[I[bone]], P = REST_HAND[side].map((p) => q.rotate(R, p));
+        this._drawHand(P, at, COLORS[side], 2);
       }
     }
   }
