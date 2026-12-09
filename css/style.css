@@ -564,3 +564,7 @@ body[data-sheet="settings"] #treadOpts, body[data-sheet="settings"] #treadOpts s
 body[data-sheet="settings"] .tp-grid label.check > span { white-space: normal !important; overflow: visible !important; display: inline !important; font-size: inherit !important; }
 body[data-sheet="settings"] #treadOpts > label.field { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; }
 body[data-sheet="settings"] #treadOpts > label.field > span { font-size: 0.74rem; }
+/* the studio line sits at the very bottom of the screen */
+body { min-height: 100dvh; display: flex; flex-direction: column; }
+main { flex: 1 0 auto; display: flex; flex-direction: column; padding-bottom: 0; }
+main > .page-foot { margin-top: auto !important; padding: 14px 16px calc(10px + env(safe-area-inset-bottom)); }
