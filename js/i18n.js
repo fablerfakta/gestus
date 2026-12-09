@@ -129,7 +129,7 @@ export const TEXT = {
     rotoTitle: 'Rotoskopering', importHint: 'Filmen spelas bakom riggen. Du kan släcka och tända den med 🎞.',
     settings: 'Inställningar', rotoImport: 'Rotoskopering / import', rigType: 'Rigg', rig3d: '3D-rigg', rig2d: '2D-rigg (platt, i lager)',
     rotoFilm: 'Filma med kameran', rotoCamReady: 'Kameran är redo – tryck på den röda knappen. Filmen sparas och läggs bakom riggen.',
-    rotoExplain: 'Har du bara en kamera kan du göra antingen en 2D-rigg eller en 3D-rigg av filmen: filmen trackas, och sedan lägger du själv riggen rätt i keyframes och med markörer. Det fungerar precis likadant om du filmar här med kameran eller importerar en video.',
+    rotoExplain: 'Har du bara en kamera gör appen en 3D-rigg av filmen: filmen trackas, och sedan lägger du själv riggen rätt i keyframes och med markörer. Det fungerar precis likadant om du filmar här med kameran eller importerar en video.',
     keyPositions: 'Nyckelpositioner', animation: 'Animation', mRoto: 'Importera film', mRig: 'Importera rigg',
     undo: 'Ångra', trimIn: 'Trimma början här', trimOut: 'Trimma slutet här', timing: 'Timing',
     timingHint: 'Sätt nyckelpositioner och dra dem i tidslinjen för att sträcka ut eller trycka ihop rörelsen mellan dem. Hold fryser rörelsen här.',
@@ -163,7 +163,7 @@ export const TEXT = {
       + '<li>Ben som kameran inte ser – svans, kappa, hår, vridben i armarna – står kvar i vilopose. Animera dem i Blender eller Unity.</li>'
       + '<li>Fingrar och ansiktsuttryck (blendshapes) styr ännu inte den egna figuren.</li>'
       + '<li>Bara GLB stöds, inte FBX eller VRM. Konvertera i Blender vid behov.</li>'
-      + '<li>2D-riggen (platt, i lager) visas med streckgubben, inte med den egna figuren.</li></ul>',
+      + '</ul>',
     myChar: 'Importerad rigg', myCharHint: 'Ladda in en riggad figur som GLB, t.ex. från Tripo, Meshy eller Mixamo. Rörelsen läggs direkt på figurens egen rigg, och du kan exportera den som GLB med animationen i.',
     charLoad: 'Ladda in figur (GLB)', charDelete: 'Ta bort figuren', charSkeleton: 'Visa skelettet över figuren', styleChar: 'Min figur',
     charLoaded: 'Figuren är inladdad', charFound: 'leder hittade', charNone: 'Ingen figur inladdad.', charFail: 'Kunde inte läsa figuren. Är det en riggad GLB-fil?', charNoRig: 'Hittade ingen rigg i filen – figuren behöver ett skelett.',
@@ -206,7 +206,6 @@ export const TEXT = {
       + '<p class="muted small">Animatörstips: sätt inte för många keyframes. Rätta de viktigaste poserna först och låt inspelningen sköta resten.</p>',
     gRoto: '<p><b>Rotoskopering</b> betyder att du lägger riggen över en film och ser till att den följer personen. Det fungerar precis likadant om du filmar själv i appen eller importerar en video.</p><ol>'
       + '<li><b>Öppna ☰ → Inställningar → Rotoskopering / import.</b></li>'
-      + '<li><b>Välj rigg.</b> 3D-rigg ger en vanlig figur. 2D-rigg (platt, i lager) trycker ihop figuren i bildplanet med vänster sida framför och höger bakom – perfekt för cutout-animation i Blender.</li>'
       + '<li><b>Filma eller importera.</b> Filma med kameran startar kameran: tryck på den röda knappen för att spela in och tryck igen för att stoppa. Importera video – eller knappen <i>Importera film</i> – låter dig välja en film från telefonen. Högst 60 sekunder används.</li>'
       + '<li><b>Appen trackar filmen</b> och lägger riggen ovanpå. 🎞 tänder och släcker filmen bakom riggen.</li>'
       + '<li><b>Passa in.</b> Nyp och dra för att zooma och flytta så att riggen ligger över personen. 🔗 låser riggen mot filmen så att de zoomas tillsammans.</li>'
@@ -357,7 +356,7 @@ export const TEXT = {
     rotoTitle: 'Rotoscoping', importHint: 'The video plays behind the rig. Turn it off and on with 🎞.',
     settings: 'Settings', rotoImport: 'Rotoscoping / import', rigType: 'Rig', rig3d: '3D rig', rig2d: '2D rig (flat, in layers)',
     rotoFilm: 'Film with the camera', rotoCamReady: 'Camera ready – tap the red button. The video is kept and placed behind the rig.',
-    rotoExplain: 'With just one camera you can make either a 2D rig or a 3D rig from the video: the video is tracked, then you put the rig right yourself with keyframes and markers. It works exactly the same whether you film here with the camera or import a video.',
+    rotoExplain: 'With just one camera the app makes a 3D rig from the video: the video is tracked, then you put the rig right yourself with keyframes and markers. It works exactly the same whether you film here with the camera or import a video.',
     keyPositions: 'Key positions', animation: 'Animation', mRoto: 'Import movie', mRig: 'Import rig',
     undo: 'Undo', trimIn: 'Trim start here', trimOut: 'Trim end here', timing: 'Timing',
     timingHint: 'Add time keys and drag them on the timeline to stretch or squash the motion between them. Hold pose freezes the motion here.',
@@ -391,7 +390,7 @@ export const TEXT = {
       + '<li>Bones the camera can\'t see – tail, cape, hair, twist bones in the arms – stay in the rest pose. Animate them in Blender or Unity.</li>'
       + '<li>Fingers and facial expressions (blendshapes) don\'t drive your own character yet.</li>'
       + '<li>Only GLB is supported, not FBX or VRM. Convert in Blender if needed.</li>'
-      + '<li>The 2D rig (flat, in layers) is shown with the stick figure, not your own character.</li></ul>',
+      + '</ul>',
     myChar: 'Imported rig', myCharHint: 'Load a rigged character as GLB, e.g. from Tripo, Meshy or Mixamo. The motion goes straight onto the character\'s own rig, and you can export it as GLB with the animation in it.',
     charLoad: 'Load character (GLB)', charDelete: 'Remove character', charSkeleton: 'Show the skeleton on the character', styleChar: 'My character',
     charLoaded: 'Character loaded', charFound: 'joints found', charNone: 'No character loaded.', charFail: 'Could not read the character. Is it a rigged GLB file?', charNoRig: 'No rig found in the file – the character needs a skeleton.',
@@ -434,7 +433,6 @@ export const TEXT = {
       + '<p class="muted small">Animator tip: don\'t set too many keyframes. Fix the most important poses first and let the recording handle the rest.</p>',
     gRoto: '<p><b>Rotoscoping</b> means laying the rig over a video and making it follow the person. It works exactly the same whether you film in the app or import a video.</p><ol>'
       + '<li><b>Open ☰ → Settings → Rotoscoping / import.</b></li>'
-      + '<li><b>Choose a rig.</b> 3D rig gives a normal character. 2D rig (flat, in layers) flattens the figure into the picture plane with the left side in front and the right side behind – perfect for cutout animation in Blender.</li>'
       + '<li><b>Film or import.</b> Film with the camera starts the camera: tap the red button to record and again to stop. Import video – or the <i>Import movie</i> button next to Body and Face – lets you pick a video from your phone. At most 60 seconds are used.</li>'
       + '<li><b>The app tracks the video</b> and puts the rig on top. 🎞 shows and hides the video behind the rig.</li>'
       + '<li><b>Line it up.</b> Pinch and drag to zoom and move so the rig sits over the person. 🔗 locks the rig to the video so they zoom together.</li>'

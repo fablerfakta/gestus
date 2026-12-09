@@ -251,12 +251,7 @@
           <select id="fpsSel"><option>24</option><option selected>30</option><option>60</option></select>
         </label>
       </div>
-      <label id="figWrap" class="field" hidden><span data-t="rigType"></span>
-        <select id="figSel">
-          <option value="3d" data-t="rig3d"></option>
-          <option value="2d" data-t="rig2d"></option>
-        </select>
-      </label>
+      <label id="figWrap" class="field" hidden><select id="figSel"><option value="3d"></option></select></label>
       <div class="row settings">
         <label id="styleWrap"><span data-t="figStyle"></span>
           <select id="styleSel"><option value="stick" data-t="styleStick"></option><option value="detailed" data-t="styleDetailed"></option><option value="char" data-t="styleChar" hidden></option></select>
@@ -335,12 +330,7 @@
       <button id="openRotoSet" class="hub-btn" type="button" aria-expanded="false"><span data-t="rotoImport"></span><i>▾</i></button>
       <div id="rotoSet" class="sub" hidden>
         <p class="muted small" data-t="rotoExplain"></p>
-        <label class="field"><span data-t="rigType"></span>
-          <select id="rotoFig">
-            <option value="3d" data-t="rig3d"></option>
-            <option value="2d" data-t="rig2d"></option>
-          </select>
-        </label>
+        <select id="rotoFig" hidden><option value="3d"></option></select>
         <div class="row">
           <button id="rotoCamBtn" type="button" data-t="rotoFilm"></button>
           <button id="importBtn" class="ghost" type="button" data-t="importVideo"></button>

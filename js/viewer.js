@@ -5,7 +5,8 @@ import { headMesh, headShape, planeTone } from './face3d.js';
 const HEAD = headMesh();
 
 const SIDE = (name) => (name.startsWith('Left') ? 'L' : name.startsWith('Right') ? 'R' : 'C');
-const COLORS = { L: '#f2b84b', R: '#5fc3d6', C: '#F4ECD3' };
+// left side yellow, right side blue, the middle light
+const COLORS = { L: '#f2b84b', R: '#4f95f0', C: '#F4ECD3' };
 // thickness (meters) of each drawn segment in the detailed figure; a segment is named after the bone it ends at
 const HUMAN_W = {
   Spine: 0.24, Spine1: 0.26, Neck: 0.26, Head: 0.09,

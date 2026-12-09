@@ -590,6 +590,7 @@ async function createTake(raw, name, extra = {}) {
 }
 
 async function openTake(take) {
+  if (take.flat) take.flat = false; // the 2D rig is gone: older takes open with the 3D rig
   state.current = take;
   showSaveBar();
   el.takeName.value = take.name;
@@ -615,7 +616,7 @@ async function openTake(take) {
   el.lockSec.hidden = !rigged;
   $('#faceSec').hidden = k !== 'body';
   state.faceTrack = null; fillFaceSel();
-  el.figWrap.hidden = !rigged;
+  el.figWrap.hidden = true; // the 2D rig is gone: everything uses the 3D rig
   el.figSel.value = take.flat ? '2d' : '3d';
   viewer.editable = rigged;
   el.treadOpts.hidden = k !== 'body';
@@ -1817,7 +1818,7 @@ try {
   el.camFps.value = localStorage.getItem('gestus.camFps') || '30';
 } catch {}
 el.facingSel.value = state.facing;
-try { el.rotoFig.value = localStorage.getItem('gestus.rotoFig') || '3d'; } catch {}
+el.rotoFig.value = '3d';
 show('intro');
 // one-time cleanup: remove takes that were stored automatically before Save/Discard existed
 (async () => {
