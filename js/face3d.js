@@ -150,13 +150,13 @@ function toneWith(n, kind, L, lift = 0, flat = true) {
 
 
 // ---------- face detail: low poly (the planes) … smooth ----------
-// 0 = the simple low-poly head, 1 = the planes-of-the-head model, 2 = the realistic head (smooth), 4 = the realistic head with flat facets. Kept between visits.
-export const meshOf = (d = DETAIL) => (d === 1 ? 'planes' : d === 2 || d === 4 ? 'real' : null);
+// 2 = the realistic head (smooth), 5 = the same head in low poly (flat facets). Kept between visits.
+export const meshOf = (d = DETAIL) => (d === 5 ? 'reallow' : d === 1 ? 'planes' : d === 2 || d === 4 ? 'real' : null);
 export const meshSmooth = (d = DETAIL) => d === 2;
 let DETAIL = 2;
-try { const v = localStorage.getItem('gestus.faceDetail'); if (v !== null && ['0', '1', '2', '4'].includes(v)) DETAIL = +v; } catch {}
+try { const v = localStorage.getItem('gestus.faceDetail'); if (v === '5') DETAIL = 5; } catch {}
 export const faceDetail = () => DETAIL;
-export function setFaceDetail(n) { DETAIL = [0, 1, 2, 4].includes(n | 0) ? n | 0 : 2; try { localStorage.setItem('gestus.faceDetail', String(DETAIL)); } catch {} }
+export function setFaceDetail(n) { DETAIL = (n | 0) === 5 ? 5 : 2; try { localStorage.setItem('gestus.faceDetail', String(DETAIL)); } catch {} }
 const SUB = [0, 2, 3, 5];
 // how much the corners take the neighbours' normals (0 = flat planes, 1 = fully smooth)
 const BLEND = [0, 0.4, 0.7, 1];
