@@ -1165,6 +1165,19 @@ const JOINT_LABELS = {
   LeftForeArm: ['Vänster armbåge', 'Left elbow'], RightForeArm: ['Höger armbåge', 'Right elbow'],
   LeftHand: ['Vänster handled', 'Left wrist'], RightHand: ['Höger handled', 'Right wrist'], 'end:LeftHand': ['Vänster hand', 'Left hand'], 'end:RightHand': ['Höger hand', 'Right hand'],
 };
+// finger joints: e.g. "Höger pekfinger 2" / "Right index 2" (1 = knuckle, 3 = outermost joint)
+{
+  const FN = { Thumb: ['tumme', 'thumb'], Index: ['pekfinger', 'index'], Middle: ['långfinger', 'middle finger'], Ring: ['ringfinger', 'ring finger'], Pinky: ['lillfinger', 'little finger'] };
+  for (const [side, sv, en] of [['Left', 'Vänster', 'Left'], ['Right', 'Höger', 'Right']]) {
+    for (const [fg, [fs, fe]] of Object.entries(FN)) {
+      for (let j = 1; j <= 3; j++) {
+        BONE_LABELS[`${side}Hand${fg}${j}`] = [`${sv} ${fs} ${j}`, `${en} ${fe} ${j}`];
+        JOINT_LABELS[`${side}Hand${fg}${j}`] = [`${sv} ${fs} – led ${j}`, `${en} ${fe} – joint ${j}`];
+      }
+      JOINT_LABELS[`end:${side}Hand${fg}3`] = [`${sv} ${fs} – topp`, `${en} ${fe} – tip`];
+    }
+  }
+}
 JOINT_LABELS.Prop = ['Grepp', 'Grip']; JOINT_LABELS['end:Prop'] = ['Redskapets spets', 'Prop tip'];
 const jointLabel = (id) => (JOINT_LABELS[id] || BONE_LABELS[id] || [id, id])[getLang() === 'sv' ? 0 : 1];
 // the rotation that belongs to a joint (shoulder joint -> upper arm turns, knee -> shin turns …)

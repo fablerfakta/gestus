@@ -127,6 +127,69 @@ export const BONES = [
   ['LeftUpLeg', 'Hips'], ['LeftLeg', 'LeftUpLeg'], ['LeftFoot', 'LeftLeg'], ['LeftToeBase', 'LeftFoot'],
   ['RightUpLeg', 'Hips'], ['RightLeg', 'RightUpLeg'], ['RightFoot', 'RightLeg'], ['RightToeBase', 'RightFoot'],
 ];
+// fingers: three joints each (Mixamo names), appended so the body bones keep their indices
+export const FINGERS = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'];
+for (const side of ['Left', 'Right']) {
+  for (const fg of FINGERS) {
+    BONES.push([`${side}Hand${fg}1`, `${side}Hand`], [`${side}Hand${fg}2`, `${side}Hand${fg}1`], [`${side}Hand${fg}3`, `${side}Hand${fg}2`]);
+  }
+}
+export const isFinger = (name) => /Hand(Thumb|Index|Middle|Ring|Pinky)\d$/.test(name);
+// a left hand in T-pose (fingers along +X, palm down, thumb forward), wrist at the origin,
+// in units where wrist -> middle of the index/pinky knuckles = 1; MediaPipe landmark order per finger
+const HAND_TEMPLATE = {
+  Thumb: [[0.25, -0.06, 0.24], [0.48, -0.07, 0.42], [0.72, -0.07, 0.53], [0.92, -0.07, 0.6]],
+  Index: [[1.0, 0, 0.22], [1.42, 0, 0.25], [1.68, 0, 0.26], [1.9, 0, 0.27]],
+  Middle: [[1.02, 0, 0.05], [1.5, 0, 0.05], [1.8, 0, 0.05], [2.04, 0, 0.05]],
+  Ring: [[0.97, 0, -0.11], [1.41, 0, -0.13], [1.68, 0, -0.14], [1.9, 0, -0.15]],
+  Pinky: [[0.87, 0, -0.25], [1.2, 0, -0.29], [1.42, 0, -0.31], [1.6, 0, -0.32]],
+};
+const TEMPLATE_HAND_LEN = 0.93;
+// MediaPipe hand landmark index of each finger's four points
+const MP_FINGER = { Thumb: [1, 2, 3, 4], Index: [5, 6, 7, 8], Middle: [9, 10, 11, 12], Ring: [13, 14, 15, 16], Pinky: [17, 18, 19, 20] };
+function fingerOffsets(m) {
+  const k = (m.hand || 0.09) / TEMPLATE_HAND_LEN, o = {}, e = {};
+  for (const [side, sx] of [['Left', 1], ['Right', -1]]) {
+    for (const fg of FINGERS) {
+      const P = HAND_TEMPLATE[fg].map(([x, y, z]) => [x * sx * k, y * k, z * k]);
+      o[`${side}Hand${fg}1`] = P[0];
+      o[`${side}Hand${fg}2`] = v.sub(P[1], P[0]);
+      o[`${side}Hand${fg}3`] = v.sub(P[2], P[1]);
+      e[`${side}Hand${fg}3`] = v.sub(P[3], P[2]);
+    }
+  }
+  return { o, e };
+}
+// a relaxed hand: each finger joint bends a little towards the palm (local rotations, rest frame)
+const RELAX = { Thumb: [6, 8, 8], Index: [10, 14, 10], Middle: [13, 17, 12], Ring: [16, 20, 14], Pinky: [19, 24, 16] };
+function relaxedFingers(W) {
+  for (const [side, sz] of [['Left', -1], ['Right', 1]]) {
+    for (const fg of FINGERS) {
+      let parent = W[BONE_INDEX[side + 'Hand']];
+      for (let j = 0; j < 3; j++) {
+        const a = RELAX[fg][j] * Math.PI / 180;
+        // fingers curl about Z (towards the palm), the thumb about Y (across the palm)
+        const local = fg === 'Thumb' ? q.axisAngle([0, 1, 0], -sz * a) : q.axisAngle([0, 0, 1], sz * a);
+        parent = W[BONE_INDEX[`${side}Hand${fg}${j + 1}`]] = q.mul(parent, local);
+      }
+    }
+  }
+}
+// fingers from captured hand landmarks: each bone turns (from its parent) to point along the measured direction
+function capturedFingers(W, P, side) {
+  const sx = side === 'Left' ? 1 : -1;
+  for (const fg of FINGERS) {
+    const T = HAND_TEMPLATE[fg], idx = MP_FINGER[fg];
+    let parent = W[BONE_INDEX[side + 'Hand']];
+    for (let j = 0; j < 3; j++) {
+      const rest = v.sub(T[j + 1], T[j]); rest[0] *= sx;
+      const d = v.sub(P[idx[j + 1]], P[idx[j]]);
+      if (v.len(d) < 1e-6) { W[BONE_INDEX[`${side}Hand${fg}${j + 1}`]] = parent; continue; }
+      const cur = q.rotate(parent, rest);
+      parent = W[BONE_INDEX[`${side}Hand${fg}${j + 1}`]] = q.mul(q.fromUnitVectors(v.norm(cur), v.norm(d)), parent);
+    }
+  }
+}
 export const BONE_INDEX = Object.fromEntries(BONES.map((b, i) => [b[0], i]));
 
 // A skeleton description: bones (name, parent), index, children, descendants.
@@ -186,11 +249,13 @@ export function restOffsets(m) {
     RightArm: [-m.shoulderHalf, 0.35 * t, 0], RightForeArm: [-m.upperArm, 0, 0], RightHand: [-m.foreArm, 0, 0],
     LeftUpLeg: [m.hipHalf, 0, 0], LeftLeg: [0, -m.thigh, 0], LeftFoot: [0, -m.shin, 0], LeftToeBase: [0, -m.ankle, m.foot * 0.5],
     RightUpLeg: [-m.hipHalf, 0, 0], RightLeg: [0, -m.thigh, 0], RightFoot: [0, -m.shin, 0], RightToeBase: [0, -m.ankle, m.foot * 0.5],
+    ...fingerOffsets(m).o,
   };
 }
 export const END_SITES = (m) => ({
   Head: [0, m.head, 0], LeftHand: [m.hand, 0, 0], RightHand: [-m.hand, 0, 0],
   LeftToeBase: [0, 0, m.foot * 0.25], RightToeBase: [0, 0, m.foot * 0.25],
+  ...fingerOffsets(m).e,
 });
 
 const X = [1, 0, 0], NX = [-1, 0, 0], Y = [0, 1, 0], NY = [0, -1, 0], Z = [0, 0, 1], NZ = [0, 0, -1];
@@ -277,6 +342,7 @@ export function solveFrame(P, opts = {}) {
       W[BONE_INDEX[side + 'UpLeg']] = thigh; W[BONE_INDEX[side + 'Leg']] = shin;
       W[BONE_INDEX[side + 'Foot']] = q.id(); W[BONE_INDEX[side + 'ToeBase']] = q.id();
     }
+    relaxedFingers(W);
     return W;
   }
   // legs (rest: straight down, knees bend so the shin goes backwards)
@@ -291,6 +357,7 @@ export function solveFrame(P, opts = {}) {
   const rf = q.mul(q.frame(v.sub(P[32], P[30]), v.sub(P[28], P[30])), restFoot);
   W[BONE_INDEX.LeftFoot] = lf; W[BONE_INDEX.LeftToeBase] = lf;
   W[BONE_INDEX.RightFoot] = rf; W[BONE_INDEX.RightToeBase] = rf;
+  relaxedFingers(W);
   return W;
 }
 
@@ -323,6 +390,13 @@ export function solveTake(take, opts = {}) {
   let prev = null;
   for (let f = 0; f < N; f++) {
     let W = solveFrame(frames[f], opts);
+    if (take.hands && take.hands.length >= (f + 1) * 126) {
+      for (const [side, o] of [['Left', 0], ['Right', 63]]) {
+        const P = [];
+        for (let i = 0; i < 21; i++) { const b = f * 126 + o + i * 3; P.push([take.hands[b], -take.hands[b + 1], -take.hands[b + 2]]); }
+        if (P.some((p) => p[0] || p[1] || p[2])) capturedFingers(W, P, side);
+      }
+    }
     if (prev) W = W.map((qq, i) => (v.dot(qq, prev[i]) + qq[3] * prev[i][3] < 0 ? qq.map((c) => -c) : qq));
     prev = W;
     world.push(W);
@@ -604,11 +678,28 @@ export function toBVH(take, opts = {}, solved = null) {
   return lines.join('\n') + '\n';
 }
 
+// hand landmarks (MediaPipe order, 21 per hand, origin at the wrist, MediaPipe axes) rebuilt from the finger joints,
+// so edited fingers reach Unity too. Per frame: left hand 21*3, then right hand 21*3.
+export function handsFromSkeleton(S) {
+  const N = S.world.length, out = new Float32Array(N * 126);
+  for (let f = 0; f < N; f++) {
+    const W = S.world[f], L = S.lens ? S.lens[f] : null, pos = fk(W, S.offsets, S.roots[f], L);
+    const tip = (n) => { const i = BONE_INDEX[n], e = S.ends[n]; return v.add(pos[i], q.rotate(W[i], L ? v.scale(e, L[i]) : e)); };
+    ['Left', 'Right'].forEach((side, h) => {
+      const wrist = pos[BONE_INDEX[side + 'Hand']];
+      const P = [wrist];
+      for (const fg of FINGERS) for (let j = 1; j <= 4; j++) P.push(j < 4 ? pos[BONE_INDEX[`${side}Hand${fg}${j}`]] : tip(`${side}Hand${fg}3`));
+      P.forEach((p, i) => { const d = v.sub(p, wrist), b = f * 126 + h * 63 + i * 3; out[b] = d[0]; out[b + 1] = -d[1]; out[b + 2] = -d[2]; });
+    });
+  }
+  return out;
+}
+
 // ---------- Gestus JSON (for the Unity importer) ----------
 export function toGestusJSON(take, meta = {}, solved = null) {
   const round = (a) => Array.from(a, (n) => Math.round(n * 10000) / 10000);
   // with a solved (floor-corrected) skeleton, export landmarks rebuilt from it so Unity gets the same result
-  if (solved && take.landmarks) take = { ...take, ...synthLandmarks(solved), frameCount: solved.world.length, hands: solved.hands || take.hands };
+  if (solved && take.landmarks) take = { ...take, ...synthLandmarks(solved), frameCount: solved.world.length, hands: solved.offsets?.LeftHandIndex1 ? handsFromSkeleton(solved) : (solved.hands || take.hands) };
   return JSON.stringify({
     format: 'gestus',
     version: 1,

@@ -1,13 +1,6 @@
 // Gestus – lightweight 3D skeleton viewer on a 2D canvas (no libraries).
-import { fk, q, v, skelOf } from './solver.js';
-import { HAND_LINKS, handPoints, makeHand } from './hands.js';
-// a relaxed hand in the skeleton's rest frame (T-pose, palm down, thumb forward), wrist at the origin
-const REST_HAND = {};
-for (const side of ['L', 'R']) {
-  const f = makeHand(side, [0.15, 0.22, 0.26, 0.3, 0.34]);
-  const P = []; for (let i = 0; i < 21; i++) P.push([f[i * 3], -f[i * 3 + 1], -f[i * 3 + 2]]);
-  REST_HAND[side] = P.map((p) => v.sub(p, P[0]));
-}
+import { fk, q, v, skelOf, isFinger } from './solver.js';
+import { HAND_LINKS, handPoints } from './hands.js';
 import { headMesh, headShape, planeTone, faceDetail, fillDetailed, SMOOTH_KIND, cornerNormal } from './face3d.js';
 const HEAD = headMesh();
 
@@ -254,13 +247,16 @@ export class Viewer {
 
     // segments: [from, to, colour name, owner bone index]
     const segs = [];
+    // fingers are real joints of the rig, shown (and pickable) when 'Show hands with fingers' is on
+    const hideFingers = !(this.showHands && sk.human);
+    const hidden = (name) => hideFingers && isFinger(name);
     sk.bones.forEach(([name, parent], i) => {
-      if (!parent) return;
+      if (!parent || hidden(name)) return;
       // shoulders go straight out from the base of the neck, like real shoulders
       const from = sk.human && (name === 'LeftArm' || name === 'RightArm') ? pos[I.Neck] : pos[I[parent]];
       segs.push([from, pos[i], name, I[parent]]);
     });
-    for (const name of Object.keys(S.ends)) if (I[name] !== undefined) segs.push([pos[I[name]], tipOf(name), name, I[name]]);
+    for (const name of Object.keys(S.ends)) if (I[name] !== undefined && !hidden(name)) segs.push([pos[I[name]], tipOf(name), name, I[name]]);
     if (sk.human) {
       // feet: draw the heel too, so the whole sole rests on the floor
       for (const side of ['Left', 'Right']) {
@@ -272,9 +268,9 @@ export class Viewer {
     }
     const proj = segs.map(([a, b, n, owner]) => [this._project(a), this._project(b), n, owner, a, b]);
     this._segs = proj.map(([pa, pb, , owner]) => ({ a: pa, b: pb, owner }));
-    this._joints = sk.bones.map(([name], i) => ({ id: name, w: pos[i], p: this._project(pos[i]) }));
+    this._joints = sk.bones.map(([name], i) => ({ id: name, w: pos[i], p: this._project(pos[i]) })).filter((j) => !hidden(j.id));
     for (const name of Object.keys(S.ends)) {
-      if (I[name] === undefined) continue;
+      if (I[name] === undefined || hidden(name)) continue;
       const w = tipOf(name);
       this._joints.push({ id: 'end:' + name, w, p: this._project(w) });
     }
@@ -293,8 +289,8 @@ export class Viewer {
         if (n === 'Prop') { if (owner === I.Prop && propItem) propItem.draw(); continue; }
         const col = n === 'Prop' ? '#d9d2c5' : COLORS[SIDE(n)];
         // squash & stretch: a stretched bone gets thinner, a squashed one thicker
-        const thick = L && owner >= 0 ? 1 / Math.sqrt(Math.max(0.2, L[owner])) : 1;
-        this._bone(a, b, col, thick, n === 'Prop');
+        const thick = (L && owner >= 0 ? 1 / Math.sqrt(Math.max(0.2, L[owner])) : 1) * (isFinger(n) ? 0.45 : 1);
+        this._bone(a, b, col, thick, n === 'Prop', isFinger(n));
       }
       if (!headDone) headItem.draw();
     }
@@ -306,7 +302,7 @@ export class Viewer {
       if (rigLook && !sel) {
         const name = j.id.startsWith('end:') ? j.id.slice(4) : j.id;
         const col = name === 'Prop' ? '#d9d2c5' : COLORS[SIDE(name)];
-        const r = (this.editable ? 6 : 4.5) * this.dpr;
+        const r = (isFinger(name) ? (this.editable ? 2.6 : 2) : (this.editable ? 6 : 4.5)) * this.dpr;
         ctx.fillStyle = 'rgba(14,33,36,0.55)'; ctx.strokeStyle = col; ctx.lineWidth = 1.4 * this.dpr;
         ctx.beginPath(); ctx.arc(s[0], s[1], r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.lineWidth = 1 * this.dpr; ctx.globalAlpha = 0.85;
@@ -315,29 +311,20 @@ export class Viewer {
         continue;
       }
       ctx.fillStyle = sel ? '#f2b84b' : '#0E2124';
-      ctx.beginPath(); ctx.arc(s[0], s[1], (sel ? 6.5 : this.editable ? 4.5 : 2.5) * this.dpr, 0, Math.PI * 2); ctx.fill();
+      const fz = isFinger(j.id.replace(/^end:/, '')) ? 0.5 : 1;
+      ctx.beginPath(); ctx.arc(s[0], s[1], (sel ? 6.5 : this.editable ? 4.5 : 2.5) * fz * this.dpr, 0, Math.PI * 2); ctx.fill();
       if (this.editable) { ctx.strokeStyle = sel ? '#ffffff' : 'rgba(239,232,220,0.7)'; ctx.lineWidth = (sel ? 2 : 1.2) * this.dpr; ctx.stroke(); }
       if (sel) { ctx.strokeStyle = 'rgba(242,184,75,0.55)'; ctx.lineWidth = 2 * this.dpr; ctx.beginPath(); ctx.arc(s[0], s[1], 12 * this.dpr, 0, Math.PI * 2); ctx.stroke(); }
-    }
-    if (this.showHands && sk.human) {
-      for (const [side, bone] of [['L', 'LeftHand'], ['R', 'RightHand']]) {
-        const at = pos[I[bone]];
-        if (at === undefined) continue;
-        if (S.hands) { const P = handPoints(S.hands, f, side); this._drawHand(P, v.sub(at, P[0]), COLORS[side], 2); continue; }
-        // no finger capture in this take: a relaxed hand that turns with the wrist
-        const R = W[I[bone]], P = REST_HAND[side].map((p) => q.rotate(R, p));
-        this._drawHand(P, at, COLORS[side], 2);
-      }
     }
   }
 
   // a bone drawn like in a 3D program's rig: a long pyramid from the parent joint, pointing at the child
-  _bone(a, b, col, thick = 1, thin = false) {
+  _bone(a, b, col, thick = 1, thin = false, small = false) {
     const { ctx } = this;
     const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
     if (len < 1) return;
     const ux = dx / len, uy = dy / len, px = -uy, py = ux;
-    const w = Math.max(3 * this.dpr, Math.min(12 * this.dpr, len * 0.18)) * thick * (thin ? 0.6 : 1);
+    const w = Math.max((small ? 1.2 : 3) * this.dpr, Math.min(12 * this.dpr, len * 0.18) * (small ? thick : 1)) * (small ? 1 : thick) * (thin ? 0.6 : 1);
     const m = [a[0] + ux * w * 1.2, a[1] + uy * w * 1.2]; // widest point just outside the joint ring
     ctx.beginPath();
     ctx.moveTo(a[0], a[1]);

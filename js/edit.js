@@ -236,6 +236,16 @@ const HUMAN_DRAG = {
   LeftToeBase: { rotate: 'LeftFoot' }, RightToeBase: { rotate: 'RightFoot' }, 'end:LeftToeBase': { rotate: 'LeftFoot' }, 'end:RightToeBase': { rotate: 'RightFoot' },
   Prop: { rotate: 'Prop' }, 'end:Prop': { rotate: 'Prop' },
 };
+// fingers: dragging a joint turns the bone that leads up to it (the knuckle turns the hand)
+for (const side of ['Left', 'Right']) {
+  for (const fg of ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky']) {
+    const b = (j) => `${side}Hand${fg}${j}`;
+    HUMAN_DRAG[b(1)] = { rotate: `${side}Hand` };
+    HUMAN_DRAG[b(2)] = { rotate: b(1) };
+    HUMAN_DRAG[b(3)] = { rotate: b(2) };
+    HUMAN_DRAG['end:' + b(3)] = { rotate: b(3) };
+  }
+}
 const HUMAN_RIG = {
   drag: HUMAN_DRAG,
   chains: { LA: { ...ARMS.L, hint: [0, 0, -1] }, RA: { ...ARMS.R, hint: [0, 0, -1] }, LL: { ...LEGS.L, hint: [0, 0, 1] }, RL: { ...LEGS.R, hint: [0, 0, 1] } },
