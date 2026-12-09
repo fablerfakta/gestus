@@ -327,19 +327,12 @@
         <summary data-t="takeSettings"></summary>
       <div class="tp-grid">
       <label class="check"><input id="showHands" type="checkbox"> <span data-t="showHands"></span></label>
-      <label id="faceDetailWrap"><span data-t="faceDetail"></span><select id="faceDetail"><option value="2" data-t="fdReal"></option><option value="5" data-t="fdLow"></option></select></label>
       <div id="refOpts" hidden>
         <label class="field"><span><span data-t="refOpacity"></span> <b id="refOpacityVal">60</b></span><input id="refOpacity" type="range" min="0" max="100" value="60"></label>
         <p class="muted small" data-t="rotoHint"></p>
       </div>
-      <label class="field"><span><span data-t="smoothing"></span> <b id="smoothVal">50</b></span>
-        <input id="smooth" type="range" min="0" max="100" value="50"></label>
-      <div class="row settings">
-        <label><span data-t="fps"></span>
-          <select id="fpsSel"><option>24</option><option selected>30</option><option>60</option></select>
-        </label>
-      </div>
       <label id="figWrap" class="field" hidden><select id="figSel"><option value="3d"></option></select></label>
+      <div class="row settings"><label id="faceDetailWrap"><span data-t="faceDetail"></span><select id="faceDetail"><option value="2" data-t="fdReal"></option><option value="5" data-t="fdLow"></option></select></label></div>
       <div class="row settings">
         <label id="styleWrap"><span data-t="figStyle"></span>
           <select id="styleSel"><option value="stick" data-t="styleStick"></option><option value="char" data-t="styleChar"></option></select>
@@ -358,6 +351,13 @@
           <select id="propHand"><option value="R" data-t="rightHand"></option><option value="L" data-t="leftHand"></option></select>
         </label>
       </div>
+      <div class="row settings">
+        <label><span data-t="fps"></span>
+          <select id="fpsSel"><option>24</option><option selected>30</option><option>60</option></select>
+        </label>
+      </div>
+      <label class="field"><span><span data-t="smoothing"></span> <b id="smoothVal">50</b></span>
+        <input id="smooth" type="range" min="0" max="100" value="50"></label>
       <div id="bodyOpts">
         <label class="check"><input id="rootXZ" type="checkbox" checked> <span data-t="rootXZ"></span></label>
         <label class="check"><input id="rootY" type="checkbox" checked> <span data-t="rootY"></span></label>

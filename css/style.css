@@ -579,3 +579,4 @@ body[data-sheet="settings"] #takePanel .tp-grid select { appearance: none; -webk
 #playBtn.tbtn { color: #4cc38a; }
 #stopBtn.tbtn { color: #e0605a; }
 #settingsBtn.tbtn { color: var(--amber, #f2b84b); }
+body[data-sheet="settings"] .tp-grid > label.field:has(#smooth) { grid-column: 1 / -1; }
