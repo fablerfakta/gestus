@@ -813,9 +813,11 @@ el.menuBtn.onclick = () => openMenu(true);
 // the start screen's steps open that guide in the menu
 function openGuide(id) {
   const p = document.getElementById(id), hb = document.querySelector(`#menu [data-open="${id}"]`);
-  document.querySelectorAll('#menu [data-open]').forEach((o) => { const q2 = document.getElementById(o.dataset.open); if (q2 && q2 !== p && q2.classList.contains('guide-text')) { q2.hidden = true; o.setAttribute('aria-expanded', 'false'); } });
+  // guides can sit inside another guide (AI animation and the glossary live under Animera): keep those parents open
+  const chain = []; for (let n = p; n; n = n.parentElement?.closest('.guide-text')) chain.push(n);
+  document.querySelectorAll('#menu [data-open]').forEach((o) => { const q2 = document.getElementById(o.dataset.open); if (q2 && !chain.includes(q2) && q2.classList.contains('guide-text')) { q2.hidden = true; o.setAttribute('aria-expanded', 'false'); } });
   $('#guideBody').open = true;
-  p.hidden = false; hb?.setAttribute('aria-expanded', 'true');
+  for (const n of chain) { n.hidden = false; document.querySelector(`#menu [data-open="${n.id}"]`)?.setAttribute('aria-expanded', 'true'); }
   openMenu(true);
   requestAnimationFrame(() => hb?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
 }
