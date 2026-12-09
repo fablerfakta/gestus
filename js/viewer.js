@@ -1,7 +1,8 @@
 // Gestus – lightweight 3D skeleton viewer on a 2D canvas (no libraries).
 import { fk, q, v, skelOf, isFinger } from './solver.js';
 import { HAND_LINKS, handPoints } from './hands.js';
-import { headMesh, headShape, planeTone, faceDetail, fillDetailed, SMOOTH_KIND, cornerNormal } from './face3d.js';
+import { headMesh, headShape, planeTone, faceDetail, fillDetailed, SMOOTH_KIND, cornerNormal, toneRGB, meshOf, meshSmooth } from './face3d.js';
+import { drawMeshHead, meshHeadReady, loadMeshHead } from './head3d.js';
 const HEAD = headMesh();
 
 const SIDE = (name) => (name.startsWith('Left') ? 'L' : name.startsWith('Right') ? 'R' : 'C');
@@ -443,6 +444,17 @@ export class Viewer {
     }
     const center = v.add(baseW, q.rotate(R, [0, 0.8 * sc, -0.05 * sc]));
     const eye = this.viewAxis(), light = v.norm([-0.65, 0.45, 0.62]);
+    // the planes-of-the-head model (with its own muscles), unless the simple head is chosen
+    if (meshOf()) {
+      loadMeshHead(meshOf());
+      if (meshHeadReady(meshOf())) {
+        const place = (p) => v.add(baseW, q.rotate(R, [p[0] * sc, (p[1] + 0.8) * sc, (p[2] - 0.05) * sc]));
+        return { z: this._project(center)[2] + 0.01, draw: () => {
+          drawMeshHead(meshOf(), ctx, face ? face.V : () => 0, face ? face.marks : null, face?.look || null, place, (p) => this._project(p),
+            (n, kind) => toneRGB(n, kind, light, 0.45), meshSmooth());
+        } };
+      }
+    }
     const faces = [], vN = {}, detail = faceDetail();
     for (const { ids, kind, side } of HEAD.polys) {
       const w = ids.map((n) => W[n]);

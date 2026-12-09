@@ -70,8 +70,8 @@
       <canvas id="faceView" class="view3d" hidden></canvas>
       <div id="transport" class="transport" hidden>
         <button id="playBtn" class="tbtn" type="button" aria-label="Play">▷</button>
-        <button id="stopBtn" class="tbtn" type="button" aria-label="Stop">□</button>
         <button id="pauseBtn" class="tbtn" type="button" aria-label="Pause"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="3" y="2.5" width="3.2" height="11" rx="0.8" fill="currentColor"/><rect x="9.8" y="2.5" width="3.2" height="11" rx="0.8" fill="currentColor"/></svg></button>
+        <button id="stopBtn" class="tbtn" type="button" aria-label="Stop">□</button>
         <button id="frameBack" class="tbtn step" type="button" data-t-aria="frameBack">◂</button>
         <button id="frameFwd" class="tbtn step" type="button" data-t-aria="frameFwd">▸</button>
         <span id="timeLabel" class="time"></span>
@@ -327,7 +327,7 @@
         <summary data-t="takeSettings"></summary>
       <div class="tp-grid">
       <label class="check"><input id="showHands" type="checkbox"> <span data-t="showHands"></span></label>
-      <label id="faceDetailWrap"><span data-t="faceDetail"></span><select id="faceDetail"><option value="0" data-t="fdLow"></option><option value="1" data-t="fdMid"></option><option value="2" data-t="fdHigh"></option><option value="3" data-t="fdSmooth"></option></select></label>
+      <label id="faceDetailWrap"><span data-t="faceDetail"></span><select id="faceDetail"><option value="2" data-t="fdReal"></option><option value="4" data-t="fdRealFlat"></option><option value="1" data-t="fdPlanes"></option><option value="0" data-t="fdLow"></option></select></label>
       <div id="refOpts" hidden>
         <label class="field"><span><span data-t="refOpacity"></span> <b id="refOpacityVal">60</b></span><input id="refOpacity" type="range" min="0" max="100" value="60"></label>
         <p class="muted small" data-t="rotoHint"></p>

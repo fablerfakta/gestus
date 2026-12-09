@@ -999,6 +999,7 @@ document.addEventListener('toggle', (e) => { if (document.body.dataset.sheet && 
   sel.value = String(faceDetail());
   sel.onchange = () => { setFaceDetail(+sel.value); viewer.draw(); refresh(); };
 }
+addEventListener('gestus-head-ready', () => { viewer.draw(); refresh(); });
 // hands with fingers on the rig (a general setting, kept between visits)
 {
   const cb = $('#showHands');

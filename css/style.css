@@ -574,3 +574,7 @@ body[data-sheet="side"] #takePanel { padding: 14px; font-size: 1rem; }
 body[data-sheet="settings"] .tp-grid select { padding: 0 18px 0 6px !important; background-position: right 4px center; text-overflow: clip; }
 body[data-sheet="settings"] #takePanel .tp-grid select { font-size: 0.76rem !important; padding: 0 16px 0 6px !important; }
 body[data-sheet="settings"] #takePanel .tp-grid select { appearance: none; -webkit-appearance: none; padding: 0 18px 0 8px !important; background: var(--bg, #0f1d20) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23cfd6dc' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 6px center / 9px 6px; }
+
+/* transport: play green, pause amber, stop red */
+#playBtn.tbtn { color: #4cc38a; }
+#stopBtn.tbtn { color: #e0605a; }

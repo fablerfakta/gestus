@@ -1,3 +1,4 @@
+import { drawMeshHead, meshHeadReady, loadMeshHead } from './head3d.js';
 // Gestus – planar head (like a sculptor's planes-of-the-head study) driven by the 51 ARKit face values.
 // Flat-shaded polygons on a 2D canvas: x = the character's left (viewer's right), y = up, z = towards the viewer.
 
@@ -130,6 +131,12 @@ const LIGHT = norm([-0.65, 0.45, 0.62]);
 // warm skin tone between amber and terracotta
 const LIT = [228, 172, 122], DARK = [84, 44, 26];
 function tone(n, kind) { return toneWith(n, kind, LIGHT); }
+// the same skin colours as numbers 0..255 (for the model head)
+export function toneRGB(n, kind, L = LIGHT, lift = 0) {
+  let d = Math.max(0, dot(n, L)); d = lift + (1 - lift) * d;
+  if (kind === 'eyeball') return [0, 1, 2].map((i) => DARK[i] + (LIT[i] + 30 - DARK[i]) * (0.55 + 0.45 * d));
+  return [0, 1, 2].map((i) => DARK[i] + (LIT[i] - DARK[i]) * d);
+}
 function toneWith(n, kind, L, lift = 0, flat = true) {
   let d = Math.max(0, dot(n, L));
   if (flat) d = Math.round(d * 4) / 4;
@@ -143,11 +150,13 @@ function toneWith(n, kind, L, lift = 0, flat = true) {
 
 
 // ---------- face detail: low poly (the planes) … smooth ----------
-// 0 = low poly, 1 = medium, 2 = high, 3 = smooth. Kept between visits.
-let DETAIL = 0;
-try { DETAIL = +(localStorage.getItem('gestus.faceDetail') || 0) || 0; } catch {}
+// 0 = the simple low-poly head, 1 = the planes-of-the-head model, 2 = the realistic head (smooth), 4 = the realistic head with flat facets. Kept between visits.
+export const meshOf = (d = DETAIL) => (d === 1 ? 'planes' : d === 2 || d === 4 ? 'real' : null);
+export const meshSmooth = (d = DETAIL) => d === 2;
+let DETAIL = 2;
+try { const v = localStorage.getItem('gestus.faceDetail'); if (v !== null && ['0', '1', '2', '4'].includes(v)) DETAIL = +v; } catch {}
 export const faceDetail = () => DETAIL;
-export function setFaceDetail(n) { DETAIL = Math.max(0, Math.min(3, n | 0)); try { localStorage.setItem('gestus.faceDetail', String(DETAIL)); } catch {} }
+export function setFaceDetail(n) { DETAIL = [0, 1, 2, 4].includes(n | 0) ? n | 0 : 2; try { localStorage.setItem('gestus.faceDetail', String(DETAIL)); } catch {} }
 const SUB = [0, 2, 3, 5];
 // how much the corners take the neighbours' normals (0 = flat planes, 1 = fully smooth)
 const BLEND = [0, 0.4, 0.7, 1];
@@ -182,6 +191,17 @@ export function fillDetailed(ctx, pts, vn, toScreen, tone, level = DETAIL) {
 
 // draw the head for one frame. V(name) -> value, angles in degrees
 export function drawPlanarHead(ctx, W, H, V, yawDeg, pitchDeg, rollDeg, look, marks = null) {
+  if (meshOf()) {
+    loadMeshHead(meshOf());
+    if (meshHeadReady(meshOf())) {
+      const yaw = yawDeg * Math.PI / 180, pitch = pitchDeg * Math.PI / 180, roll = rollDeg * Math.PI / 180;
+      const s = Math.min(W / 3.1, H / 4.8), cx = W / 2, cy = H * 0.42;
+      const ok = drawMeshHead(meshOf(), ctx, V, marks, look, (p) => euler(p, yaw, pitch, roll),
+        (p) => { const f = 1 / (1 - p[2] * 0.09); return [cx + p[0] * s * f, cy - p[1] * s * f, p[2]]; },
+        (n, kind) => toneRGB(n, kind), meshSmooth());
+      if (ok) return;
+    }
+  }
   const P = shape(V, marks);
   const yaw = yawDeg * Math.PI / 180, pitch = pitchDeg * Math.PI / 180, roll = rollDeg * Math.PI / 180;
   // a little smaller and lower, so the buttons along the top of the picture never cover the head
