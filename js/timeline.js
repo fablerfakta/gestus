@@ -25,7 +25,7 @@ export class Timeline {
   _oRaw(x) { const pad = this._pad(), n = Math.max(1, (this.data?.count || 1) - 1); return Math.round(((x - pad) / (this.c.width - pad * 2)) * n); }
   _o(x) { return Math.min(Math.max(1, (this.data?.count || 1) - 1), Math.max(0, this._oRaw(x))); }
   // a slim timeline: seconds along the top, keys and joint keys on one line, locks along the bottom edge
-  _rows() { const d = this.dpr || 1, H = this.c.height; return { ruler: 8 * d, key: H - 9 * d, mid: H - 9 * d, lock: H - 1.5 * d }; }
+  _rows() { const d = this.dpr || 1, H = this.c.height, top = 10 * d; return { ruler: top, key: (top + H) / 2, mid: (top + H) / 2, lock: H - 1.5 * d }; }
   // canvas pixel -> CSS pixel relative to the canvas (for placing the menu)
   css(x, y) { return [x / (this.dpr || 1), y / (this.dpr || 1)]; }
 
@@ -92,23 +92,22 @@ export class Timeline {
     const D = this.data, R = this._rows();
     ctx.fillStyle = 'rgba(9,24,27,0.82)';
     ctx.fillRect(0, 0, W, H);
-    // seconds ruler
+    // seconds: each second is its own coloured band, with the number in a field of its own just above it
+    const top = R.ruler;
+    ctx.fillStyle = 'rgba(14,33,36,0.95)';
+    ctx.fillRect(0, 0, W, top);
     if (D.fps) {
-      const secs = (D.count - 1) / D.fps, pxPerSec = (this._x(D.fps) - this._x(0));
-      const major = pxPerSec > 34 * d ? 1 : pxPerSec > 14 * d ? 2 : pxPerSec > 6 * d ? 5 : 10;
-      ctx.font = `600 ${8 * d}px system-ui, sans-serif`; ctx.textBaseline = 'top';
-      for (let sx = 0; sx <= secs + 1e-6; sx += major / 2) {
-        const x = this._x(sx * D.fps), isMajor = Math.abs(sx / major - Math.round(sx / major)) < 1e-6;
-        ctx.fillStyle = isMajor ? COL.text : COL.dim;
-        ctx.fillRect(x, 0, 1 * d, isMajor ? 5 * d : 3 * d);
-        if (isMajor) ctx.fillText(`${Math.round(sx)} s`, x + 2.5 * d, 0);
+      const secs = (D.count - 1) / D.fps;
+      ctx.font = `600 ${8 * d}px system-ui, sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+      const every = (this._x(D.fps) - this._x(0)) > 22 * d ? 1 : (this._x(D.fps) - this._x(0)) > 10 * d ? 2 : 5;
+      for (let i = 0; i < Math.ceil(secs - 1e-6); i++) {
+        const x0 = this._x(i * D.fps), x1 = this._x(Math.min(D.count - 1, (i + 1) * D.fps));
+        ctx.fillStyle = i % 2 ? 'rgba(95,195,214,0.3)' : 'rgba(95,195,214,0.12)';
+        ctx.fillRect(x0, top, x1 - x0, H - top);
+        if (i % every === 0) { ctx.fillStyle = COL.text; ctx.fillText(`${i} s`, (x0 + x1) / 2, top / 2 + 0.5 * d); }
       }
-      // single frames when there is room
-      if (pxPerSec / D.fps > 5 * d) { ctx.fillStyle = COL.dim; for (let o = 0; o < D.count; o++) ctx.fillRect(this._x(o), 0, 1, 2.5 * d); }
+      ctx.textAlign = 'start';
     }
-    // track
-    ctx.fillStyle = COL.line;
-    ctx.fillRect(this._x(0), R.mid - 1 * d, this._x(D.count - 1) - this._x(0), 2 * d);
     // holds (two keys on the same source frame)
     ctx.fillStyle = 'rgba(242,184,75,0.25)';
     for (let i = 0; i < D.keys.length - 1; i++) if (D.keys[i].hold) {
@@ -139,6 +138,6 @@ export class Timeline {
     });
     // playhead
     const px = this._x(Math.min(this.frame, D.count - 1));
-    ctx.fillStyle = COL.cream; ctx.fillRect(px - 1 * d, 4 * d, 2 * d, H - 4 * d);
+    ctx.fillStyle = COL.cream; ctx.fillRect(px - 1 * d, R.ruler, 2 * d, H - R.ruler);
   }
 }

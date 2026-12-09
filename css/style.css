@@ -449,3 +449,5 @@ body[data-sheet="save"] #takePanel > .tp-del { display: block !important; }
 body[data-sheet="export"] #takePanel > .tp-export { display: flex !important; flex-wrap: wrap; }
 #editPanel .anim-modes, #animSec > summary { display: none !important; }
 .tp-settings > summary { font-weight: 700; margin: 6px 0 10px; cursor: pointer; }
+.timeline { height: 30px; }
+.stage .timeline { bottom: 50px; }
