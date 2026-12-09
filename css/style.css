@@ -451,3 +451,6 @@ body[data-sheet="export"] #takePanel > .tp-export { display: flex !important; fl
 .tp-settings > summary { font-weight: 700; margin: 6px 0 10px; cursor: pointer; }
 .timeline { height: 30px; }
 .stage .timeline { bottom: 50px; }
+/* three buttons on top: Body mode, Face mode, Camera */
+.modes { grid-template-columns: repeat(3, 1fr); }
+.modes .mode[hidden] { display: none !important; }
