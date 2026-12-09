@@ -281,19 +281,29 @@ export class Viewer {
         // the head itself is drawn as a head shape (in depth order)
         if (!headDone && (a[2] + b[2]) / 2 > headItem.z) { headItem.draw(); headDone = true; }
         if (headItem && n === 'Head' && owner === I.Head) continue;
-        const hi = false; // the selected joint is marked, not the limb
-        ctx.strokeStyle = hi ? '#ffffff' : n === 'Prop' ? '#d9d2c5' : COLORS[SIDE(n)];
+        const col = n === 'Prop' ? '#d9d2c5' : COLORS[SIDE(n)];
         // squash & stretch: a stretched bone gets thinner, a squashed one thicker
         const thick = L && owner >= 0 ? 1 / Math.sqrt(Math.max(0.2, L[owner])) : 1;
-        ctx.lineWidth = (n === 'Prop' ? 3.5 : hi ? 8 : 5) * thick * this.dpr;
-        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        this._bone(a, b, col, thick, n === 'Prop');
       }
       if (!headDone) headItem.draw();
     }
-    // joints: the selected one gets a clear ring
+    // joints: rig-style rings with a cross (like joints in Maya); the selected one is filled amber
+    const rigLook = this.style !== 'detailed';
     for (const j of this._joints) {
       const s = j.p, sel = this.editable && j.id === this.highlightId;
       if (!this.editable && j.id.startsWith('end:')) continue;
+      if (rigLook && !sel) {
+        const name = j.id.startsWith('end:') ? j.id.slice(4) : j.id;
+        const col = name === 'Prop' ? '#d9d2c5' : COLORS[SIDE(name)];
+        const r = (this.editable ? 6 : 4.5) * this.dpr;
+        ctx.fillStyle = 'rgba(14,33,36,0.55)'; ctx.strokeStyle = col; ctx.lineWidth = 1.4 * this.dpr;
+        ctx.beginPath(); ctx.arc(s[0], s[1], r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.lineWidth = 1 * this.dpr; ctx.globalAlpha = 0.85;
+        ctx.beginPath(); ctx.moveTo(s[0] - r, s[1]); ctx.lineTo(s[0] + r, s[1]); ctx.moveTo(s[0], s[1] - r); ctx.lineTo(s[0], s[1] + r); ctx.stroke();
+        ctx.globalAlpha = 1;
+        continue;
+      }
       ctx.fillStyle = sel ? '#f2b84b' : '#0E2124';
       ctx.beginPath(); ctx.arc(s[0], s[1], (sel ? 6.5 : this.editable ? 4.5 : 2.5) * this.dpr, 0, Math.PI * 2); ctx.fill();
       if (this.editable) { ctx.strokeStyle = sel ? '#ffffff' : 'rgba(239,232,220,0.7)'; ctx.lineWidth = (sel ? 2 : 1.2) * this.dpr; ctx.stroke(); }
@@ -306,6 +316,27 @@ export class Viewer {
         this._drawHand(P, v.sub(at, P[0]), COLORS[side], this.style === 'detailed' ? 3 : 1.6);
       }
     }
+  }
+
+  // a bone drawn like in a 3D program's rig: a long pyramid from the parent joint, pointing at the child
+  _bone(a, b, col, thick = 1, thin = false) {
+    const { ctx } = this;
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+    if (len < 1) return;
+    const ux = dx / len, uy = dy / len, px = -uy, py = ux;
+    const w = Math.max(3 * this.dpr, Math.min(12 * this.dpr, len * 0.18)) * thick * (thin ? 0.6 : 1);
+    const m = [a[0] + ux * w * 1.2, a[1] + uy * w * 1.2]; // widest point just outside the joint ring
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(m[0] + px * w, m[1] + py * w);
+    ctx.lineTo(b[0], b[1]);
+    ctx.lineTo(m[0] - px * w, m[1] - py * w);
+    ctx.closePath();
+    ctx.fillStyle = col; ctx.globalAlpha = 0.28; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = col; ctx.lineWidth = 1.5 * this.dpr; ctx.stroke();
+    // the centre line, so the bone still reads clearly when it points at the camera
+    ctx.globalAlpha = 0.6; ctx.lineWidth = 1 * this.dpr;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.globalAlpha = 1;
   }
 
   _drawChar() {
