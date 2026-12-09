@@ -1784,8 +1784,75 @@ for (const sl of [el.px, el.py, el.pz]) {
 // pick and drag joints directly in the 3D view
 viewer.onPick = (i) => { selectJoint(skelOf(state.base).bones[i][0]); refresh(); };
 // grab a joint and move it (IK): the limb bends, the joint goes where you drag
-viewer.onPickJoint = (id) => { selectJoint(id); refresh(); };
-viewer.onJointDragStart = (id) => { stopPlayback(); pushUndo(); selectJoint(id); };
+viewer.onPickJoint = (id) => {
+  if (state.group && !state.group.done) { toggleGroupJoint(id); return; }
+  if (state.group && state.group.ids.includes(id)) { showGroup(); return; }
+  if (state.group) clearGroup();
+  selectJoint(id); refresh();
+};
+// ---------- joint groups: double-tap a joint, tap more joints; the group turns from its innermost joint ----------
+const depthOf = (id) => {
+  const sk = skelOf(state.base); let n = id.startsWith('end:') ? 1 : 0, b = id.replace(/^end:/, '');
+  while (b && sk.index[b] !== undefined) { n++; b = sk.bones[sk.index[b]][1]; }
+  return n;
+};
+const innermostOf = (ids) => ids.slice().sort((a, b) => depthOf(a) - depthOf(b))[0];
+function showGroup() {
+  const g = state.group, row = $('#groupRow');
+  viewer.groupIds = g ? new Set(g.ids) : null;
+  row.hidden = !g;
+  if (g) {
+    const inner = innermostOf(g.ids);
+    selectJoint(inner);
+    $('#groupInfo').textContent = (g.name ? g.name + ' · ' : '') + t('groupOf').replace('{n}', g.ids.length).replace('{j}', jointLabel(inner));
+  }
+  fillGroupChips();
+  refresh();
+}
+function toggleGroupJoint(id) {
+  const g = state.group; const i = g.ids.indexOf(id);
+  g.last = { id, ids: g.ids.slice(), t: performance.now() };
+  if (i >= 0) { if (g.ids.length > 1) g.ids.splice(i, 1); } else g.ids.push(id);
+  g.name = '';
+  showGroup();
+}
+function clearGroup() { state.group = null; viewer.groupIds = null; $('#groupRow').hidden = true; fillGroupChips(); }
+viewer.onDoubleJoint = (id) => {
+  if (state.group && !state.group.done) {
+    // second double-tap: the group is ready (the first tap of it toggled the joint; take that back)
+    const g = state.group;
+    if (g.last && g.last.id === id && performance.now() - g.last.t < 600) g.ids = g.last.ids;
+    g.done = true; showGroup(); return;
+  }
+  state.group = { ids: [id], name: '', done: false };
+  toast(t('groupStart'));
+  showGroup();
+};
+const savedGroups = () => { try { return JSON.parse(localStorage.getItem('gestus.groups') || '[]'); } catch { return []; } };
+const storeGroups = (list) => { try { localStorage.setItem('gestus.groups', JSON.stringify(list)); } catch {} };
+$('#groupSave').onclick = () => {
+  const g = state.group; if (!g) return;
+  const name = (prompt(t('groupName'), g.name || '') || '').trim(); if (!name) return;
+  const list = savedGroups().filter((x) => x.name !== name); list.push({ name, ids: g.ids.slice() }); storeGroups(list);
+  g.name = name; g.done = true; toast(t('groupSaved')); showGroup();
+};
+function fillGroupChips() {
+  const box = $('#groupChips'); if (!box) return;
+  box.innerHTML = '';
+  const list = savedGroups();
+  if (!list.length) { const p = document.createElement('span'); p.className = 'muted small'; p.textContent = t('groupNone'); box.appendChild(p); return; }
+  for (const gr of list) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'group-chip' + (state.group?.name === gr.name ? ' on' : '');
+    b.append(gr.name);
+    const x = document.createElement('i'); x.textContent = '✕'; x.setAttribute('aria-label', 'delete');
+    x.onclick = (ev) => { ev.stopPropagation(); storeGroups(savedGroups().filter((y) => y.name !== gr.name)); if (state.group?.name === gr.name) clearGroup(); fillGroupChips(); };
+    b.appendChild(x);
+    b.onclick = () => { state.group = { ids: gr.ids.slice(), name: gr.name, done: true }; showGroup(); };
+    box.appendChild(b);
+  }
+}
+fillGroupChips();
+viewer.onJointDragStart = (id) => { stopPlayback(); pushUndo(); if (!(state.group && state.group.ids.includes(id))) { if (state.group) clearGroup(); selectJoint(id); } };
 viewer.onDragJoint = (id, cur, target) => {
   const c = state.current, E = state.edited; if (!c?.edits || !E?.world) return;
   const o = curFrame();
@@ -1802,7 +1869,12 @@ viewer.onDragJoint = (id, cur, target) => {
     target = [ce[0] + target[0] - cur[0], ce[1] + target[1] - cur[1], ce[2]];
     cur = ce;
   }
-  if (state.stretch) ED.stretchJoint(state.base, E, c.edits, o, curSource(), id, cur, target, +el.falloff.value);
+  if (state.group && state.group.ids.includes(id)) {
+    // a joint group turns as one, from its innermost joint
+    const inner = innermostOf(state.group.ids), bone = jointBone(inner);
+    if (id !== inner) ED.rotateBoneToward(state.base, E, c.edits, o, curSource(), bone, cur, target, +el.falloff.value);
+    else ED.dragJoint(state.base, E, c.edits, o, curSource(), id, cur, target, +el.falloff.value);
+  } else if (state.stretch) ED.stretchJoint(state.base, E, c.edits, o, curSource(), id, cur, target, +el.falloff.value);
   else ED.dragJoint(state.base, E, c.edits, o, curSource(), id, cur, target, +el.falloff.value);
   refresh();
 };
@@ -1825,7 +1897,7 @@ el.lenSl.addEventListener('input', () => {
 });
 el.lenSl.addEventListener('change', () => { sliderUndo = false; persist(); });
 viewer.onDragEnd = () => persist();
-el.delPoseKeyBtn.onclick = () => { selectJoint(''); refresh(); };
+el.delPoseKeyBtn.onclick = () => { clearGroup(); selectJoint(''); refresh(); };
 const jumpPoseKey = (dir) => {
   const c = state.current; if (!c?.edits) return;
   const e = c.edits, here = curFrame();

@@ -361,6 +361,17 @@ export function stretchJoint(S, E, e, o, s, id, jointPos, target, falloff) {
   return bone;
 }
 
+// Turn bone `bone` about its own joint so the point `jointPos` (anywhere below it) moves towards `target` (joint groups).
+export function rotateBoneToward(S, E, e, o, s, bone, jointPos, target, falloff) {
+  const sk = skelOf(S), I = sk.index;
+  if (I[bone] === undefined) return;
+  const W = E.world[o].slice(), pos = fk(W, S.offsets, E.roots[o], E.lens ? E.lens[o] : null, sk);
+  const base = pos[I[bone]], a = v.sub(jointPos, base), b = v.sub(target, base);
+  if (v.len(a) < 1e-5 || v.len(b) < 1e-5) return;
+  rotateSubtree(sk, W, bone, q.fromUnitVectors(v.norm(a), v.norm(b)));
+  keysFromWorld(S, e, s, W, [bone], falloff);
+}
+
 // Move joint `id` to world point `target` on frame o (source frame s). Changes e (keys) in place.
 export function dragJoint(S, E, e, o, s, id, jointPos, target, falloff) {
   const sk = skelOf(S), rig = rigOf(sk), I = sk.index;

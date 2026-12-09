@@ -122,6 +122,10 @@
         <button id="nextPoseKey" class="ghost small" type="button" data-t-aria="nextKey">▶</button>
         <button id="delPoseKeyBtn" class="ghost small dock-close" type="button" data-t-aria="closeJoint">✕</button>
       </div>
+      <div id="groupRow" class="row tight group-row" hidden>
+        <span id="groupInfo" class="muted small"></span>
+        <button id="groupSave" class="ghost small" type="button" data-t="groupSave"></button>
+      </div>
       <div id="posSliders" class="sliders" hidden>
         <label><span data-t="moveX"></span><input id="px" type="range" min="-300" max="300" value="0"><b id="pxVal">0</b></label>
         <label><span data-t="moveY"></span><input id="py" type="range" min="-150" max="150" value="0"><b id="pyVal">0</b></label>
@@ -227,6 +231,10 @@
           <button id="openGloss" class="linkish" type="button" data-t="openGloss"></button>
         </div>
         <div id="handsPane">
+        <div id="groupsBox" class="groups-box">
+          <span class="muted small" data-t="jointGroups"></span>
+          <div id="groupChips" class="group-chips"></div>
+        </div>
         <details open>
           <summary data-t="keyPositions"></summary>
           <p class="muted small" data-t="timingHint"></p>

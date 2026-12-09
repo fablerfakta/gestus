@@ -119,7 +119,16 @@ export class Viewer {
     });
     const up = (e) => {
       if (bone) {
-        if (bone.joint) { if (bone.moved) this.onDragEnd?.(); else this.onPickJoint?.(bone.joint); }
+        if (bone.joint) {
+          if (bone.moved) this.onDragEnd?.();
+          else {
+            // two taps on the same joint within a moment: joint group
+            const now = performance.now(), dbl = this._lastTap && this._lastTap.id === bone.joint && now - this._lastTap.t < 380;
+            this._lastTap = dbl ? null : { id: bone.joint, t: now };
+            this._jointTapAt = now;
+            if (dbl && this.onDoubleJoint) this.onDoubleJoint(bone.joint); else this.onPickJoint?.(bone.joint);
+          }
+        }
         else if (bone.seg !== undefined && !bone.moved) this.onPick?.(bone.seg);
         bone = null;
       }
@@ -129,7 +138,7 @@ export class Viewer {
     this.c.addEventListener('pointercancel', up);
     this.c.addEventListener('contextmenu', (e) => e.preventDefault());
     this.c.addEventListener('wheel', (e) => { e.preventDefault(); if (this.lockToVideo && this.onViewTransform) { this.onViewTransform({ k: Math.exp(-e.deltaY * 0.001), cx: e.clientX, cy: e.clientY }); return; } this.zoom = Math.max(0.4, Math.min(6, this.zoom * Math.exp(-e.deltaY * 0.001))); this.draw(); }, { passive: false });
-    this.c.addEventListener('dblclick', () => this.resetView());
+    this.c.addEventListener('dblclick', () => { if (performance.now() - (this._jointTapAt || 0) < 600) return; this.resetView(); });
   }
 
   // Line the view up with a video shown behind it: world point p lands on canvas pixel (sx, sy)
@@ -298,7 +307,7 @@ export class Viewer {
     // joints: rig-style rings with a cross (like joints in Maya); the selected one is filled amber
     const rigLook = this.style !== 'detailed';
     for (const j of this._joints) {
-      const s = j.p, sel = this.editable && j.id === this.highlightId;
+      const s = j.p, sel = this.editable && (j.id === this.highlightId || (this.groupIds && this.groupIds.has(j.id)));
       if (!this.editable && j.id.startsWith('end:')) continue;
       if (rigLook && !sel) {
         const name = j.id.startsWith('end:') ? j.id.slice(4) : j.id;

@@ -71,7 +71,8 @@ function deform(m, V, marks, look) {
     return [(a[0] - b[0]) * f, (a[1] - b[1]) * f, (a[2] - b[2]) * f];
   });
   const out = new Float32Array(m.nv * 3);
-  const lk = { 3: look ? look('Left') : [0, 0], 4: look ? look('Right') : [0, 0] };
+  const lL = look ? look('Left') : [0, 0], lR = look ? look('Right') : [0, 0];
+  const lk = { 3: lL, 4: lR, 6: lL, 7: lR };
   for (let i = 0; i < m.nv; i++) {
     let x = m.P[i * 3], y = m.P[i * 3 + 1], z = m.P[i * 3 + 2];
     for (let j = 0; j < 6; j++) {
@@ -139,8 +140,9 @@ export function drawMeshHead(name, ctx, V, marks, look, place, project, tone, sm
   }
   const colorOf = (i, n) => {
     const fl = m.flag[i];
-    if (fl === 2) return [14, 14, 26];
-    if (fl >= 3) return [12, 18, 40];
+    if (fl === 2) return [96, 52, 50]; // inside of the mouth: a soft dark red, not black
+    if (fl === 3 || fl === 4) return [128, 134, 138]; // grey iris
+    if (fl >= 6) return [16, 16, 20]; // pupil
     const kind = m.region[i] === 5 ? 'eyeball' : null;
     let c = tone(n, kind);
     if (fl === 1) c = c.map((v, k) => v * LIP[k]);

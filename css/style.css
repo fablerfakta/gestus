@@ -580,3 +580,11 @@ body[data-sheet="settings"] #takePanel .tp-grid select { appearance: none; -webk
 #stopBtn.tbtn { color: #e0605a; }
 #settingsBtn.tbtn { color: var(--amber, #f2b84b); }
 body[data-sheet="settings"] .tp-grid > label.field:has(#smooth) { grid-column: 1 / -1; }
+
+/* joint groups */
+.group-row { align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 6px; }
+.groups-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 2px 0 6px; }
+.group-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.group-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg, #efe8dc); font-size: 0.82rem; min-height: 28px; }
+.group-chip.on { border-color: var(--amber, #f2b84b); color: var(--amber, #f2b84b); }
+.group-chip i { font-style: normal; opacity: 0.6; padding: 0 6px; }
