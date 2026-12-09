@@ -104,7 +104,8 @@ export class Timeline {
         const x0 = this._x(i * D.fps), x1 = this._x(Math.min(D.count - 1, (i + 1) * D.fps));
         ctx.fillStyle = i % 2 ? 'rgba(95,195,214,0.3)' : 'rgba(95,195,214,0.12)';
         ctx.fillRect(x0, top, x1 - x0, H - top);
-        if (i % every === 0) { ctx.fillStyle = COL.text; ctx.fillText(`${i} s`, (x0 + x1) / 2, top / 2 + 0.5 * d); }
+        // the number stands where its second begins (on the border between two bands)
+        if (i % every === 0) { ctx.fillStyle = COL.text; ctx.textAlign = 'left'; ctx.fillText(`${i} s`, x0 + 1.5 * d, top / 2 + 0.5 * d); }
       }
       ctx.textAlign = 'start';
     }
