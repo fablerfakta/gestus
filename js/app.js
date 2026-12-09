@@ -97,8 +97,9 @@ function show(mode) { // 'intro' | 'cam' | 'view'
   el.timelineCv.hidden = mode !== 'view';
   el.stage.classList.toggle('editing', mode === 'view');
   const k = state.current?.kind;
-  el.jointDock.hidden = !(mode === 'view' && (k === 'body' || k === 'upper'));
-  el.pickHint.hidden = el.jointDock.hidden;
+  state.dockAllowed = mode === 'view' && (k === 'body' || k === 'upper');
+  el.pickHint.hidden = !state.dockAllowed;
+  el.jointDock.hidden = !(state.dockAllowed && el.boneSel.value);
   if (!el.jointDock.hidden && typeof syncJointSliders === 'function') syncJointSliders();
   viewer.centerY = mode === 'view' ? 0.42 : 0.55;
   if (mode === 'view') requestAnimationFrame(() => timeline.resize());
@@ -1044,9 +1045,11 @@ const stretchBone = (id) => {
   const p = sk.bones[sk.index[id]]?.[1];
   return !p || p === sk.root ? null : p;
 };
+// the joint panel is only there while a joint is chosen; ✕ closes it
 function selectJoint(id) {
   state.jointId = id || '';
   el.boneSel.value = id ? jointBone(id) : '';
+  el.jointDock.hidden = !(state.dockAllowed && el.boneSel.value);
 }
 function fillBones() {
   const cur = el.boneSel.value;
@@ -1157,7 +1160,7 @@ function syncJointSliders() {
     el.px.value = Math.round(r[0] * 100); el.py.value = Math.round(r[1] * 100); el.pz.value = Math.round(r[2] * 100);
     el.pxVal.textContent = el.px.value; el.pyVal.textContent = el.py.value; el.pzVal.textContent = el.pz.value;
   }
-  if (!bone) { [el.rx, el.ry, el.rz].forEach((sl) => { sl.value = 0; }); el.rxVal.textContent = el.ryVal.textContent = el.rzVal.textContent = '0'; el.delPoseKeyBtn.disabled = true; return; }
+  if (!bone) { [el.rx, el.ry, el.rz].forEach((sl) => { sl.value = 0; }); el.rxVal.textContent = el.ryVal.textContent = el.rzVal.textContent = '0'; return; }
   const lq = ED.layerAt(c.edits, bone, s);
   const eu = lq ? ED.quatToEulerYXZ(lq) : [0, 0, 0];
   const key = ED.poseKeyAt(c.edits, bone, s);
@@ -1165,7 +1168,6 @@ function syncJointSliders() {
   el.rxVal.textContent = el.rx.value; el.ryVal.textContent = el.ry.value; el.rzVal.textContent = el.rz.value;
   if (key) el.falloff.value = key.falloff;
   el.falloffVal.textContent = el.falloff.value;
-  el.delPoseKeyBtn.disabled = !key;
 }
 let sliderUndo = false;
 for (const sl of [el.rx, el.ry, el.rz, el.falloff]) {
@@ -1669,7 +1671,7 @@ el.lenSl.addEventListener('input', () => {
 });
 el.lenSl.addEventListener('change', () => { sliderUndo = false; persist(); });
 viewer.onDragEnd = () => persist();
-el.delPoseKeyBtn.onclick = () => edit((e) => { ED.deletePoseKey(e, el.boneSel.value, curSource()); if (el.boneSel.value === 'Hips') ED.deleteRootKey(e, curSource()); });
+el.delPoseKeyBtn.onclick = () => { selectJoint(''); refresh(); };
 const jumpPoseKey = (dir) => {
   const c = state.current; if (!c?.edits) return;
   const e = c.edits, here = curFrame();
