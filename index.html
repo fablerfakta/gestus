@@ -80,10 +80,19 @@
         <button id="undoBtn" class="tbtn" type="button" data-t-aria="undo">↶</button>
         <button id="refBtn" class="tbtn" type="button" data-t-aria="refVideo" hidden>🎞</button>
         <button id="lockViewBtn" class="tbtn" type="button" data-t-aria="lockView" hidden>🔗</button>
-        <button id="pointsBtn" class="tbtn on" type="button" data-t-aria="points">•••</button>
+        <button id="pointsBtn" class="tbtn" type="button" data-t-aria="more" aria-haspopup="menu" aria-expanded="false">•••</button>
         <button id="resetViewBtn" class="tbtn" type="button" data-t-aria="resetView">⟲</button>
       </div>
       <canvas id="timeline" class="timeline" hidden></canvas>
+      <div id="moreMenu" class="more-menu" hidden role="menu">
+        <button type="button" role="menuitem" data-sheet="ai" data-t="mmAi"></button>
+        <button type="button" role="menuitem" data-sheet="hands" data-t="mmHands"></button>
+        <button type="button" role="menuitem" data-sheet="side" data-t="mmSide"></button>
+        <button type="button" role="menuitem" data-act="record" data-t="mmRecord"></button>
+        <button type="button" role="menuitem" data-act="importRig" data-t="mmImportRig"></button>
+        <button type="button" role="menuitem" data-sheet="export" data-t="mmExport"></button>
+        <button type="button" role="menuitem" data-sheet="save" data-t="mmSave"></button>
+      </div>
       <div id="keyMenu" class="key-menu" hidden>
         <button type="button" data-act="delete" data-t-aria="kmDelete"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13M10.5 10.5v6M13.5 10.5v6"/></svg></button>
         <button type="button" data-act="copy" data-t-aria="kmCopy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 16V6a2 2 0 0 1 2-2h8"/></svg></button>
@@ -125,6 +134,7 @@
       </div>
     </section>
 
+    <div id="sheetHead" class="sheet-head" hidden><b id="sheetTitle"></b><button id="sheetClose" class="ghost small" type="button" data-t-aria="closeJoint">✕</button></div>
     <section id="editPanel" class="panel edit" hidden>
       <details id="animSec" class="anim-sec">
         <summary data-t="animation"></summary>
@@ -230,12 +240,7 @@
 
 
     <section id="takePanel" class="panel" hidden>
-      <div id="refOpts" hidden>
-        <label class="field"><span><span data-t="refOpacity"></span> <b id="refOpacityVal">60</b></span><input id="refOpacity" type="range" min="0" max="100" value="60"></label>
-        <p class="muted small" data-t="rotoHint"></p>
-      </div>
-      <label class="field"><span data-t="name"></span><input id="takeName" type="text" maxlength="60"></label>
-      <div id="sideWrap" class="side-cam">
+      <div id="sideWrap" class="side-cam tp-side">
         <b class="side-title"><span aria-hidden="true">📷</span> <span data-t="sideTitle"></span></b>
         <p id="sideInfo" class="muted small" data-t="addSideHint"></p>
         <div class="row">
@@ -243,6 +248,12 @@
           <button id="sideOff" class="ghost small" type="button" data-t="sideOff" hidden></button>
         </div>
         <input id="sideIn" type="file" accept="video/*" hidden>
+      </div>
+      <details class="tp-settings">
+        <summary data-t="takeSettings"></summary>
+      <div id="refOpts" hidden>
+        <label class="field"><span><span data-t="refOpacity"></span> <b id="refOpacityVal">60</b></span><input id="refOpacity" type="range" min="0" max="100" value="60"></label>
+        <p class="muted small" data-t="rotoHint"></p>
       </div>
       <label class="field"><span><span data-t="smoothing"></span> <b id="smoothVal">50</b></span>
         <input id="smooth" type="range" min="0" max="100" value="50"></label>
@@ -254,7 +265,7 @@
       <label id="figWrap" class="field" hidden><select id="figSel"><option value="3d"></option></select></label>
       <div class="row settings">
         <label id="styleWrap"><span data-t="figStyle"></span>
-          <select id="styleSel"><option value="stick" data-t="styleStick"></option><option value="detailed" data-t="styleDetailed"></option><option value="char" data-t="styleChar" hidden></option></select>
+          <select id="styleSel"><option value="stick" data-t="styleStick"></option><option value="char" data-t="styleChar" hidden></option></select>
         </label>
       </div>
       <div id="propWrap" class="row settings">
@@ -282,14 +293,16 @@
         <label class="check"><input id="swapLR" type="checkbox"> <span data-t="swapLR"></span></label>
         <p id="faceHint" class="muted small" data-t="faceHint"></p>
       </div>
-      <div class="row">
+      </details>
+      <div class="row tp-export">
         <button id="expUnity" type="button" data-t="exportUnity"></button>
         <button id="expBvh" class="ghost" type="button" data-t="exportBvh"></button>
         <button id="expGlb" class="ghost" type="button" data-t="exportGlb" hidden></button>
         <button id="expCsv" class="ghost" type="button" data-t="exportCsv" hidden></button>
         <button id="expVideo" class="ghost" type="button" data-t="exportVideo"></button>
       </div>
-      <button id="delBtn" class="danger small" type="button" data-t="delete"></button>
+      <label class="field tp-name"><span data-t="name"></span><input id="takeName" type="text" maxlength="60"></label>
+      <button id="delBtn" class="danger small tp-del" type="button" data-t="delete"></button>
     </section>
     <div id="saveBar" class="savebar" hidden>
       <span data-t="keepTake"></span>

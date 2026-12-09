@@ -104,7 +104,7 @@ function show(mode) { // 'intro' | 'cam' | 'view'
   viewer.centerY = mode === 'view' ? 0.42 : 0.55;
   if (mode === 'view') requestAnimationFrame(() => timeline.resize());
   if (typeof refUrl !== 'undefined') showReference();
-  el.pointsBtn.hidden = el.resetViewBtn.hidden = face;
+  el.resetViewBtn.hidden = face;
   if (mode === 'view') requestAnimationFrame(() => (face ? faceViewer.resize() : viewer.resize()));
 }
 function setMode(m) {
@@ -715,8 +715,9 @@ let saveTimer;
 const untouchedExample = (c) => c?.unsaved && c.example && !c.changed;
 function showSaveBar() {
   const c = state.current;
-  el.saveBar.hidden = !c?.unsaved || untouchedExample(c);
-  el.takeName.closest('label').hidden = untouchedExample(c);
+  el.saveBar.hidden = !c?.unsaved;
+  // a dot on ••• while there is something unsaved
+  el.pointsBtn.classList.toggle('attn', !!(c?.unsaved && !untouchedExample(c)));
 }
 function persist() {
   const c0 = state.current;
@@ -935,7 +936,40 @@ function drawFrame(f) {
 }
 el.scrub.oninput = () => { stopPlayback(); drawFrame(+el.scrub.value); updateTime(+el.scrub.value); syncJointSliders(); };
 el.resetViewBtn.onclick = () => viewer.resetView();
-el.pointsBtn.onclick = () => { viewer.showPoints = !viewer.showPoints; el.pointsBtn.classList.toggle('on', viewer.showPoints); viewer.draw(); };
+// ••• on the timeline: the menu with everything that used to sit below the controls
+const SHEETS = { ai: 'mmAi', hands: 'mmHands', side: 'mmSide', export: 'mmExport', save: 'mmSave' };
+function setSheet(p) {
+  if (p) document.body.dataset.sheet = p; else delete document.body.dataset.sheet;
+  $('#sheetHead').hidden = !p;
+  $('#sheetTitle').textContent = p ? t(SHEETS[p]) : '';
+  if (p === 'ai' || p === 'hands') { $('#animSec').open = true; setAnimTab(p === 'ai' ? 'prompt' : 'hands'); }
+  if (p === 'save' && state.current && !state.current.unsaved) toast(t('savedAlready'));
+  showSaveBar();
+  if (p) requestAnimationFrame(() => $('#sheetHead').scrollIntoView({ block: 'start', behavior: 'smooth' }));
+}
+const moreMenu = $('#moreMenu');
+function openMore(on) {
+  moreMenu.hidden = !on; el.pointsBtn.classList.toggle('on', on); el.pointsBtn.setAttribute('aria-expanded', String(on));
+  if (!on) return;
+  const c = state.current;
+  moreMenu.querySelector('[data-sheet="side"]').hidden = !(c && c.kind === 'body');
+  moreMenu.querySelectorAll('[data-sheet]').forEach((b) => b.classList.toggle('on', document.body.dataset.sheet === b.dataset.sheet));
+}
+el.pointsBtn.onclick = (ev) => { ev.stopPropagation(); openMore(moreMenu.hidden); };
+document.addEventListener('pointerdown', (ev) => { if (!moreMenu.hidden && !moreMenu.contains(ev.target) && ev.target !== el.pointsBtn) openMore(false); });
+moreMenu.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  openMore(false);
+  if (b.dataset.sheet) { setSheet(document.body.dataset.sheet === b.dataset.sheet ? null : b.dataset.sheet); return; }
+  if (b.dataset.act === 'importRig') { $('#charIn').click(); return; }
+  if (b.dataset.act === 'record') {
+    const c = state.current;
+    if (c?.unsaved && !untouchedExample(c) && !confirm(t('confirmLeave'))) return;
+    closeTake();
+    await startCamera(); camUI();
+  }
+});
+$('#sheetClose').onclick = () => setSheet(null);
 
 el.takeName.oninput = () => { if (state.current) { state.current.name = el.takeName.value; persist(); } };
 let rebuildTimer;
@@ -975,6 +1009,7 @@ function closeTake() {
   setupReference(null);
   state.current = null; state.solved = null; stopPlayback();
   el.takePanel.hidden = true; el.saveBar.hidden = true; el.editPanel.hidden = true;
+  setSheet(null);
   show('intro');
   renderLibrary();
 }
@@ -989,7 +1024,7 @@ el.saveBtn.onclick = async () => {
   const c = state.current; if (!c) return;
   delete c.unsaved;
   await saveTake(storable(c));
-  el.saveBar.hidden = true;
+  el.saveBar.hidden = true; showSaveBar();
   toast(t('saved'));
   renderLibrary();
 };
@@ -1308,10 +1343,11 @@ $('#sideOff').onclick = () => {
 };
 // figure style: detailed body or simple stick figure (a viewing choice, remembered on this device)
 function setStyle(st) {
+  if (st !== 'char') st = 'stick'; // the detailed figure is gone: only the stick-figure rig (or your own character)
   const wanted = st;
   if (st === 'char' && !state.char) st = 'stick'; // the character is not loaded yet: remember the choice anyway
   state.charStyle = st === 'char';
-  viewer.style = st === 'char' ? 'stick' : st === 'stick' ? 'stick' : 'detailed';
+  viewer.style = 'stick';
   el.styleSel.value = st;
   try { localStorage.setItem('gestus.style2', wanted); } catch {}
   viewer.draw();

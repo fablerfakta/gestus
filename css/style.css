@@ -425,3 +425,27 @@ body.menu-open { overflow: hidden; }
 /* slim timeline: a third of the old height */
 .timeline { height: 26px; }
 .stage .timeline { bottom: 50px; }
+
+/* ••• menu on the timeline */
+.more-menu { position: absolute; right: 8px; bottom: 48px; z-index: 9; min-width: 210px; display: grid; gap: 2px; padding: 6px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 24px rgba(0,0,0,0.45); }
+.more-menu button { text-align: left; background: transparent; border: 0; color: var(--text); font-weight: 600; font-size: 0.95rem; padding: 10px 12px; border-radius: 10px; min-height: 0; }
+.more-menu button:active, .more-menu button.on { background: rgba(95,195,214,0.14); color: #5fc3d6; }
+#pointsBtn.on { border-color: #5fc3d6; color: #5fc3d6; }
+#pointsBtn.attn { position: relative; }
+#pointsBtn.attn::after { content: ""; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: #f2b84b; }
+/* below the controls only the page chosen in the ••• menu is shown */
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin: 12px 2px 6px; }
+.sheet-head[hidden] { display: none; }
+.sheet-head b { font-size: 1.1rem; }
+body:not([data-sheet="ai"]):not([data-sheet="hands"]) #editPanel { display: none !important; }
+body:not([data-sheet="hands"]):not([data-sheet="side"]):not([data-sheet="export"]):not([data-sheet="save"]) #takePanel { display: none !important; }
+body:not([data-sheet="save"]) #saveBar { display: none !important; }
+#takePanel > * { display: none !important; }
+body[data-sheet="hands"] #takePanel > .tp-settings,
+body[data-sheet="side"] #takePanel > .tp-side:not([hidden]),
+body[data-sheet="save"] #takePanel > .tp-name,
+body[data-sheet="save"] #takePanel > .tp-del { display: block !important; }
+body[data-sheet="export"] #takePanel > .tp-export { display: flex !important; flex-wrap: wrap; }
+#editPanel .anim-modes, #animSec > summary { display: none !important; }
+.tp-settings > summary { font-weight: 700; margin: 6px 0 10px; cursor: pointer; }
