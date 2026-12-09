@@ -244,7 +244,8 @@ export function restOffsets(m) {
   const t = m.torso;
   return {
     Hips: [0, m.thigh + m.shin + m.ankle, 0],
-    Spine: [0, 0.3 * t, 0], Spine1: [0, 0.35 * t, 0], Neck: [0, 0.35 * t, 0], Head: [0, m.neck, 0],
+    // a slight S-curve seen from the side: the lower back curves in (svank), the upper back out
+    Spine: [0, 0.3 * t, -0.05 * t], Spine1: [0, 0.35 * t, 0.08 * t], Neck: [0, 0.35 * t, -0.03 * t], Head: [0, m.neck, 0],
     LeftArm: [m.shoulderHalf, 0.35 * t, 0], LeftForeArm: [m.upperArm, 0, 0], LeftHand: [m.foreArm, 0, 0],
     RightArm: [-m.shoulderHalf, 0.35 * t, 0], RightForeArm: [-m.upperArm, 0, 0], RightHand: [-m.foreArm, 0, 0],
     LeftUpLeg: [m.hipHalf, 0, 0], LeftLeg: [0, -m.thigh, 0], LeftFoot: [0, -m.shin, 0], LeftToeBase: [0, -m.ankle, m.foot * 0.5],
