@@ -464,7 +464,7 @@ export class Viewer {
         } };
       }
     }
-    const faces = [], vN = {}, detail = faceDetail();
+    const faces = [], vN = {}, detail = 0; // the low-poly head is drawn flat
     for (const { ids, kind, side } of HEAD.polys) {
       const w = ids.map((n) => W[n]);
       const c = v.scale(w.reduce((a, p) => v.add(a, p), [0, 0, 0]), 1 / w.length);

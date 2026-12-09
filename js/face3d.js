@@ -17,7 +17,7 @@ const SIDE = {
   cheekHi: [0.48, 0.06, 0.56], cheekIn: [0.24, 0.06, 0.68], cheekLo: [0.4, -0.36, 0.56], zyg: [0.66, 0.06, 0.2],
   lipPeak: [0.09, -0.29, 0.855], lipUpOut: [0.18, -0.335, 0.8], lipLoOut: [0.19, -0.455, 0.77], corner: [0.25, -0.395, 0.74], lipUpEdge: [0.11, -0.38, 0.85], lipLoEdge: [0.11, -0.4, 0.84], lipLoB: [0.13, -0.5, 0.8],
   chinSide: [0.2, -0.78, 0.62], jawMid: [0.42, -0.64, 0.36], jawAng: [0.6, -0.38, 0.0],
-  ear1: [0.68, 0.26, 0.0], ear2: [0.88, 0.24, -0.1], ear3: [0.86, -0.15, -0.12], ear4: [0.68, -0.27, -0.04],
+  ear1: [0.67, 0.2, 0.0], ear2: [0.78, 0.18, -0.08], ear3: [0.77, -0.08, -0.1], ear4: [0.67, -0.17, -0.04],
   backSide: [0.55, 0.55, -0.5], backSideLow: [0.5, -0.05, -0.5], neckS: [0.36, -0.72, -0.2], neckSL: [0.34, -1.5, -0.05], neckSF: [0.3, -1.5, 0.22], neckFU: [0.2, -0.95, 0.3],
 };
 // polygons of one half: [vertex names, kind]
@@ -151,7 +151,8 @@ function toneWith(n, kind, L, lift = 0, flat = true) {
 
 // ---------- face detail: low poly (the planes) … smooth ----------
 // 2 = the realistic head (smooth), 5 = the same head in low poly (flat facets). Kept between visits.
-export const meshOf = (d = DETAIL) => (d === 5 ? 'reallow' : d === 1 ? 'planes' : d === 2 || d === 4 ? 'real' : null);
+// 2 = the realistic head; 5 = the low-poly planar head drawn here
+export const meshOf = (d = DETAIL) => (d === 2 ? 'real' : null);
 export const meshSmooth = (d = DETAIL) => d === 2;
 let DETAIL = 2;
 try { const v = localStorage.getItem('gestus.faceDetail'); if (v === '5') DETAIL = 5; } catch {}
@@ -244,15 +245,15 @@ export function drawPlanarHead(ctx, W, H, V, yawDeg, pitchDeg, rollDeg, look, ma
   polys.sort((a, b) => a.z - b.z);
   ctx.lineJoin = 'round';
   for (const p of polys) {
-    if (DETAIL && SMOOTH_KIND(p.kind)) {
+    if (false && SMOOTH_KIND(p.kind)) {
       // more polygons / smooth: small triangles shaded by blended corner normals, no plane edges
       fillDetailed(ctx, p.p3, p.keys.map((k) => cornerNormal(p.nrm, vN[k])), proj, (n) => toneWith(n, p.kind, LIGHT, 0, false));
       continue;
     }
     ctx.beginPath(); p.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
-    ctx.fillStyle = DETAIL ? toneWith(p.nrm, p.kind, LIGHT, 0, false) : p.fill; ctx.fill();
+    ctx.fillStyle = p.fill; ctx.fill();
     // edges between the planes
-    if (!DETAIL || p.kind === 'mouth' || p.kind === 'eyeball') { ctx.strokeStyle = 'rgba(44,24,14,0.75)'; ctx.lineWidth = Math.max(1, s * 0.006); ctx.stroke(); }
+    { ctx.strokeStyle = 'rgba(44,24,14,0.75)'; ctx.lineWidth = Math.max(1, s * 0.006); ctx.stroke(); }
     if (p.kind === 'eyeball' && look) {
       // iris follows where the eyes look
       const [lx, ly] = look(p.side);
