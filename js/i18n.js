@@ -27,6 +27,25 @@ export const TEXT = {
     promptNoTake: 'Öppna en tagning eller exemplet först.',
     opNames: { anticipation: 'anticipation', follow: 'follow-through', overlap: 'overlapping action', exaggerate: 'exaggeration', tonedown: 'dämpad rörelse', squashStretch: 'squash & stretch', squash: 'squash', stretch: 'stretch', line: 'line of action', hold: 'hold', movingHold: 'moving hold', easeIn: 'ease in', easeOut: 'ease out', easeInOut: 'ease in-out', slower: 'långsammare', faster: 'snabbare' },
     partNames: { rightArm: 'höger arm', leftArm: 'vänster arm', rightLeg: 'höger ben', leftLeg: 'vänster ben', head: 'huvudet', spine: 'ryggen', body: 'hela kroppen' },
+    gAiT: 'AI-animation',
+    gAi: '<p>Med AI-animation skriver du vad som ska hända med rörelsen, i stället för att sätta keys och dra i leder själv. Appen gör om det du skriver till vanliga keys som du sedan kan justera för hand.</p><ol>'
+      + '<li><b>Öppna en tagning</b> eller exemplet i Kroppsläge.</li>'
+      + '<li><b>Tryck på ••• på tidslinjen → AI-animation.</b></li>'
+      + '<li><b>Skriv kroppsdel och animationsprincip</b>, t.ex. ”höger arm anticipation follow-through”, och tryck <i>Kör</i>. Du kan också trycka på ett av exemplen under fältet.</li>'
+      + '<li><b>Titta på resultatet.</b> Nya keys syns som prickar i tidslinjen. Dra i dem eller i lederna för att finjustera, eller ångra med ↶.</li></ol>'
+      + '<h4>Det här kan du skriva</h4><ul class="gloss">'
+      + '<li><b>Kroppsdel:</b> höger arm, vänster arm, höger ben, vänster ben, huvud, rygg, hela kroppen. Skriver du ingen väljer appen den del som rör sig mest.</li>'
+      + '<li><b>Anticipation</b> – en liten rörelse åt motsatt håll innan själva rörelsen, som att ta sats.</li>'
+      + '<li><b>Follow-through</b> – rörelsen fortsätter lite förbi slutposen och sätter sig.</li>'
+      + '<li><b>Overlap</b> – handen släpar efter underarmen och underarmen efter överarmen, som en piska.</li>'
+      + '<li><b>Squash och stretch</b> – kroppsdelen trycks ihop när den tar sats och landar, och sträcks ut när det går fortast.</li>'
+      + '<li><b>Överdriv / dämpa</b> – gör rörelsen större eller mindre, t.ex. ”överdriv 30 %”.</li>'
+      + '<li><b>Line of action</b> – böjer ryggen så att kroppen följer en tydlig linje där tidslinjen står.</li>'
+      + '<li><b>Timing:</b> hold (t.ex. ”hold 0,5 s”), moving hold, ease in, ease out, ease in-out, långsammare, snabbare.</li></ul>'
+      + '<h4>Styrka och tid</h4><ul class="gloss">'
+      + '<li><b>Styrka:</b> skriv ”liten” eller ”stor”, ett antal frames (”8 frames”) eller procent (”30 %”).</li>'
+      + '<li><b>Tid:</b> ”vid 1,5 s” eller ”mellan 1 och 2 s”. Utan tid letar appen upp den största rörelsen i hela tagningen.</li></ul>'
+      + '<p class="note">Bra att veta: appen känner igen animationstermer och kroppsdelar på svenska och engelska och räknar fram keys utifrån dem – den förstår inte fritt formulerade meningar. Squash och stretch, anticipation och de andra principerna fungerar i Kroppsläge; i Ansiktsläge går bara timing. Alla termer förklaras i <i>Ordlista – animationstermer</i>.</p>',
     gGlossT: 'Ordlista – animationstermer',
     gGloss: '<p>Termer som används i animation, oftast på engelska även i Sverige.</p>'
       + '<h4>Timing – när och hur fort</h4><ul class="gloss">'
@@ -266,6 +285,25 @@ export const TEXT = {
     promptNoTake: 'Open a take or the example first.',
     opNames: { anticipation: 'anticipation', follow: 'follow-through', overlap: 'overlapping action', exaggerate: 'exaggeration', tonedown: 'toned down', squashStretch: 'squash & stretch', squash: 'squash', stretch: 'stretch', line: 'line of action', hold: 'hold', movingHold: 'moving hold', easeIn: 'ease in', easeOut: 'ease out', easeInOut: 'ease in-out', slower: 'slower', faster: 'faster' },
     partNames: { rightArm: 'right arm', leftArm: 'left arm', rightLeg: 'right leg', leftLeg: 'left leg', head: 'head', spine: 'back', body: 'whole body' },
+    gAiT: 'AI animation',
+    gAi: '<p>With AI animation you write what should happen to the movement instead of setting keys and dragging joints yourself. The app turns what you write into ordinary keys that you can then adjust by hand.</p><ol>'
+      + '<li><b>Open a take</b> or the example in Body mode.</li>'
+      + '<li><b>Tap ••• on the timeline → AI animation.</b></li>'
+      + '<li><b>Write a body part and an animation principle</b>, e.g. “right arm anticipation follow-through”, and tap <i>Run</i>. You can also tap one of the examples under the field.</li>'
+      + '<li><b>Look at the result.</b> New keys show as dots on the timeline. Drag them or the joints to fine-tune, or undo with ↶.</li></ol>'
+      + '<h4>What you can write</h4><ul class="gloss">'
+      + '<li><b>Body part:</b> right arm, left arm, right leg, left leg, head, back, whole body. Without one the app picks the part that moves most.</li>'
+      + '<li><b>Anticipation</b> – a small move the opposite way before the main move, like winding up.</li>'
+      + '<li><b>Follow-through</b> – the movement carries on a little past the end pose and settles.</li>'
+      + '<li><b>Overlap</b> – the hand trails the forearm and the forearm the upper arm, like a whip.</li>'
+      + '<li><b>Squash and stretch</b> – the part squashes as it gathers itself and lands, and stretches at the fastest moment.</li>'
+      + '<li><b>Exaggerate / tone down</b> – make the movement bigger or smaller, e.g. “exaggerate 30 %”.</li>'
+      + '<li><b>Line of action</b> – bends the back so the body follows one clear line where the timeline is.</li>'
+      + '<li><b>Timing:</b> hold (e.g. “hold 0.5 s”), moving hold, ease in, ease out, ease in-out, slower, faster.</li></ul>'
+      + '<h4>Strength and time</h4><ul class="gloss">'
+      + '<li><b>Strength:</b> write “small” or “big”, a number of frames (“8 frames”) or percent (“30 %”).</li>'
+      + '<li><b>Time:</b> “at 1.5 s” or “between 1 and 2 s”. Without a time the app finds the biggest movement in the whole take.</li></ul>'
+      + '<p class="note">Good to know: the app recognises animation terms and body parts in English and Swedish and works out keys from them – it does not understand free sentences. Squash and stretch, anticipation and the other principles work in Body mode; in Face mode only timing works. All terms are explained in <i>Glossary – animation terms</i>.</p>',
     gGlossT: 'Glossary – animation terms',
     gGloss: '<p>Terms used in animation.</p>'
       + '<h4>Timing – when and how fast</h4><ul class="gloss">'
