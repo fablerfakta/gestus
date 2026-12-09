@@ -992,7 +992,7 @@ function fitSheet(scroll = false) {
     if (over > 0) st.style.height = `${Math.max(Math.round(window.innerHeight * 0.6), 300, st.offsetHeight - over)}px`;
     if (scroll) window.scrollTo({ top: Math.max(0, st.getBoundingClientRect().top + window.scrollY - 6), behavior: 'smooth' });
   }
-  viewer.resize(); viewer.draw(); timeline?.resize?.();
+  viewer.resize(); viewer.draw(); if (!el.faceView.hidden) faceViewer.resize(); timeline?.resize?.();
 }
 addEventListener('resize', () => { if (document.body.dataset.sheet) fitSheet(); });
 document.addEventListener('toggle', (e) => { if (document.body.dataset.sheet && e.target.closest?.('main')) requestAnimationFrame(() => fitSheet()); }, true);

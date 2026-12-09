@@ -236,6 +236,8 @@ export class FaceViewer {
   constructor(canvas) {
     this.c = canvas; this.ctx = canvas.getContext('2d'); this.take = null; this.frame = 0;
     window.addEventListener('resize', () => this.resize());
+    // the picture can change height without a window resize (a page opens under it): keep the drawing in proportion
+    if (window.ResizeObserver) new ResizeObserver(() => this.resize()).observe(this.c);
   }
   setTake(take) { this.take = take; this.frame = 0; this.resize(); }
   resize() {
