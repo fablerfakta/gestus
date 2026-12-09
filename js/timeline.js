@@ -160,9 +160,12 @@ export class Timeline {
           ctx.fillStyle = o % D.fps === 0 ? COL.amber : COL.text;
           ctx.fillText(String(o), x, top / 2 + 0.5 * d);
         }
-        // a faint line per frame along the bottom of the bands
-        ctx.fillStyle = 'rgba(244,236,211,0.18)';
-        for (let o = Math.max(0, Math.floor(v0)); o <= Math.min(D.count - 1, v0 + sp + 1); o++) ctx.fillRect(this._x(o), H - 3 * d, 1, 3 * d);
+        // a clear light line for every frame on the ruler
+        for (let o = Math.max(0, Math.floor(v0)); o <= Math.min(D.count - 1, v0 + sp + 1); o++) {
+          const x = Math.round(this._x(o));
+          ctx.fillStyle = 'rgba(244,236,211,0.28)'; ctx.fillRect(x, top, Math.max(1, 0.75 * d), H - top);
+          ctx.fillStyle = 'rgba(244,236,211,0.8)'; ctx.fillRect(x, H - 5 * d, Math.max(1, 0.75 * d), 5 * d);
+        }
         ctx.textAlign = 'start';
       }
     }
