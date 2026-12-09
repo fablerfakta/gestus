@@ -29,7 +29,7 @@ export const TEXT = {
     partNames: { rightArm: 'höger arm', leftArm: 'vänster arm', rightLeg: 'höger ben', leftLeg: 'vänster ben', head: 'huvudet', spine: 'ryggen', body: 'hela kroppen' },
     // what can be written in AI animation – shown both in the AI guide and in the glossary (one list, kept in step)
     aiTerms: ''
-      + '<ul class="gloss">'
+      + '<h4>Det här kan du skriva</h4><ul class="gloss">'
       + '<li><b>Kroppsdel:</b> höger arm, vänster arm, höger ben, vänster ben, huvud, rygg, hela kroppen. Skriver du ingen väljer appen den del som rör sig mest.</li>'
       + '<li><b>Anticipation</b> – en liten rörelse åt motsatt håll innan själva rörelsen, som att ta sats.</li>'
       + '<li><b>Follow-through</b> – rörelsen fortsätter lite förbi slutposen och sätter sig.</li>'
@@ -47,7 +47,7 @@ export const TEXT = {
       + '<li><b>Tryck på ••• på tidslinjen → AI-animation.</b></li>'
       + '<li><b>Skriv kroppsdel och animationsprincip</b>, t.ex. ”höger arm anticipation follow-through”, och tryck <i>Kör</i>. Du kan också trycka på ett av exemplen under fältet.</li>'
       + '<li><b>Titta på resultatet.</b> Nya keys syns som prickar i tidslinjen. Dra i dem eller i lederna för att finjustera, eller ångra med ↶.</li></ol>'
-      + '<h4>Ordlista</h4>{aiTerms}'
+      + '{aiTerms}'
       + '<p class="note">Bra att veta: appen känner igen animationstermer och kroppsdelar på svenska och engelska och räknar fram keys utifrån dem – den förstår inte fritt formulerade meningar. Squash och stretch, anticipation och de andra principerna fungerar i Kroppsläge; i Ansiktsläge går bara timing. Alla termer förklaras i <a href="#gGloss" class="gloss-link">Ordlista – animationstermer</a>.</p>',
     gGlossT: 'Ordlista – animationstermer',
     gGloss: '<p>Termer som används i animation, oftast på engelska även i Sverige.</p>'
@@ -286,7 +286,7 @@ export const TEXT = {
     partNames: { rightArm: 'right arm', leftArm: 'left arm', rightLeg: 'right leg', leftLeg: 'left leg', head: 'head', spine: 'back', body: 'whole body' },
     // what can be written in AI animation – shown both in the AI guide and in the glossary (one list, kept in step)
     aiTerms: ''
-      + '<ul class="gloss">'
+      + '<h4>What you can write</h4><ul class="gloss">'
       + '<li><b>Body part:</b> right arm, left arm, right leg, left leg, head, back, whole body. Without one the app picks the part that moves most.</li>'
       + '<li><b>Anticipation</b> – a small move the opposite way before the main move, like winding up.</li>'
       + '<li><b>Follow-through</b> – the movement carries on a little past the end pose and settles.</li>'
@@ -304,7 +304,7 @@ export const TEXT = {
       + '<li><b>Tap ••• on the timeline → AI animation.</b></li>'
       + '<li><b>Write a body part and an animation principle</b>, e.g. “right arm anticipation follow-through”, and tap <i>Run</i>. You can also tap one of the examples under the field.</li>'
       + '<li><b>Look at the result.</b> New keys show as dots on the timeline. Drag them or the joints to fine-tune, or undo with ↶.</li></ol>'
-      + '<h4>Glossary</h4>{aiTerms}'
+      + '{aiTerms}'
       + '<p class="note">Good to know: the app recognises animation terms and body parts in English and Swedish and works out keys from them – it does not understand free sentences. Squash and stretch, anticipation and the other principles work in Body mode; in Face mode only timing works. All terms are explained in <a href="#gGloss" class="gloss-link">Glossary – animation terms</a>.</p>',
     gGlossT: 'Glossary – animation terms',
     gGloss: '<p>Terms used in animation.</p>'

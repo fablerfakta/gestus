@@ -1166,7 +1166,7 @@ function setAnimTab(which) {
 $('#tabPrompt').onclick = () => setAnimTab('prompt');
 $('#tabHands').onclick = () => setAnimTab('hands');
 function fillPromptChips() {
-  const box = $('#promptChips'); box.innerHTML = '';
+  const box = $('#promptChips'); if (!box) return; box.innerHTML = '';
   for (const ex of t('promptEx')) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = ex;
     b.onclick = () => { $('#promptIn').value = ex; $('#promptIn').focus(); };
