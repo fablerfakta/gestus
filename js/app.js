@@ -734,7 +734,9 @@ let saveTimer;
 const untouchedExample = (c) => c?.unsaved && c.example && !c.changed;
 function showSaveBar() {
   const c = state.current;
-  el.saveBar.hidden = !c?.unsaved;
+  // the save box: always there on the Save page; Släng for a new take, Radera for a saved one
+  el.saveBar.hidden = !c;
+  el.discardBtn.hidden = !c?.unsaved; el.delBtn.hidden = !c || !!c.unsaved;
   // a dot on ••• while there is something unsaved
   el.pointsBtn.classList.toggle('attn', !!(c?.unsaved && !untouchedExample(c)));
 }
@@ -963,7 +965,6 @@ function setSheet(p) {
   $('#sheetHead').hidden = !p;
   $('#sheetTitle').textContent = p ? t(SHEETS[p]) : '';
   if (p === 'ai' || p === 'hands') { $('#animSec').open = true; setAnimTab(p === 'ai' ? 'prompt' : 'hands'); }
-  if (p === 'save' && state.current && !state.current.unsaved) toast(t('savedAlready'));
   showSaveBar();
   if (p) requestAnimationFrame(() => $('#sheetHead').scrollIntoView({ block: 'start', behavior: 'smooth' }));
 }
@@ -1055,6 +1056,7 @@ el.delBtn.onclick = async () => {
 };
 el.saveBtn.onclick = async () => {
   const c = state.current; if (!c) return;
+  c.name = el.takeName.value.trim() || c.name;
   delete c.unsaved;
   await saveTake(storable(c));
   el.saveBar.hidden = true; showSaveBar();

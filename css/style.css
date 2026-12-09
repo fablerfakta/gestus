@@ -439,7 +439,7 @@ body.menu-open { overflow: hidden; }
 .sheet-head[hidden] { display: none; }
 .sheet-head b { font-size: 1.1rem; }
 body:not([data-sheet="ai"]):not([data-sheet="hands"]) #editPanel { display: none !important; }
-body:not([data-sheet="hands"]):not([data-sheet="side"]):not([data-sheet="export"]):not([data-sheet="save"]) #takePanel { display: none !important; }
+body:not([data-sheet="hands"]):not([data-sheet="side"]):not([data-sheet="export"]) #takePanel { display: none !important; }
 body:not([data-sheet="save"]) #saveBar { display: none !important; }
 #takePanel > * { display: none !important; }
 body[data-sheet="hands"] #takePanel > .tp-settings,
@@ -469,3 +469,10 @@ body[data-sheet="export"] #takePanel > .tp-export { display: flex !important; fl
 .side-how ol { padding-left: 1.2em; } .side-how li { margin-bottom: 6px; line-height: 1.4; }
 .side-status { color: #5fc3d6; font-weight: 600; margin: 6px 0; }
 .side-status:empty { display: none; }
+/* Spara tagning: name, then the buttons */
+.savebar { flex-wrap: wrap; }
+.savebar .save-name { flex: 1 1 100%; margin: 4px 0 6px; }
+.savebar > button { flex: 1 1 0; }
+.savebar > button[hidden] { display: none; }
+.danger-text { color: #e5584f; border-color: rgba(229,88,79,0.5); }
+.savebar #delBtn { color: #e5584f; }
