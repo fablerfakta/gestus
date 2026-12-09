@@ -456,3 +456,8 @@ body[data-sheet="export"] #takePanel > .tp-export { display: flex !important; fl
 .modes .mode[hidden] { display: none !important; }
 /* a bigger picture: it fills most of the screen under the header, in every mode */
 .stage, .stage.editing { aspect-ratio: auto; max-height: none; height: max(440px, calc(100dvh - 210px)); }
+/* the ••• menu opens under the controls, outside the picture */
+.more-menu { position: static; width: max-content; min-width: 62%; max-width: 100%; margin: 10px 0 0; box-shadow: none; }
+.more-menu[hidden] { display: none; }
+.more-menu button { text-align: left; }
+.more-menu button { display: block; width: 100%; justify-content: flex-start; }
