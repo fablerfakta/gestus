@@ -284,10 +284,13 @@ export class Viewer {
       proj.sort((s1, s2) => (s1[0][2] + s1[1][2]) - (s2[0][2] + s2[1][2]));
       const headItem = sk.human && S.ends.Head ? this._headEgg(pos[I.Head], tipOf('Head'), W[I.Head], false) : null;
       let headDone = !headItem;
+      const propItem = I.Prop !== undefined ? this._propItem(S, pos[I.Prop], tipOf('Prop'), W[I.Prop]) : null;
       for (const [a, b, n, owner] of proj) {
         // the head itself is drawn as a head shape (in depth order)
         if (!headDone && (a[2] + b[2]) / 2 > headItem.z) { headItem.draw(); headDone = true; }
         if (headItem && n === 'Head' && owner === I.Head) continue;
+        // the prop is drawn as the real thing (sword, racket …), not as a bone
+        if (n === 'Prop') { if (owner === I.Prop && propItem) propItem.draw(); continue; }
         const col = n === 'Prop' ? '#d9d2c5' : COLORS[SIDE(n)];
         // squash & stretch: a stretched bone gets thinner, a squashed one thicker
         const thick = L && owner >= 0 ? 1 / Math.sqrt(Math.max(0.2, L[owner])) : 1;
@@ -497,24 +500,55 @@ export class Viewer {
     let nx = sp[0] - g[0], ny = sp[1] - g[1]; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
     const line = (a, b, w, col) => { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5 * this.dpr, w * k); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); };
     const hi = this.highlight >= 0 && skelOf(S).index.Prop === this.highlight;
+    const L2 = Math.hypot(t[0] - g[0], t[1] - g[1]) || 1, ang = Math.atan2(t[1] - g[1], t[0] - g[0]);
+    const guard = (u, w, col, wid = 0.025) => { const c = at(u); line([c[0] - nx * w * k, c[1] - ny * w * k], [c[0] + nx * w * k, c[1] + ny * w * k], wid, col); };
+    const ring = (u, rLong, rShort, col, wid) => { const c = at(u); ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5 * this.dpr, wid * k); ctx.beginPath(); ctx.ellipse(c[0], c[1], L2 * rLong, rShort * k, ang, 0, Math.PI * 2); ctx.stroke(); return c; };
+    const disc = (u, rLong, rShort, col) => { const c = at(u); ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(c[0], c[1], L2 * rLong, rShort * k, ang, 0, Math.PI * 2); ctx.fill(); };
     return { z: (g[2] + t[2]) / 2 + 0.005, draw: () => {
-      const metal = hi ? '#ffffff' : '#cfd6dc', wood = hi ? '#ffffff' : '#a9794a', dark = '#3a3128';
-      if (kind === 'sword') {
-        line(at(-0.12), at(0.02), 0.035, dark);
-        const gd = at(0.02); line([gd[0] - nx * 0.09 * k, gd[1] - ny * 0.09 * k], [gd[0] + nx * 0.09 * k, gd[1] + ny * 0.09 * k], 0.025, '#b8963e');
-        line(at(0.03), at(0.97), 0.045, metal); line(at(0.9), at(1), 0.02, metal);
-      } else if (kind === 'golf') {
-        line(at(-0.05), at(0.25), 0.03, dark); line(at(0.25), at(1), 0.014, metal);
-        const e = at(1); ctx.fillStyle = metal; ctx.beginPath(); ctx.ellipse(e[0] + nx * 0.04 * k, e[1] + ny * 0.04 * k, 0.06 * k, 0.025 * k, Math.atan2(ny, nx), 0, Math.PI * 2); ctx.fill();
-      } else if (kind === 'racket') {
-        line(at(-0.05), at(0.42), 0.03, dark);
-        const c = at(0.72); const a = Math.atan2(t[1] - g[1], t[0] - g[0]);
-        ctx.strokeStyle = metal; ctx.lineWidth = Math.max(2, 0.018 * k); ctx.beginPath(); ctx.ellipse(c[0], c[1], Math.hypot(t[0] - g[0], t[1] - g[1]) * 0.29, 0.12 * k, a, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = 'rgba(207,214,220,0.35)'; ctx.lineWidth = 1; ctx.stroke();
-      } else if (kind === 'bat') {
-        for (let i = 0; i < 6; i++) line(at(-0.08 + i * 0.18), at(0.1 + i * 0.18), 0.03 + i * 0.008, wood);
-      } else {
-        line(at(-0.1), at(1), 0.035, wood);
+      const metal = hi ? '#ffffff' : '#cfd6dc', wood = hi ? '#ffffff' : '#a9794a', dark = '#3a3128', gold = '#b8963e', red = hi ? '#ffffff' : '#c8553d';
+      ctx.lineCap = 'round';
+      switch (kind) {
+        case 'sword': // long sword: cross guard, broad straight blade
+          line(at(-0.12), at(0.02), 0.035, dark); guard(0.02, 0.09, gold);
+          line(at(0.03), at(0.97), 0.045, metal); line(at(0.9), at(1), 0.02, metal); break;
+        case 'katana': { // long wrapped grip, round guard, slim slightly curved blade
+          line(at(-0.25), at(0.0), 0.032, dark); disc(0.01, 0.03, 0.05, gold);
+          ctx.strokeStyle = metal; ctx.lineWidth = Math.max(1.5 * this.dpr, 0.03 * k);
+          const s0 = at(0.03), e = at(1), m = at(0.55);
+          ctx.beginPath(); ctx.moveTo(s0[0], s0[1]); ctx.quadraticCurveTo(m[0] + nx * 0.05 * k, m[1] + ny * 0.05 * k, e[0], e[1]); ctx.stroke(); break; }
+        case 'dagger': // short blade
+          line(at(-0.2), at(0.05), 0.03, dark); guard(0.05, 0.05, gold);
+          line(at(0.06), at(0.92), 0.04, metal); line(at(0.85), at(1), 0.015, metal); break;
+        case 'rapier': // thin long blade, cup guard
+          line(at(-0.1), at(0.02), 0.028, dark); disc(0.03, 0.025, 0.055, gold); guard(0.04, 0.07, gold, 0.012);
+          line(at(0.05), at(1), 0.016, metal); break;
+        case 'golf':
+          line(at(-0.05), at(0.25), 0.03, dark); line(at(0.25), at(1), 0.014, metal);
+          { const e = at(1); ctx.fillStyle = metal; ctx.beginPath(); ctx.ellipse(e[0] + nx * 0.04 * k, e[1] + ny * 0.04 * k, 0.06 * k, 0.025 * k, Math.atan2(ny, nx), 0, Math.PI * 2); ctx.fill(); } break;
+        case 'racket': { // tennis
+          line(at(-0.05), at(0.42), 0.03, dark);
+          ring(0.72, 0.29, 0.12, metal, 0.018); ctx.strokeStyle = 'rgba(207,214,220,0.35)'; ctx.lineWidth = 1; ctx.stroke(); break; }
+        case 'badminton': // long thin shaft, small oval head
+          line(at(-0.05), at(0.28), 0.028, dark); line(at(0.28), at(0.68), 0.008, metal);
+          ring(0.84, 0.16, 0.075, metal, 0.012); break;
+        case 'pingpong': // short handle, round red paddle
+          line(at(-0.1), at(0.38), 0.032, wood); disc(0.7, 0.32, 0.075, red); break;
+        case 'hockey': { // long shaft and a blade bent sideways at the end
+          line(at(-0.05), at(0.92), 0.03, wood);
+          const e = at(0.92); line(e, [e[0] + nx * 0.28 * k, e[1] + ny * 0.28 * k], 0.045, dark); break; }
+        case 'axe': { // handle and a head on one side near the top
+          line(at(-0.05), at(1), 0.035, wood);
+          const h = at(0.86); ctx.fillStyle = metal; ctx.beginPath();
+          ctx.moveTo(h[0], h[1]); ctx.lineTo(...at(0.98)); ctx.lineTo(at(1.0)[0] + nx * 0.17 * k, at(1.0)[1] + ny * 0.17 * k);
+          ctx.lineTo(at(0.8)[0] + nx * 0.17 * k, at(0.8)[1] + ny * 0.17 * k); ctx.closePath(); ctx.fill(); break; }
+        case 'spear': { // long shaft and a leaf-shaped point
+          line(at(-0.15), at(0.9), 0.028, wood);
+          const b0 = at(0.88), m = at(0.93), e = at(1); ctx.fillStyle = metal; ctx.beginPath();
+          ctx.moveTo(b0[0], b0[1]); ctx.lineTo(m[0] + nx * 0.035 * k, m[1] + ny * 0.035 * k); ctx.lineTo(e[0], e[1]); ctx.lineTo(m[0] - nx * 0.035 * k, m[1] - ny * 0.035 * k); ctx.closePath(); ctx.fill(); break; }
+        case 'bat':
+          for (let i = 0; i < 6; i++) line(at(-0.08 + i * 0.18), at(0.1 + i * 0.18), 0.03 + i * 0.008, wood); break;
+        default:
+          line(at(-0.1), at(1), 0.035, wood);
       }
     } };
   }

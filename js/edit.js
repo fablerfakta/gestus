@@ -491,7 +491,7 @@ export function jointWorld(S, o, id) {
 }
 
 // ---------- props (stick, sword, golf club …) held in one hand ----------
-export const PROPS = { stick: 1.4, sword: 0.95, golf: 1.05, bat: 0.85, racket: 0.68 };
+export const PROPS = { stick: 1.4, sword: 0.95, katana: 1.0, dagger: 0.42, rapier: 1.1, golf: 1.05, bat: 0.85, racket: 0.68, badminton: 0.66, pingpong: 0.26, hockey: 1.5, axe: 0.75, spear: 2.0 };
 // Adds a 'Prop' bone to the hand: it follows the hand, and its tip can be dragged like any joint.
 export function addProp(S, prop) {
   if (!prop || !PROPS[prop.kind] || skelOf(S) !== HUMAN) return S;

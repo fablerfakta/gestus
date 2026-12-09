@@ -241,7 +241,7 @@ export const TEXT = {
     gExportIntro: 'Exportknapparna finns längst ner i tagningens inställningar. Kropp (med händer och fingrar) och ansikte kan gå till Unity. Kroppen kan gå till Blender som BVH – även redskap. Har du laddat in en egen figur kan du exportera den som GLB med animationen i: Blender öppnar den direkt, och Unity läser den med Unitys gratispaket glTFast.',
     mBody: 'Kropps\u00ADläge', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Ansikts\u00ADläge',
     figStyle: 'Figur', styleDetailed: 'Detaljerad', styleStick: 'Streckgubbe',
-    prop: 'Redskap', propNone: 'Inget', propStick: 'Stav', propSword: 'Svärd', propGolf: 'Golfklubba', propBat: 'Slagträ', propRacket: 'Racket', propHand: 'I handen', rightHand: 'Höger', leftHand: 'Vänster',
+    prop: 'Redskap', propNone: 'Inget', propStick: 'Stav', propSword: 'Långsvärd', propGolf: 'Golfklubba', propBat: 'Slagträ', propRacket: 'Tennisracket', propKatana: 'Katana', propRapier: 'Värja', propDagger: 'Dolk', propBadminton: 'Badmintonracket', propPingpong: 'Pingisracket', propHockey: 'Hockeyklubba', propSpear: 'Spjut', propAxe: 'Yxa', propGSwords: 'Svärd', propGRackets: 'Racketar', propGOther: 'Klubbor och annat', propHand: 'I handen', rightHand: 'Höger', leftHand: 'Vänster',
     sideTitle: 'Importera kamera 2', sideOff: 'Ta bort', sideRemoved: 'Kamera 2 är borttagen – djupet räknas från en kamera igen.',
     side2How: '<p>Med en andra telefon från sidan får rörelsen riktigt djup – hur långt fram och bak armar och ben rör sig. Så gör du:</p><ol>'
       + '<li><b>Ställ upp två telefoner.</b> Den ena framifrån, den andra från sidan, helst 60–90° från den första. Samma höjd, ungefär i höftnivå, och hela kroppen i bild i båda.</li>'
@@ -499,7 +499,7 @@ export const TEXT = {
     gExportIntro: 'The export buttons are at the bottom of the take settings. Body (with hands and fingers) and face can go to Unity. The body can go to Blender as BVH – props too. If you loaded your own character you can export it as GLB with the animation in it: Blender opens it directly, and Unity reads it with Unity\'s free glTFast package.',
     mBody: 'Body mode', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face mode',
     figStyle: 'Figure', styleDetailed: 'Detailed', styleStick: 'Stick figure',
-    prop: 'Prop', propNone: 'None', propStick: 'Staff', propSword: 'Sword', propGolf: 'Golf club', propBat: 'Bat', propRacket: 'Racket', propHand: 'In hand', rightHand: 'Right', leftHand: 'Left',
+    prop: 'Prop', propNone: 'None', propStick: 'Staff', propSword: 'Long sword', propGolf: 'Golf club', propBat: 'Bat', propRacket: 'Tennis racket', propKatana: 'Katana', propRapier: 'Rapier', propDagger: 'Dagger', propBadminton: 'Badminton racket', propPingpong: 'Table tennis bat', propHockey: 'Hockey stick', propSpear: 'Spear', propAxe: 'Axe', propGSwords: 'Swords', propGRackets: 'Rackets', propGOther: 'Clubs and more', propHand: 'In hand', rightHand: 'Right', leftHand: 'Left',
     sideTitle: 'Import camera 2', sideOff: 'Remove', sideRemoved: 'Second camera removed – depth comes from one camera again.',
     side2How: '<p>A second phone from the side gives the movement real depth – how far forward and back arms and legs move. How to:</p><ol>'
       + '<li><b>Set up two phones.</b> One from the front, the other from the side, ideally 60–90° from the first. Same height, about hip level, the whole body in view in both.</li>'
@@ -531,4 +531,5 @@ export function apply(root = document) {
   root.querySelectorAll('[data-t-html]').forEach((el) => { el.innerHTML = t(el.dataset.tHtml).replace('{aiTerms}', t('aiTerms')).replace('{aiStrength}', t('aiStrength')); });
   root.querySelectorAll('[data-t-ph]').forEach((el) => { el.placeholder = t(el.dataset.tPh); });
   root.querySelectorAll('[data-t-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.tAria)); el.title = t(el.dataset.tAria); });
+  root.querySelectorAll('[data-t-label]').forEach((el) => { el.label = t(el.dataset.tLabel); });
 }
