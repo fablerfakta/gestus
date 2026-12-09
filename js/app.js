@@ -971,8 +971,26 @@ function setSheet(p) {
   if (p === 'ai' || p === 'hands') { $('#animSec').open = true; setAnimTab(p === 'ai' ? 'prompt' : 'hands'); }
   if (p === 'settings') document.querySelector('#takePanel > .tp-settings').open = true;
   showSaveBar();
-  if (p) requestAnimationFrame(() => $('#sheetHead').scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  requestAnimationFrame(() => fitSheet(true));
 }
+// with a sheet open, the stage gets shorter so the stage and the whole sheet fit on the screen without scrolling
+function fitSheet(scroll = false) {
+  const st = el.stage, cv = el.view;
+  st.style.height = '';
+  if (document.body.dataset.sheet) {
+    const top = st.getBoundingClientRect().top;
+    let bottom = top;
+    for (const sel of ['#sheetHead', '#editPanel', '#takePanel', '#rotoPane', '#charPane', '#camPane', '#saveBar']) {
+      const n = $(sel); if (n && n.offsetParent !== null) bottom = Math.max(bottom, n.getBoundingClientRect().bottom);
+    }
+    const over = (bottom - top) - (window.innerHeight - 10);
+    if (over > 0) st.style.height = `${Math.max(240, st.offsetHeight - over)}px`;
+    if (scroll) window.scrollTo({ top: Math.max(0, st.getBoundingClientRect().top + window.scrollY - 6), behavior: 'smooth' });
+  }
+  viewer.resize(); viewer.draw(); timeline?.resize?.();
+}
+addEventListener('resize', () => { if (document.body.dataset.sheet) fitSheet(); });
+document.addEventListener('toggle', (e) => { if (document.body.dataset.sheet && e.target.closest?.('main')) requestAnimationFrame(() => fitSheet()); }, true);
 // hands with fingers on the rig (a general setting, kept between visits)
 {
   const cb = $('#showHands');

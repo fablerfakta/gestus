@@ -488,3 +488,31 @@ body[data-sheet="mocap"] #camPane { display: block !important; }
 body[data-sheet="mocap"] #camPane .cam-pane-title { display: none; }
 .mocap-start { display: none; width: 100%; margin: 0 0 12px; }
 body[data-sheet="mocap"]:not(.cam-on) .mocap-start { display: block; }
+
+/* sheets under the stage: compact, so stage + sheet fit on one screen (stage shrinks to fit, see fitSheet) */
+#editPanel > #animSec { border-top: 0; padding-top: 0; margin-top: 0; }
+#editPanel { padding-top: 4px; }
+#handsPane [data-t="timingHint"] { display: none; }
+#handsPane details { padding-top: 6px; margin-top: 4px; }
+#handsPane .row.tight { margin: 4px 0; }
+#handsPane button.small, #handsPane .small-select { min-height: 38px; padding-top: 4px; padding-bottom: 4px; }
+#sheetHead { margin-top: 8px; }
+/* Settings sheet: two columns and tighter rows */
+body[data-sheet="settings"] .tp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; align-items: end; }
+body[data-sheet="settings"] .tp-grid > * { margin: 0 !important; min-width: 0; }
+body[data-sheet="settings"] .tp-grid > #propWrap, body[data-sheet="settings"] .tp-grid > #bodyOpts, body[data-sheet="settings"] .tp-grid > #faceOpts, body[data-sheet="settings"] .tp-grid > #refOpts, body[data-sheet="settings"] .tp-grid > label.check:first-child { grid-column: 1 / -1; }
+body[data-sheet="settings"] .tp-grid .row.settings { margin: 0; gap: 10px; }
+body[data-sheet="settings"] .tp-grid select, body[data-sheet="settings"] .tp-grid input[type="number"] { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
+body[data-sheet="settings"] .tp-grid label.check { font-size: 0.92rem; padding: 2px 0; margin: 0; }
+body[data-sheet="settings"] #bodyOpts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+body[data-sheet="settings"] #bodyOpts > label.check:nth-child(3), body[data-sheet="settings"] #treadOpts { grid-column: 1 / -1; }
+body[data-sheet="settings"] #treadOpts .field { margin: 2px 0 0; }
+/* camera / export / save sheets: a little tighter too */
+body[data-sheet="mocap"] #camPane .row.settings { margin: 4px 0; }
+body[data-sheet="mocap"] #camPane select { min-height: 40px; }
+/* Importera kamera 2: the instructions in a compact form */
+body[data-sheet="side"] .side-how { font-size: 0.8rem; line-height: 1.32; padding: 8px 10px; margin: 0; border: 0; background: transparent; }
+body[data-sheet="side"] .side-how ol { margin: 4px 0; padding-left: 1.2em; }
+body[data-sheet="side"] .side-how li { margin: 2px 0; }
+body[data-sheet="side"] .side-how p { margin: 2px 0; }
+body[data-sheet="side"] #takePanel { padding-top: 6px; padding-bottom: 6px; }
