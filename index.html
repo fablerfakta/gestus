@@ -142,7 +142,7 @@
         <select id="rotoFig" hidden><option value="3d"></option></select>
         <div class="row">
           <button id="rotoCamBtn" type="button" data-t="rotoFilm" hidden></button>
-          <button id="importBtn" type="button" data-t="importVideo"></button>
+          <button id="importBtn" class="small" type="button" data-t="importVideo"></button>
           <input id="fileIn" type="file" accept="video/*" hidden>
         </div>
         <p class="muted small" data-t="importHint"></p>
@@ -151,7 +151,7 @@
         <p class="muted small" data-t="myCharHint"></p>
         <p id="charInfo" class="small"></p>
         <div class="row">
-          <button id="charLoadBtn" type="button" data-t="charLoad"></button>
+          <button id="charLoadBtn" class="small" type="button" data-t="charLoad"></button>
           <button id="charDelBtn" class="danger small" type="button" data-t="charDelete" hidden></button>
           <input id="charIn" type="file" accept=".glb,model/gltf-binary" hidden>
         </div>
@@ -315,7 +315,7 @@
 
     <section id="takePanel" class="panel" hidden>
       <div id="sideWrap" class="side-cam tp-side">
-        <div class="guide-text side-how" data-t-html="side2How"></div>
+        <details class="side-how-d"><summary data-t="howTo"></summary><div class="guide-text side-how" data-t-html="side2How"></div></details>
         <p id="sideInfo" class="side-status"></p>
         <div class="row">
           <button id="sideBtn" type="button" hidden></button>
