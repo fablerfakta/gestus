@@ -294,15 +294,36 @@ function packRaw(raw) {
 }
 
 // ---------- camera ----------
+// ask for the camera; if the phone refuses the wished size/fps, try again with less, and explain a refusal clearly
+async function openStream(facing) {
+  const tries = [
+    { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: +el.camFps.value || 30 } },
+    { facingMode: facing },
+    true,
+  ];
+  let last;
+  for (const video of tries) {
+    try { return await navigator.mediaDevices.getUserMedia({ video, audio: false }); }
+    catch (e) { last = e; if (e?.name === 'NotAllowedError' || e?.name === 'SecurityError') break; }
+  }
+  throw last;
+}
+function camError(e) {
+  console.error(e);
+  const n = e?.name;
+  const key = n === 'NotAllowedError' || n === 'SecurityError' ? 'camDenied' : n === 'NotReadableError' || n === 'AbortError' ? 'camBusy' : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'camNone' : null;
+  if (!key) { toast(t('camFail'), 5000); return; }
+  $('#installDlg h3').textContent = t('camTitle');
+  $('#installHow').innerHTML = t(key);
+  $('#installDlg').showModal();
+}
 async function startCamera() {
   try {
     await getTracker();
   } catch { return; }
   try {
-    state.stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: state.facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: +el.camFps.value || 30 } }, audio: false,
-    });
-  } catch (e) { console.error(e); toast(t('camFail'), 5000); return; }
+    state.stream = await openStream(state.facing);
+  } catch (e) { camError(e); return; }
   el.video.srcObject = state.stream;
   el.video.classList.toggle('mirror', state.facing === 'user');
   el.overlay.classList.toggle('mirror', state.facing === 'user');
@@ -333,10 +354,8 @@ async function switchCamera() {
   if (state.recording) return;
   state.stream?.getTracks().forEach((tr) => tr.stop());
   try {
-    state.stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: state.facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: +el.camFps.value || 30 } }, audio: false,
-    });
-  } catch (e) { console.error(e); toast(t('camFail'), 5000); stopCamera(); return; }
+    state.stream = await openStream(state.facing);
+  } catch (e) { camError(e); stopCamera(); return; }
   el.video.srcObject = state.stream;
   el.video.classList.toggle('mirror', state.facing === 'user');
   el.overlay.classList.toggle('mirror', state.facing === 'user');
@@ -815,6 +834,7 @@ $('#installBtn').onclick = async () => {
   // no install prompt from the browser: show how to do it on this phone
   const ua = navigator.userAgent;
   const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  $('#installDlg h3').textContent = t('installApp');
   $('#installHow').innerHTML = t(ios ? 'installIOS' : /Android|Mobile/.test(ua) ? 'installAndroid' : 'installDesktop');
   $('#installDlg').showModal();
 };
