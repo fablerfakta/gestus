@@ -419,3 +419,6 @@ body.menu-open { overflow: hidden; }
 .linkish { background: none; border: 0; padding: 0; color: #5fc3d6; text-decoration: underline; text-underline-offset: 3px; font-size: 0.86rem; min-height: 0; }
 .guide-text ul.gloss { padding-left: 1.1em; margin: 6px 0 12px; }
 .guide-text ul.gloss li { margin: 0 0 6px; line-height: 1.4; }
+/* play controls under the timeline */
+.stage .transport { bottom: 8px; }
+.stage .timeline { bottom: 50px; }
