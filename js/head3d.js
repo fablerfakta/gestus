@@ -141,7 +141,7 @@ export function drawMeshHead(name, ctx, V, marks, look, place, project, tone, sm
   const colorOf = (i, n) => {
     const fl = m.flag[i];
     if (fl === 2) return [96, 52, 50]; // inside of the mouth: a soft dark red, not black
-    if (fl === 3 || fl === 4) return [128, 134, 138]; // grey iris
+    if (fl === 3 || fl === 4) return [74, 78, 82]; // dark grey iris
     if (fl >= 6) return [58, 34, 22]; // pupil: dark brown
     const kind = m.region[i] === 5 ? 'eyeball' : null;
     let c = tone(n, kind);
