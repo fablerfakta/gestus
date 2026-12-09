@@ -591,7 +591,7 @@ async function createTake(raw, name, extra = {}) {
 
 async function openTake(take) {
   state.current = take;
-  el.saveBar.hidden = !take.unsaved;
+  showSaveBar();
   el.takeName.value = take.name;
   el.smooth.value = Math.round(take.smoothing * 100);
   el.smoothVal.textContent = el.smooth.value;
@@ -710,7 +710,16 @@ function drawTimeline() {
 
 const storable = (c) => Object.fromEntries(Object.entries(c).filter(([k]) => !k.startsWith('_')));
 let saveTimer;
+// "Keep this take?" sits at the bottom. For the example it only appears once you have changed something.
+const untouchedExample = (c) => c?.unsaved && c.example && !c.changed;
+function showSaveBar() {
+  const c = state.current;
+  el.saveBar.hidden = !c?.unsaved || untouchedExample(c);
+  el.takeName.closest('label').hidden = untouchedExample(c);
+}
 function persist() {
+  const c0 = state.current;
+  if (c0?.unsaved && c0.example && !c0.changed) { c0.changed = true; showSaveBar(); }
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     const c = state.current; if (!c || c.unsaved) return;
@@ -853,6 +862,7 @@ async function showExample() {
   }[state.mode];
   await createTake(ex[0](), ex[1]);
   state.current.example = true;
+  showSaveBar();
 }
 el.sampleBtn.onclick = () => showExample();
 el.quality.onchange = () => { try { localStorage.setItem('gestus.quality', el.quality.value); } catch {} if (state.running) getLandmarker(); };
