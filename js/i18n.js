@@ -43,13 +43,7 @@ export const TEXT = {
       + '<li><b>Styrka:</b> skriv ”liten” eller ”stor”, ett antal frames (”8 frames”) eller procent (”30 %”).</li>'
       + '<li><b>Tid:</b> ”vid 1,5 s” eller ”mellan 1 och 2 s”. Utan tid letar appen upp den största rörelsen i hela tagningen.</li></ul>',
     gAiT: 'AI-animation',
-    gAi: '<p>Med AI-animation skriver du vad som ska hända med rörelsen, i stället för att sätta keys och dra i leder själv. Appen gör om det du skriver till vanliga keys som du sedan kan justera för hand.</p><ol>'
-      + '<li><b>Öppna en tagning</b> eller exemplet i Kroppsläge.</li>'
-      + '<li><b>Tryck på ••• på tidslinjen → AI-animation.</b></li>'
-      + '<li><b>Skriv kroppsdel och animationsprincip</b>, t.ex. ”höger arm anticipation follow-through”, och tryck <i>Kör</i>.</li>'
-      + '<li><b>Titta på resultatet.</b> Nya keys syns som prickar i tidslinjen. Dra i dem eller i lederna för att finjustera, eller ångra med ↶.</li></ol>'
-      + '{aiStrength}'
-      + '<p class="note">Bra att veta: appen känner igen animationstermer och kroppsdelar på svenska och engelska och räknar fram keys utifrån dem – den förstår inte fritt formulerade meningar. Squash och stretch, anticipation och de andra principerna fungerar i Kroppsläge; i Ansiktsläge går bara timing.</p>',
+    gAi: '<p>Regelbaserad kommandotolk: kroppsdel + princip, t.ex. ”höger arm anticipation follow-through” eller ”hold 0,5 s”. Resultatet blir vanliga keys som du kan redigera. Svenska och engelska; principerna fungerar i Kroppsläge, i Ansiktsläge bara timing. Termerna finns i Ordlistan.</p>{aiStrength}',
     gGlossT: 'Ordlista – animationstermer',
     gGloss: '<p>Termer som används i animation, oftast på engelska även i Sverige.</p>'
       + '<h4>Timing – när och hur fort</h4><ul class="gloss">'
@@ -115,10 +109,10 @@ export const TEXT = {
     delete: 'Radera', confirmDelete: 'Radera tagningen?',
     library: 'Dina sparade tagningar', empty: 'Inga tagningar ännu.', frames: 'frames',
     unityTitle: 'Så kommer rörelsen in i Unity',
-    unity1: 'Ladda ner importskriptet och lägg det i en mapp som heter Editor i ditt Unity-projekt (t.ex. Assets/Gestus/Editor/).',
-    unity2: 'Exportera din tagning till Unity och lägg .json-filen i Assets.',
-    unity3: 'Öppna Tools → Gestus → Import motion, välj filen och din figur och tryck Create animation.',
-    unity4: 'Du får en .anim-fil som fungerar på alla Humanoid-figurer.',
+    unity1: 'Lägg importskriptet i en Editor-mapp (t.ex. Assets/Gestus/Editor/).',
+    unity2: 'Exportera till Unity och lägg .json-filen i Assets.',
+    unity3: 'Tools → Gestus → Import motion → välj fil och avatar → Create animation.',
+    unity4: 'Resultat: Humanoid .anim, retargetbar till alla Humanoid-avatarer.',
     downloadScript: 'Ladda ner GestusImporter.cs',
     tips: 'Tips för bra inspelning', tip1: 'Hela kroppen i bild, från huvud till fötter.', tip2: 'Jämnt ljus och kläder som syns mot bakgrunden.', tip3: 'Stå still en sekund i början och slutet.', tip4: 'Rörelser rakt mot kameran blir osäkrare än i sidled.',
     privacy: 'All analys sker i din telefon. Video och rörelser sparas bara på den här enheten.',
@@ -126,13 +120,13 @@ export const TEXT = {
     modeBody: 'Body Mode', modeFace: 'Face Mode', faceOk: 'Ansiktet syns', noFace: 'Inget ansikte syns', faceTake: 'Ansikte',
     swapLR: 'Byt vänster/höger', exportCsv: 'Exportera CSV (Blender)', exportVideo: 'Exportera film (MP4)', videoRec: 'Gör film… {p} %', videoWebm: 'Din webbläsare kan bara spara film som WebM. Den går att öppna i de flesta spelare och klippprogram.', videoFail: 'Det gick inte att göra en film i den här webbläsaren.',
     faceHint: '51 uttryck med ARKit-namn (blinkningar, leenden, ögonbryn, käke …). Om ögon eller mungipor hamnar på fel sida på din figur: bocka i Byt vänster/höger.',
-    unityFace: 'Ansiktstagningar blir blendshape-kurvor. Din figur behöver blendshapes med ARKit-namn (t.ex. eyeBlinkLeft, jawOpen) – vanligt i VRoid, Ready Player Me, Character Creator och många Blender-riggar.',
+    unityFace: 'Ansikte blir blendshape-kurvor med ARKit-namn (eyeBlinkLeft, jawOpen …).',
     modeUpper: 'Upper Body Mode', modeHands: 'Hand Mode', handsOk: 'Händerna syns', noHands: 'Inga händer syns', handsTake: 'Händer', upperTake: 'Överkropp',
-    unityHands: 'Händer och fingrar följer med i klippet om din figur har fingerben i sin Humanoid-avatar. Vill du bara använda armar eller händer: lägg klippet på ett eget lager i Animatorn med en Avatar Mask.',
+    unityHands: 'Fingrar kräver fingerben i avataren. Använd Avatar Mask på ett eget lager för partiell kropp.',
     blenderTitle: 'Så kommer rörelsen in i Blender',
-    blender1: 'Kropp: exportera BVH och välj File → Import → Motion Capture (.bvh) i Blender.',
-    blender2: 'Ansikte: ladda ner tillägget nedan och installera det under Edit → Preferences → Add-ons → Install.',
-    blender3: 'Markera din figur (den behöver shape keys med ARKit-namn, t.ex. eyeBlinkLeft, jawOpen) och välj File → Import → Gestus Face CSV.',
+    blender1: 'Kropp: File → Import → Motion Capture (.bvh).',
+    blender2: 'Ansikte: installera tillägget nedan (Preferences → Add-ons → Install).',
+    blender3: 'Markera meshen med ARKit-shape keys → File → Import → Gestus Face CSV.',
     downloadBlender: 'Ladda ner Blender-tillägget',
     pickHint: 'Dra en led för att flytta den – tryck för att välja', falloffShort: 'Falloff', noJoint: '— Välj led —',
     moveKey: 'Flytta nyckelposition', oneBack: '◀ 1 frame', oneFwd: '1 frame ▶',
@@ -173,73 +167,19 @@ export const TEXT = {
     rootScale: 'Root motion', rootScaleHint: '100 % = figuren förflyttar sig lika långt som du, skalat efter figurens storlek. 0 % = in place: figuren står kvar på samma ställe.',
     boneMapping: 'Bone mapping (retargeting)', boneMappingHint: 'Vilket ben i figurens rigg som följer varje led. Appen väljer själv utifrån namnen – ändra här om något blev fel. Röda leder saknar ben.',
     mapReset: 'Återställ automatisk bone mapping', mapNone: '— inget ben —',
-    gCharT: 'Din egen figur – riggar från Tripo, Meshy och Mixamo',
-    gChar: '<p>Du kan ladda in en egen <b>riggad</b> figur och göra mocap och animation direkt på den. Rörelsen läggs på figurens egen rigg (retargeting), så det du ser är exakt det du exporterar.</p><ol>'
-      + '<li><b>Gör figuren</b> i t.ex. Tripo, Meshy eller Mixamo och låt den auto-riggas. Exportera som <b>GLB</b>. Figuren bör stå i T-pose eller A-pose och ha ett vanligt humanoid-skelett.</li>'
-      + '<li><b>Ladda in den:</b> ••• på tidslinjen → Importera rigg → Ladda in figur (GLB). Appen visar hur många av de 17 huvudlederna den hittade. Figuren sparas i telefonen och finns kvar nästa gång.</li>'
-      + '<li><b>Kontrollera bone mapping.</b> Står det färre än 17 leder, eller rör sig en arm eller ett ben konstigt: öppna Bone mapping (retargeting) och välj rätt ben för varje led.</li>'
-      + '<li><b>Framsida:</b> appen känner själv av om figuren är vänd mot +Z eller −Z. Rör sig figuren spegelvänt eller baklänges, välj framsida manuellt.</li>'
-      + '<li><b>Root motion:</b> 100 % låter figuren förflytta sig som du. 0 % ger en animation in place, t.ex. för gång i ett spel där figuren styrs av spelkoden.</li>'
-      + '<li><b>Spela in eller öppna en tagning</b> och välj Figur → Min figur. Dra i figurens leder precis som i skelettet: det blir keyframes som vanligt. Skelettet ovanpå figuren kan stängas av under Din figur.</li>'
-      + '<li><b>Exportera GLB (din figur)</b> ger figuren med animationen inbakad. Blender öppnar den direkt (File → Import → glTF 2.0). I Unity behövs gratispaketet glTFast – eller använd Exportera till Unity, som ger en Humanoid-animation som passar alla Humanoid-figurer.</li></ol>'
-      + '<h4>Bra att veta</h4><ul>'
-      + '<li>Proportionerna följer figuren: rörelsen skalas efter figurens höfthöjd.</li>'
-      + '<li>Ben som kameran inte ser – svans, kappa, hår, vridben i armarna – står kvar i vilopose. Animera dem i Blender eller Unity.</li>'
-      + '<li>Fingrar och ansiktsuttryck (blendshapes) styr ännu inte den egna figuren.</li>'
-      + '<li>Bara GLB stöds, inte FBX eller VRM. Konvertera i Blender vid behov.</li>'
-      + '</ul>',
+    gCharT: 'Egen rigg',
+    gChar: '<p>Retargeting direkt till din egen rigg – det du ser är det du exporterar.</p><ol><li><b>GLB</b> med humanoid-skelett i T- eller A-pose (t.ex. auto-rigg från Tripo, Meshy, Mixamo). FBX/VRM: konvertera i Blender.</li><li>••• → <i>Importera rigg</i>. Appen mappar de 17 huvudlederna automatiskt; justera under Bone mapping vid behov.</li><li><b>Framsida</b> (+Z/−Z) och <b>root scale</b> (0 % = in place).</li><li>Visa via Inställningar → Figur → Egen rigg.</li></ol><p class="muted small">Proportionerna skalas efter höfthöjd. Ben utan motsvarighet (svans, hår, twist bones) står kvar i vilopose. Fingrar och blendshapes styr ännu inte egen rigg.</p>',
     myChar: 'Importerad rigg', myCharHint: 'Ladda in en riggad figur som GLB, t.ex. från Tripo, Meshy eller Mixamo. Rörelsen läggs direkt på figurens egen rigg, och du kan exportera den som GLB med animationen i.',
     charLoad: 'Ladda in figur (GLB)', charDelete: 'Ta bort figuren', charSkeleton: 'Visa skelettet över figuren', styleChar: 'Egen rigg',
     charLoaded: 'Figuren är inladdad', charFound: 'leder hittade', charNone: 'Ingen figur inladdad.', charFail: 'Kunde inte läsa figuren. Är det en riggad GLB-fil?', charNoRig: 'Hittade ingen rigg i filen – figuren behöver ett skelett.',
     exportGlb: 'Exportera GLB (din figur)', noWebgl: 'Telefonen kan inte visa 3D-figurer (WebGL2 saknas).',
     guideTitle: 'Manual',
     guideIntro: 'Fem korta guider: spela in en rörelse, animera den, använda din egen figur, rotoskopera en film och få in rörelsen i Unity och Blender.',
-    gMocap: '<p><b>Motion capture</b> betyder att kameran ser hur du rör dig och gör om det till en rigg – ett digitalt skelett som en figur i Unity eller Blender kan följa.</p><ol>'
-      + '<li><b>Välj läge</b> med ikonerna: kropp eller ansikte. Kroppen följer även händer och fingrar. Vill du bara se hur det fungerar först? Tryck Prova exempel.</li>'
-      + '<li><b>Ställ telefonerna stadigt</b>, gärna lutade mot något. För hela kroppen behövs ungefär 2–3 meter avstånd så att du syns från huvud till fötter. Jämnt ljus och kläder som syns mot bakgrunden ger bäst resultat.'
-      + '<p class="note"><b>Två kameror ger bäst djup.</b> Med en kamera gissar appen hur långt fram eller bak armar och ben är. Med två telefoner ser den det på riktigt. Så här gör du:</p><ul class="note-list">'
-      + '<li><b>Vinkeln:</b> ställ den andra telefonen från sidan. Bäst är rät vinkel, 90 grader, som x- och z-axeln sett uppifrån. Får det inte plats går det bra snett också, t.ex. 45 eller 60 grader – appen räknar själv ut vinkeln mellan kamerorna och räknar rätt för den. Under ungefär 25 grader ser den andra kameran nästan inget djup.</li>'
-      + '<li><b>Vänster eller höger sida:</b> spelar ingen roll. Appen räknar själv ut vilken sida kameran står på.</li>'
-      + '<li><b>Höjd:</b> ställ båda kamerorna ungefär lika högt, gärna i höft- eller brösthöjd, och se till att hela kroppen syns i båda.</li>'
-      + '<li><b>Avstånd:</b> spelar ingen roll, och telefonerna behöver inte vara lika långt bort.</li>'
-      + '<li><b>Samtidigt:</b> båda måste filma samma rörelse samtidigt. Klappa gärna händerna en gång i början för att få en gemensam referenspunkt för båda kamerorna. Appen synkar filmerna själv, men de behöver överlappa.</li>'
-      + '<li><b>Sedan:</b> spela in med Gestus på den främre telefonen, öppna tagningen, välj <b>Importera kamera 2</b> under ••• på tidslinjen, tryck <b>Importera andra kameran</b> och välj filmen från den andra telefonen. Det fungerar lika bra om den främre filmen också är importerad.</li></ul></li>'
-      + '<li><b>Tryck på Kamera</b> under bilden. Byt mellan frontkameran och den bakre kameran med knappen nere i högra hörnet av bilden. Vänta tills det står att kroppen eller ansiktet syns. Prickarna i bilden visar vad appen följer.</li>'
-      + '<li><b>Håller du något?</b> Välj det under <i>Redskap i handen</i> under bilden – svärd, racket, klubba med mera. Redskapet följer handen i tagningen och kan ändras senare under Inställningar.</li>'
-      + '<li><b>Tryck på den röda knappen</b> i bildens högra hörn. Under nedräkningen hinner du ställa dig på plats. Stå still en sekund, gör rörelsen och stå still igen. En tagning kan vara högst 60 sekunder.</li>'
-      + '<li><b>Tryck på den röda knappen igen</b> för att stoppa. Appen räknar ut rörelsen och visar den på riggen.</li>'
-      + '<li><b>Spara eller släng.</b> Bara det du sparar hamnar i Dina sparade tagningar.</li></ol>'
-      + '<h4>Gå på stället – treadmill (gåband)</h4><p>Vill du ha en figur som går eller springer på stället, som du sedan lägger mot en bakgrund som rör sig (som i ett spel eller en scrollande film)? Gå på ett gåband och filma från sidan eller framifrån. Under <b>Inställningar</b> (••• på tidslinjen) väljer du vid <b>Inspelad på treadmill/gåband</b> om figuren ska gå framåt eller gå på stället.</p>'
-      + '<p class="muted small">Kort är bra: en rörelse per tagning är lättare att rätta och återanvända än en lång film.</p>',
-    gAnim: '<p>Inspelningen är din <b>råanimation</b>. Nu gör du den till din egen: rätta det som blev fel, förstärk det som ska synas och ändra timingen.</p><ol>'
-      + '<li><b>AI-animation eller Animera för hand.</b> Under ••• på tidslinjen väljer du hur du vill arbeta. I <i>Animera för hand</i> sätter du keys och drar i leder. I <i>AI-animation</i> skriver du vad som ska hända, t.ex. ”höger arm anticipation follow-through” eller ”hold 0,5 s”, så gör appen keysen åt dig. Se <a href="#gGloss" class="gloss-link">Ordlista – animationstermer</a> för vad som går att skriva.</li>'
-      + '<li><b>Titta igenom.</b> ▷ spelar, ‖ pausar och □ går tillbaka till början. ◂ och ▸ stegar en frame i taget. Dra i tidslinjen för att spola – sekunderna står ovanför. Ett finger snurrar vyn, två fingrar zoomar och flyttar. ⟲ återställer vyn.</li>'
-      + '<li><b>Zooma i tidslinjen.</b> Nyp med två fingrar på tidslinjen – du behöver inte trycka på den först, och riggen rör sig inte medan du nyper. Dra isär fingrarna för att zooma in: då syns varje frame som en ljus linje med framenummer. Nyp ihop för att se hela tagningen igen.</li>'
-      + '<li><b>Rätta en led.</b> Pausa på rätt frame och tryck på leden i bilden – namnet, t.ex. Höger axelled, visas under bilden. Dra leden dit du vill, eller vrid med reglagen X, Y och Z.</li>'
-      + '<li><b>Det blir en keyframe.</b> Ändringen sparas som en prick i tidslinjen och tonas mjukt in och ut. <i>Falloff</i> bestämmer över hur många frames.</li>'
-      + '<li><b>Tryck på en keyframe eller nyckelposition i tidslinjen</b> så kommer en halvcirkel med val upp runt den: radera, kopiera, klistra in och flytta en frame åt vänster eller höger. Du kan också dra den längs tidslinjen. Kopiera en pose och klistra in den på en annan nyckel – bra för loopar och för att hålla en pose.</li>'
-      + '<li><b>Fast eller squash &amp; stretch.</b> Fast håller armar och ben lika långa. Squash &amp; stretch låter dem töjas och tryckas ihop – bra för tecknad, överdriven rörelse.</li>'
-      + '<li><b>Flytta hela kroppen</b> genom att välja höften och dra, eller med reglagen Sida, Höjd och Djup.</li>'
-      + '<li><b>Ändra timingen</b> under Nyckelpositioner. Sätt + Nyckelposition på viktiga ögonblick, t.ex. där kastet släpps, och dra dem i tidslinjen: rörelsen mellan dem sträcks ut eller trycks ihop. Välj Easing (ease in, ease out) för mjuk start och inbromsning, och Hold för en paus.</li>'
-      + '<li><b>Lås händer och fötter</b> när de ska stå still, t.ex. en hand mot ett bord eller en fot i marken.</li>'
-      + '<li><b>Ge figuren ett redskap.</b> Under Redskap i tagningens inställningar väljer du stav, svärd, golfklubba, slagträ eller racket och vilken hand som håller det. Dra i redskapets spets för att vinkla det.</li>'
-      + '<li><b>Figur:</b> Streckgubbe är den vanliga riggen. Detaljerad visar en figur med kropp och huvud. <b>Din egen figur:</b> ladda in en riggad GLB, t.ex. från Tripo, Meshy eller Mixamo, under ••• på tidslinjen → Importera rigg. Rörelsen läggs då direkt på figurens egen rigg, och du drar i figurens leder precis som i skelettet.</li>'
-      + '<li><b>Lägg till ansiktet från Face Mode.</b> Spela in ansiktet i Face Mode och spara tagningen – gärna samtidigt som kroppen, med en andra telefon riktad mot ansiktet. Öppna sedan Body-tagningen, gå till <i>Animation → Ansikte (från Face Mode)</i> och välj Face-tagningen. Skelettets huvud får då ansiktsuttrycken, blinkningarna och blicken.'
-      + '<br><b>Synka:</b> spela upp och leta efter ett tydligt ögonblick, t.ex. en klapp eller en blinkning. Stega med ◀ 1 frame / 1 frame ▶ (eller 10 frames åt gången) tills ansiktet hamnar rätt. <i>Starta ansiktet här</i> lägger ansiktets början på den frame du står på.'
-      + '<br>Ansiktet följer kroppens timing: Hold och ändrade nyckelpositioner flyttar ansiktet också. Ändringar du gör i Face-tagningen syns här nästa gång du öppnar Body-tagningen. Exportera ansiktet synkat med <i>Ansiktet → Unity</i> eller <i>Ansiktet → CSV (Blender)</i> – det får samma fps och antal frames som kroppen.</li>'
-      + '<li><b>Ångra</b> med ↶ om något blev fel.</li>'
-      + '<li><b>Exportera</b> – se guiden <i>Få in rörelsen i Unity och Blender</i>.</li></ol>'
-      + '<p class="muted small">Animatörstips: sätt inte för många keyframes. Rätta de viktigaste poserna först och låt inspelningen sköta resten.</p>',
-    gRoto: '<p><b>Rotoskopering</b> betyder att du lägger riggen över en film och ser till att den följer personen. Det fungerar precis likadant om du filmar själv i appen eller importerar en video.</p><ol>'
-      + '<li><b>Öppna ••• på tidslinjen → Rotoskopering.</b></li>'
-      + '<li><b>Filma eller importera.</b> Filma med kameran startar kameran: tryck på den röda knappen för att spela in och tryck igen för att stoppa. Importera video  låter dig välja en film från telefonen. Högst 60 sekunder används.</li>'
-      + '<li><b>Appen trackar filmen</b> och lägger riggen ovanpå. 🎞 tänder och släcker filmen bakom riggen.</li>'
-      + '<li><b>Passa in.</b> Nyp och dra för att zooma och flytta så att riggen ligger över personen. 🔗 låser riggen mot filmen så att de zoomas tillsammans.</li>'
-      + '<li><b>Sätt egna markörer</b> för bäst resultat. Under Markörer och tracking: tryck Visa markörer och dra dem till huvud, axlar, armbågar, händer, höfter, knän och fötter. Tryck Tracka härifrån så följer de filmen. Halkar en markör: spola dit, dra den rätt och tracka igen. Tryck sist Använd på riggen.</li>'
-      + '<li><b>Finjustera</b> enskilda leder i keyframes precis som i guiden <i>Animera det du har spelat in</i>.</li></ol>'
-      + '<p class="muted small">Hittar appen ingen person i filmen står riggen still, och du poserar den själv mot filmen frame för frame – klassisk rotoskopering.</p>',
-    gExportT: 'Få in rörelsen i Unity och Blender',
-    gExportIntro: 'Exportknapparna finns längst ner i tagningens inställningar. Kropp (med händer och fingrar) och ansikte kan gå till Unity. Kroppen kan gå till Blender som BVH – även redskap. Har du laddat in en egen figur kan du exportera den som GLB med animationen i: Blender öppnar den direkt, och Unity läser den med Unitys gratispaket glTFast.',
+    gMocap: '<p>Markerless optisk mocap med MediaPipe (pose + händer) i telefonen. En kamera ger monokulärt skattat djup; lägg till en andra vy för trianguleringsbaserat djup.</p><ol><li><b>Setup.</b> Låst kamera, hela kroppen i bild (ca 2–3 m), jämnt ljus, kontrast mot bakgrunden. Start och slut i neutral pose ger rena in/ut-punkter.</li><li><b>Inspelning.</b> ••• → <i>Motion capture</i>: kamera, fps (24/30/60), trackingkvalitet, nedräkning och redskap i handen. Max 60 s per tagning – håll tagningarna korta, en action per klipp.</li><li><b>Två kameror.</b> Andra vyn ca 60–90° från den första (fungerar ned till ca 25°), ungefär samma höjd. Sida och avstånd spelar ingen roll – vinkeln räknas ut automatiskt. Gör en klapp i början som synkpunkt. Importera via ••• → <i>Importera kamera 2</i>.</li><li><b>Solve.</b> Under Inställningar: smoothing, root motion (XZ och Y), foot plant och treadmill (gå framåt eller in place).</li><li><b>Spara</b> – osparade tagningar försvinner.</li></ol>',
+    gAnim: '<p>Capturen är basen; allt du gör läggs som ett additivt lager ovanpå och kan alltid ångras.</p><ol><li><b>AI-animation eller Animera för hand</b> under •••.</li><li><b>Pose keys.</b> Välj led, dra eller vrid (X/Y/Z). Falloff styr in-/uttoning i frames. Tryck på en key för radera/kopiera/klistra in/flytta. Fast eller squash &amp; stretch avgör om benlängder får ändras.</li><li><b>Root.</b> Välj höften och dra, eller Sida/Höjd/Djup.</li><li><b>Retime.</b> Nyckelpositioner sträcker och komprimerar tiden mellan sig; ease in/out och hold per nyckel.</li><li><b>Lås</b> händer och fötter (IK-pins) för kontakter.</li><li><b>Tidslinje.</b> Nyp för att zooma till framenivå; ◂ ▸ stegar en frame.</li><li><b>Ansikte från Face Mode</b> läggs på huvudet, synkas med offset och följer kroppens retime.</li></ol>',
+    gRoto: '<ol><li>••• → <i>Rotoskopering</i> → Importera video (max 60 s). Filmen trackas och riggen läggs ovanpå.</li><li>🎞 visar/döljer plattan, 🔗 låser vyn mot filmen.</li><li><b>Markörer:</b> placera på huvud, axlar, armbågar, händer, höfter, knän och fötter, tracka framåt, rätta där de glider och applicera på riggen.</li><li>Finjustera med pose keys. Utan detekterad person poserar du riggen manuellt mot plattan.</li></ol>',
+    gExportT: 'Export till Unity och Blender',
+    gExportIntro: 'Allt exporteras från ••• → <i>Exportera rigg</i>: Unity (Humanoid .anim via importskriptet, inkl. fingrar och ARKit-blendshapes), BVH och ansikts-CSV för Blender, GLB med inbakad animation för egen rigg (Unity kräver glTFast) och film (MP4/WebM).',
     mBody: 'Kropps\u00ADläge', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Ansikts\u00ADläge',
     figStyle: 'Figur', styleDetailed: 'Detaljerad', styleStick: 'Streckgubbe',
     prop: 'Redskap', propNone: 'Inget', propStick: 'Stav', propSword: 'Långsvärd', propGolf: 'Golfklubba', propBat: 'Slagträ', propRacket: 'Tennisracket', propKatana: 'Katana', propRapier: 'Värja', propDagger: 'Dolk', propBadminton: 'Badmintonracket', propPingpong: 'Pingisracket', propHockey: 'Hockeyklubba', propSpear: 'Spjut', propAxe: 'Yxa', propGSwords: 'Svärd', propGRackets: 'Racketar', propGOther: 'Klubbor och annat', camProp: 'Redskap i handen', propHand: 'I handen', rightHand: 'Höger', leftHand: 'Vänster',
@@ -255,7 +195,7 @@ export const TEXT = {
     maxLen: 'Max 60 sekunder – inspelningen stoppades.', maxImport: 'Bara de första 60 sekunderna av filmen används.',
     feedback: '✉ Hittat ett fel eller har en idé?', feedbackHint: 'Hittat ett fel eller har en idé? Mejla fablerfakta@proton.me.',
     kmDelete: 'Radera', kmCopy: 'Kopiera', kmPaste: 'Klistra in', copied: 'Posen är kopierad', pasted: 'Posen är inklistrad', frameBack: 'En frame bakåt', frameFwd: 'En frame framåt',
-    gMocapT: 'Spela in motion capture',
+    gMocapT: 'Motion capture',
     gAnimT: 'Animera',
     gRotoT: 'Rotoskopera importerad video',
   },
@@ -302,13 +242,7 @@ export const TEXT = {
       + '<li><b>Strength:</b> write “small” or “big”, a number of frames (“8 frames”) or percent (“30 %”).</li>'
       + '<li><b>Time:</b> “at 1.5 s” or “between 1 and 2 s”. Without a time the app finds the biggest movement in the whole take.</li></ul>',
     gAiT: 'AI animation',
-    gAi: '<p>With AI animation you write what should happen to the movement instead of setting keys and dragging joints yourself. The app turns what you write into ordinary keys that you can then adjust by hand.</p><ol>'
-      + '<li><b>Open a take</b> or the example in Body mode.</li>'
-      + '<li><b>Tap ••• on the timeline → AI animation.</b></li>'
-      + '<li><b>Write a body part and an animation principle</b>, e.g. “right arm anticipation follow-through”, and tap <i>Run</i>.</li>'
-      + '<li><b>Look at the result.</b> New keys show as dots on the timeline. Drag them or the joints to fine-tune, or undo with ↶.</li></ol>'
-      + '{aiStrength}'
-      + '<p class="note">Good to know: the app recognises animation terms and body parts in English and Swedish and works out keys from them – it does not understand free sentences. Squash and stretch, anticipation and the other principles work in Body mode; in Face mode only timing works.</p>',
+    gAi: '<p>Rule-based command parser: body part + principle, e.g. “right arm anticipation follow-through” or “hold 0.5 s”. The result is ordinary keys you can edit. Swedish and English; the principles work in Body mode, Face mode only does timing. The terms are in the Glossary.</p>{aiStrength}',
     gGlossT: 'Glossary – animation terms',
     gGloss: '<p>Terms used in animation.</p>'
       + '<h4>Timing – when and how fast</h4><ul class="gloss">'
@@ -374,10 +308,10 @@ export const TEXT = {
     delete: 'Delete', confirmDelete: 'Delete this take?',
     library: 'Your saved takes', empty: 'No takes yet.', frames: 'frames',
     unityTitle: 'Getting the motion into Unity',
-    unity1: 'Download the importer script and put it in a folder called Editor in your Unity project (e.g. Assets/Gestus/Editor/).',
-    unity2: 'Export your take to Unity and put the .json file in Assets.',
-    unity3: 'Open Tools → Gestus → Import motion, pick the file and your Humanoid character and press Create animation.',
-    unity4: 'You get an .anim file that works on any Humanoid character.',
+    unity1: 'Put the importer script in an Editor folder (e.g. Assets/Gestus/Editor/).',
+    unity2: 'Export to Unity and put the .json file in Assets.',
+    unity3: 'Tools → Gestus → Import motion → pick file and avatar → Create animation.',
+    unity4: 'Result: a Humanoid .anim, retargetable to any Humanoid avatar.',
     downloadScript: 'Download GestusImporter.cs',
     tips: 'Tips for a good recording', tip1: 'Whole body in frame, head to feet.', tip2: 'Even light and clothes that stand out from the background.', tip3: 'Stand still for a second at the start and end.', tip4: 'Motion straight towards the camera is less reliable than sideways.',
     privacy: 'All analysis happens on your phone. Video and motion are only stored on this device.',
@@ -385,13 +319,13 @@ export const TEXT = {
     modeBody: 'Body Mode', modeFace: 'Face Mode', faceOk: 'Face visible', noFace: 'No face visible', faceTake: 'Face',
     swapLR: 'Swap left/right', exportCsv: 'Export CSV (Blender)', exportVideo: 'Export video (MP4)', videoRec: 'Making video… {p} %', videoWebm: 'Your browser can only save video as WebM. It opens in most players and editors.', videoFail: 'This browser cannot make a video.',
     faceHint: '51 expressions with ARKit names (blinks, smiles, brows, jaw …). If eyes or mouth corners end up on the wrong side of your character, tick Swap left/right.',
-    unityFace: 'Face takes become blendshape curves. Your character needs blendshapes with ARKit names (e.g. eyeBlinkLeft, jawOpen) – common in VRoid, Ready Player Me, Character Creator and many Blender rigs.',
+    unityFace: 'Face becomes blendshape curves with ARKit names (eyeBlinkLeft, jawOpen …).',
     modeUpper: 'Upper Body Mode', modeHands: 'Hand Mode', handsOk: 'Hands visible', noHands: 'No hands visible', handsTake: 'Hands', upperTake: 'Upper body',
-    unityHands: 'Hands and fingers come along in the clip if your character has finger bones in its Humanoid avatar. To use only the arms or hands: put the clip on its own Animator layer with an Avatar Mask.',
+    unityHands: 'Fingers need finger bones in the avatar. Use an Avatar Mask on its own layer for partial body.',
     blenderTitle: 'Getting the motion into Blender',
-    blender1: 'Body: export BVH and choose File → Import → Motion Capture (.bvh) in Blender.',
-    blender2: 'Face: download the add-on below and install it under Edit → Preferences → Add-ons → Install.',
-    blender3: 'Select your character (it needs shape keys with ARKit names, e.g. eyeBlinkLeft, jawOpen) and choose File → Import → Gestus Face CSV.',
+    blender1: 'Body: File → Import → Motion Capture (.bvh).',
+    blender2: 'Face: install the add-on below (Preferences → Add-ons → Install).',
+    blender3: 'Select the mesh with ARKit shape keys → File → Import → Gestus Face CSV.',
     downloadBlender: 'Download the Blender add-on',
     pickHint: 'Drag a joint to move it – tap to select', falloffShort: 'Falloff', noJoint: '— Pick a joint —',
     moveKey: 'Move key position', oneBack: '◀ 1 frame', oneFwd: '1 frame ▶',
@@ -432,73 +366,19 @@ export const TEXT = {
     rootScale: 'Root motion', rootScaleHint: '100 % = the character travels as far as you do, scaled to its size. 0 % = in place: the character stays on the spot.',
     boneMapping: 'Bone mapping (retargeting)', boneMappingHint: 'Which bone of the character\'s rig follows each joint. The app picks them from the names – change them here if something is wrong. Joints in red have no bone.',
     mapReset: 'Reset automatic bone mapping', mapNone: '— no bone —',
-    gCharT: 'Your own character – rigs from Tripo, Meshy and Mixamo',
-    gChar: '<p>You can load your own <b>rigged</b> character and do mocap and animation straight on it. The motion goes onto the character\'s own rig (retargeting), so what you see is exactly what you export.</p><ol>'
-      + '<li><b>Make the character</b> in e.g. Tripo, Meshy or Mixamo and let it auto-rig. Export it as <b>GLB</b>. It should stand in T-pose or A-pose and have a normal humanoid skeleton.</li>'
-      + '<li><b>Load it:</b> ••• on the timeline → Import rig → Load character (GLB). The app shows how many of the 17 main joints it found. The character is kept on the phone for next time.</li>'
-      + '<li><b>Check the bone mapping.</b> If fewer than 17 joints were found, or an arm or leg moves oddly: open Bone mapping (retargeting) and pick the right bone for each joint.</li>'
-      + '<li><b>Front:</b> the app detects whether the character faces +Z or −Z. If it moves mirrored or backwards, set the front by hand.</li>'
-      + '<li><b>Root motion:</b> 100 % lets the character travel like you. 0 % gives an in-place animation, e.g. for a walk in a game where the game code moves the character.</li>'
-      + '<li><b>Record or open a take</b> and pick Figure → My character. Drag the character\'s joints just like the skeleton: they become keyframes as usual. The skeleton on top of the character can be turned off under Your character.</li>'
-      + '<li><b>Export GLB (your character)</b> gives the character with the animation baked in. Blender opens it directly (File → Import → glTF 2.0). Unity needs the free glTFast package – or use Export to Unity, which gives a Humanoid animation that fits every Humanoid character.</li></ol>'
-      + '<h4>Good to know</h4><ul>'
-      + '<li>Proportions follow the character: the motion is scaled to its hip height.</li>'
-      + '<li>Bones the camera can\'t see – tail, cape, hair, twist bones in the arms – stay in the rest pose. Animate them in Blender or Unity.</li>'
-      + '<li>Fingers and facial expressions (blendshapes) don\'t drive your own character yet.</li>'
-      + '<li>Only GLB is supported, not FBX or VRM. Convert in Blender if needed.</li>'
-      + '</ul>',
+    gCharT: 'Own rig',
+    gChar: '<p>Retargeting straight onto your own rig – what you see is what you export.</p><ol><li><b>GLB</b> with a humanoid skeleton in T- or A-pose (e.g. auto-rigged in Tripo, Meshy, Mixamo). FBX/VRM: convert in Blender.</li><li>••• → <i>Import rig</i>. The 17 main joints are mapped automatically; adjust under Bone mapping if needed.</li><li><b>Facing</b> (+Z/−Z) and <b>root scale</b> (0 % = in place).</li><li>Show it via Settings → Figure → Own rig.</li></ol><p class="muted small">Proportions scale by hip height. Bones with no match (tail, hair, twist bones) stay in rest pose. Fingers and blendshapes don\'t drive your own rig yet.</p>',
     myChar: 'Imported rig', myCharHint: 'Load a rigged character as GLB, e.g. from Tripo, Meshy or Mixamo. The motion goes straight onto the character\'s own rig, and you can export it as GLB with the animation in it.',
     charLoad: 'Load character (GLB)', charDelete: 'Remove character', charSkeleton: 'Show the skeleton on the character', styleChar: 'Own rig',
     charLoaded: 'Character loaded', charFound: 'joints found', charNone: 'No character loaded.', charFail: 'Could not read the character. Is it a rigged GLB file?', charNoRig: 'No rig found in the file – the character needs a skeleton.',
     exportGlb: 'Export GLB (your character)', noWebgl: 'This phone can\'t show 3D characters (no WebGL2).',
     guideTitle: 'Manual',
     guideIntro: 'Five short guides: record a motion, animate it, use your own character, rotoscope a video and get the motion into Unity and Blender.',
-    gMocap: '<p><b>Motion capture</b> means the camera sees how you move and turns it into a rig – a digital skeleton that a character in Unity or Blender can follow.</p><ol>'
-      + '<li><b>Choose a mode</b> with the icons: body or face. The body also follows the hands and fingers. Just want to see how it works first? Tap Try example.</li>'
-      + '<li><b>Place the phones steadily</b>, ideally leaning against something. For the whole body you need about 2–3 metres so you are visible from head to feet. Even light and clothes that stand out from the background work best.'
-      + '<p class="note"><b>Two cameras give the best depth.</b> With one camera the app guesses how far forward or back arms and legs are. With two phones it actually sees it. Here is how:</p><ul class="note-list">'
-      + '<li><b>Angle:</b> put the second phone to the side. A right angle, 90 degrees, is best – like the x and z axes seen from above. If there is no room, an angle like 45 or 60 degrees works too – the app works out the angle between the cameras itself and calculates for it. Below about 25 degrees the second camera sees almost no depth.</li>'
-      + '<li><b>Left or right side:</b> doesn\'t matter. The app works out which side the camera is on.</li>'
-      + '<li><b>Height:</b> put both cameras at about the same height, ideally hip or chest height, and make sure the whole body is visible in both.</li>'
-      + '<li><b>Distance:</b> doesn\'t matter, and the phones don\'t have to be equally far away.</li>'
-      + '<li><b>At the same time:</b> both must film the same motion at the same time. Clap your hands once at the start to give both cameras a shared reference point. The app syncs the videos itself, but they need to overlap.</li>'
-      + '<li><b>Then:</b> record with Gestus on the front phone, open the take, choose <b>Import camera 2</b> under ••• on the timeline, tap <b>Import second camera</b> and pick the video from the other phone. It works just as well if the front video was imported too.</li></ul></li>'
-      + '<li><b>Tap Camera</b> below the picture. Switch between the front and back camera with the button in the bottom right corner of the picture. Wait until it says the body or face is visible. The dots in the picture show what the app follows.</li>'
-      + '<li><b>Holding something?</b> Pick it under <i>Prop in hand</i> below the picture – sword, racket, club and more. The prop follows the hand in the take and can be changed later under Settings.</li>'
-      + '<li><b>Tap the red button</b> in the right corner of the picture. The countdown gives you time to get in place. Stand still for a second, do the motion and stand still again. A take can be at most 60 seconds.</li>'
-      + '<li><b>Tap the red button again</b> to stop. The app works out the motion and shows it on the rig.</li>'
-      + '<li><b>Save or discard.</b> Only what you save ends up in Your saved takes.</li></ol>'
-      + '<h4>Walking on the spot – treadmill</h4><p>Want a character that walks or runs on the spot, to put against a moving background (as in a game or a scrolling film)? Walk on a treadmill and film it from the side or the front. Under <b>Settings</b> (••• on the timeline), choose at <b>Recorded on a treadmill</b> whether the character walks forward or on the spot.</p>'
-      + '<p class="muted small">Short is good: one motion per take is easier to fix and reuse than one long video.</p>',
-    gAnim: '<p>The recording is your <b>raw animation</b>. Now make it your own: fix what went wrong, push what should read, and change the timing.</p><ol>'
-      + '<li><b>AI animation or Hands on animation.</b> Under ••• on the timeline you choose how to work. In <i>Hands on animation</i> you set keys and drag joints. In <i>AI animation</i> you write what should happen, e.g. “right arm anticipation follow-through” or “hold 0.5 s”, and the app makes the keys for you. See <a href="#gGloss" class="gloss-link">Glossary – animation terms</a> for what you can write.</li>'
-      + '<li><b>Watch it.</b> ▷ plays, ‖ pauses and □ goes back to the start. ◂ and ▸ step one frame at a time. Drag the timeline to scrub – the seconds are shown above it. One finger orbits the view, two fingers zoom and pan. ⟲ resets the view.</li>'
-      + '<li><b>Zoom the timeline.</b> Pinch with two fingers on the timeline – no need to tap it first, and the rig stays still while you pinch. Spread your fingers to zoom in: each frame then shows as a light line with its frame number. Pinch together to see the whole take again.</li>'
-      + '<li><b>Fix a joint.</b> Pause on the right frame and tap the joint in the picture – its name, e.g. Right shoulder, shows below the picture. Drag the joint where you want it, or turn it with the X, Y and Z sliders.</li>'
-      + '<li><b>It becomes a keyframe.</b> The change is stored as a dot in the timeline and blends smoothly in and out. <i>Falloff</i> sets over how many frames.</li>'
-      + '<li><b>Tap a key in the timeline</b> and a half circle of choices opens around it: delete, copy, paste and move one frame left or right. You can also drag the key along the timeline. Copy a pose and paste it on another key – great for loops and holds.</li>'
-      + '<li><b>Fixed or squash &amp; stretch.</b> Fixed keeps arms and legs the same length. Squash &amp; stretch lets them stretch and squash – great for cartoony, exaggerated motion.</li>'
-      + '<li><b>Move the whole body</b> by picking the hips and dragging, or with the Side, Height and Depth sliders.</li>'
-      + '<li><b>Change the timing</b> under Key positions. Add + Key position at important moments, e.g. where the throw is released, and drag them in the timeline: the motion between them is stretched or squeezed. Pick an Easing (ease in, ease out) for soft starts and stops, and Hold for a pause.</li>'
-      + '<li><b>Lock hands and feet</b> when they should stay put, e.g. a hand on a table or a foot on the ground.</li>'
-      + '<li><b>Give the character a prop.</b> Under Prop in the take settings, pick a staff, sword, golf club, bat or racket and which hand holds it. Drag the tip of the prop to angle it.</li>'
-      + '<li><b>Figure:</b> Stick figure is the normal rig. Detailed shows a figure with a body and head. <b>Your own character:</b> load a rigged GLB, e.g. from Tripo, Meshy or Mixamo, under ••• on the timeline → Import rig. The motion then goes straight onto the character\'s own rig, and you drag its joints just like the skeleton.</li>'
-      + '<li><b>Add the face from Face Mode.</b> Record the face in Face Mode and save the take – ideally at the same time as the body, with a second phone aimed at the face. Then open the Body take, go to <i>Animation → Face (from Face Mode)</i> and pick the Face take. The skeleton\'s head now gets the expressions, blinks and eye direction.'
-      + '<br><b>Sync:</b> play and look for a clear moment, like a clap or a blink. Step with ◀ 1 frame / 1 frame ▶ (or 10 frames at a time) until the face lines up. <i>Start the face here</i> puts the start of the face on the frame you are on.'
-      + '<br>The face follows the body\'s timing: Hold and moved key positions move the face too. Changes you make in the Face take show up here the next time you open the Body take. Export the face in sync with <i>Face → Unity</i> or <i>Face → CSV (Blender)</i> – it gets the same fps and frame count as the body.</li>'
-      + '<li><b>Undo</b> with ↶ if something went wrong.</li>'
-      + '<li><b>Export</b> – see the guide <i>Get the motion into Unity and Blender</i>.</li></ol>'
-      + '<p class="muted small">Animator tip: don\'t set too many keyframes. Fix the most important poses first and let the recording handle the rest.</p>',
-    gRoto: '<p><b>Rotoscoping</b> means laying the rig over a video and making it follow the person. It works exactly the same whether you film in the app or import a video.</p><ol>'
-      + '<li><b>Open ••• on the timeline → Rotoscoping.</b></li>'
-      + '<li><b>Film or import.</b> Film with the camera starts the camera: tap the red button to record and again to stop. Import video  lets you pick a video from your phone. At most 60 seconds are used.</li>'
-      + '<li><b>The app tracks the video</b> and puts the rig on top. 🎞 shows and hides the video behind the rig.</li>'
-      + '<li><b>Line it up.</b> Pinch and drag to zoom and move so the rig sits over the person. 🔗 locks the rig to the video so they zoom together.</li>'
-      + '<li><b>Place your own markers</b> for the best result. Under Markers and tracking: tap Show markers and drag them to the head, shoulders, elbows, hands, hips, knees and feet. Tap Track from here and they follow the video. If a marker slips: scrub there, drag it right and track again. Finally tap Use on the rig.</li>'
-      + '<li><b>Fine-tune</b> single joints with keyframes just as in the guide <i>Animate what you recorded</i>.</li></ol>'
-      + '<p class="muted small">If the app finds no person in the video, the rig stands still and you pose it yourself against the video frame by frame – classic rotoscoping.</p>',
-    gExportT: 'Getting the motion into Unity and Blender',
-    gExportIntro: 'The export buttons are at the bottom of the take settings. Body (with hands and fingers) and face can go to Unity. The body can go to Blender as BVH – props too. If you loaded your own character you can export it as GLB with the animation in it: Blender opens it directly, and Unity reads it with Unity\'s free glTFast package.',
+    gMocap: '<p>Markerless optical mocap with MediaPipe (pose + hands) on the phone. One camera gives estimated monocular depth; add a second view for triangulated depth.</p><ol><li><b>Setup.</b> Locked-off camera, full body in frame (approx. 2–3 m), even light, contrast against the background. Start and end in a neutral pose for clean in/out points.</li><li><b>Recording.</b> ••• → <i>Motion capture</i>: camera, fps (24/30/60), tracking quality, countdown and prop in hand. Max 60 s per take – keep takes short, one action per clip.</li><li><b>Two cameras.</b> Second view approx. 60–90° from the first (works down to about 25°), roughly the same height. Side and distance don\'t matter – the angle is solved automatically. Clap at the start as a sync point. Import via ••• → <i>Import camera 2</i>.</li><li><b>Solve.</b> Under Settings: smoothing, root motion (XZ and Y), foot plant and treadmill (walk forward or in place).</li><li><b>Save</b> – unsaved takes are discarded.</li></ol>',
+    gAnim: '<p>The capture is the base; everything you do goes on an additive layer on top and can always be undone.</p><ol><li><b>AI animation or Hands on animation</b> under •••.</li><li><b>Pose keys.</b> Select a joint, drag or rotate (X/Y/Z). Falloff sets ease-in/out in frames. Tap a key to delete/copy/paste/move. Rigid or squash &amp; stretch sets whether bone lengths may change.</li><li><b>Root.</b> Select the hips and drag, or use Side/Height/Depth.</li><li><b>Retime.</b> Key positions stretch and compress time between them; ease in/out and hold per key.</li><li><b>Lock</b> hands and feet (IK pins) for contacts.</li><li><b>Timeline.</b> Pinch to zoom to frame level; ◂ ▸ step one frame.</li><li><b>Face from Face Mode</b> goes on the head, syncs with an offset and follows the body\'s retime.</li></ol>',
+    gRoto: '<ol><li>••• → <i>Rotoscoping</i> → Import video (max 60 s). The footage is tracked and the rig laid on top.</li><li>🎞 shows/hides the plate, 🔗 locks the view to the footage.</li><li><b>Markers:</b> place on head, shoulders, elbows, hands, hips, knees and feet, track forward, correct where they slip and apply to the rig.</li><li>Refine with pose keys. With no person detected you pose the rig by hand against the plate.</li></ol>',
+    gExportT: 'Export to Unity and Blender',
+    gExportIntro: 'Everything exports from ••• → <i>Export rig</i>: Unity (Humanoid .anim via the importer script, incl. fingers and ARKit blendshapes), BVH and face CSV for Blender, GLB with baked animation for your own rig (Unity needs glTFast) and video (MP4/WebM).',
     mBody: 'Body mode', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face mode',
     figStyle: 'Figure', styleDetailed: 'Detailed', styleStick: 'Stick figure',
     prop: 'Prop', propNone: 'None', propStick: 'Staff', propSword: 'Long sword', propGolf: 'Golf club', propBat: 'Bat', propRacket: 'Tennis racket', propKatana: 'Katana', propRapier: 'Rapier', propDagger: 'Dagger', propBadminton: 'Badminton racket', propPingpong: 'Table tennis bat', propHockey: 'Hockey stick', propSpear: 'Spear', propAxe: 'Axe', propGSwords: 'Swords', propGRackets: 'Rackets', propGOther: 'Clubs and more', camProp: 'Prop in hand', propHand: 'In hand', rightHand: 'Right', leftHand: 'Left',
@@ -514,7 +394,7 @@ export const TEXT = {
     maxLen: 'Max 60 seconds – recording stopped.', maxImport: 'Only the first 60 seconds of the video are used.',
     feedback: '✉ Found a bug or have an idea?', feedbackHint: 'Found a bug or have an idea? Email fablerfakta@proton.me.',
     kmDelete: 'Delete', kmCopy: 'Copy', kmPaste: 'Paste', copied: 'Pose copied', pasted: 'Pose pasted', frameBack: 'One frame back', frameFwd: 'One frame forward',
-    gMocapT: 'Record motion capture',
+    gMocapT: 'Motion capture',
     gAnimT: 'Animate',
     gRotoT: 'Rotoscope an imported video',
   },
