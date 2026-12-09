@@ -48,7 +48,7 @@ export const TEXT = {
       + '<li><b>Skriv kroppsdel och animationsprincip</b>, t.ex. ”höger arm anticipation follow-through”, och tryck <i>Kör</i>. Du kan också trycka på ett av exemplen under fältet.</li>'
       + '<li><b>Titta på resultatet.</b> Nya keys syns som prickar i tidslinjen. Dra i dem eller i lederna för att finjustera, eller ångra med ↶.</li></ol>'
       + '{aiTerms}'
-      + '<p class="note">Bra att veta: appen känner igen animationstermer och kroppsdelar på svenska och engelska och räknar fram keys utifrån dem – den förstår inte fritt formulerade meningar. Squash och stretch, anticipation och de andra principerna fungerar i Kroppsläge; i Ansiktsläge går bara timing. Alla termer förklaras i <i>Ordlista – animationstermer</i>.</p>',
+      + '<p class="note">Bra att veta: appen känner igen animationstermer och kroppsdelar på svenska och engelska och räknar fram keys utifrån dem – den förstår inte fritt formulerade meningar. Squash och stretch, anticipation och de andra principerna fungerar i Kroppsläge; i Ansiktsläge går bara timing. Alla termer förklaras i <a href="#gGloss" class="gloss-link">Ordlista – animationstermer</a>.</p>',
     gGlossT: 'Ordlista – animationstermer',
     gGloss: '<p>Termer som används i animation, oftast på engelska även i Sverige.</p>'
       + '<h4>Timing – när och hur fort</h4><ul class="gloss">'
@@ -223,7 +223,7 @@ export const TEXT = {
       + '<li><b>Lägg till ansiktet från Face Mode.</b> Spela in ansiktet i Face Mode och spara tagningen – gärna samtidigt som kroppen, med en andra telefon riktad mot ansiktet. Öppna sedan Body-tagningen, gå till <i>Animation → Ansikte (från Face Mode)</i> och välj Face-tagningen. Skelettets huvud får då ansiktsuttrycken, blinkningarna och blicken.'
       + '<br><b>Synka:</b> spela upp och leta efter ett tydligt ögonblick, t.ex. en klapp eller en blinkning. Stega med ◀ 1 frame / 1 frame ▶ (eller 10 frames åt gången) tills ansiktet hamnar rätt. <i>Starta ansiktet här</i> lägger ansiktets början på den frame du står på.'
       + '<br>Ansiktet följer kroppens timing: Hold och ändrade nyckelpositioner flyttar ansiktet också. Ändringar du gör i Face-tagningen syns här nästa gång du öppnar Body-tagningen. Exportera ansiktet synkat med <i>Ansiktet → Unity</i> eller <i>Ansiktet → CSV (Blender)</i> – det får samma fps och antal frames som kroppen.</li>'
-      + '<li><b>AI-animation eller Animera för hand.</b> Under ••• på tidslinjen väljer du hur du vill arbeta. I <i>Animera för hand</i> sätter du keys och drar i leder. I <i>AI-animation</i> skriver du vad som ska hända, t.ex. ”höger arm anticipation follow-through” eller ”hold 0,5 s”, så gör appen keysen åt dig. Se <i>Ordlista – animationstermer</i> för vad som går att skriva.</li>'
+      + '<li><b>AI-animation eller Animera för hand.</b> Under ••• på tidslinjen väljer du hur du vill arbeta. I <i>Animera för hand</i> sätter du keys och drar i leder. I <i>AI-animation</i> skriver du vad som ska hända, t.ex. ”höger arm anticipation follow-through” eller ”hold 0,5 s”, så gör appen keysen åt dig. Se <a href="#gGloss" class="gloss-link">Ordlista – animationstermer</a> för vad som går att skriva.</li>'
       + '<li><b>Ångra</b> med ↶ om något blev fel.</li>'
       + '<li><b>Exportera</b> – se guiden <i>Få in rörelsen i Unity och Blender</i>.</li></ol>'
       + '<p class="muted small">Animatörstips: sätt inte för många keyframes. Rätta de viktigaste poserna först och låt inspelningen sköta resten.</p>',
@@ -304,7 +304,7 @@ export const TEXT = {
       + '<li><b>Write a body part and an animation principle</b>, e.g. “right arm anticipation follow-through”, and tap <i>Run</i>. You can also tap one of the examples under the field.</li>'
       + '<li><b>Look at the result.</b> New keys show as dots on the timeline. Drag them or the joints to fine-tune, or undo with ↶.</li></ol>'
       + '{aiTerms}'
-      + '<p class="note">Good to know: the app recognises animation terms and body parts in English and Swedish and works out keys from them – it does not understand free sentences. Squash and stretch, anticipation and the other principles work in Body mode; in Face mode only timing works. All terms are explained in <i>Glossary – animation terms</i>.</p>',
+      + '<p class="note">Good to know: the app recognises animation terms and body parts in English and Swedish and works out keys from them – it does not understand free sentences. Squash and stretch, anticipation and the other principles work in Body mode; in Face mode only timing works. All terms are explained in <a href="#gGloss" class="gloss-link">Glossary – animation terms</a>.</p>',
     gGlossT: 'Glossary – animation terms',
     gGloss: '<p>Terms used in animation.</p>'
       + '<h4>Timing – when and how fast</h4><ul class="gloss">'
@@ -479,7 +479,7 @@ export const TEXT = {
       + '<li><b>Add the face from Face Mode.</b> Record the face in Face Mode and save the take – ideally at the same time as the body, with a second phone aimed at the face. Then open the Body take, go to <i>Animation → Face (from Face Mode)</i> and pick the Face take. The skeleton\'s head now gets the expressions, blinks and eye direction.'
       + '<br><b>Sync:</b> play and look for a clear moment, like a clap or a blink. Step with ◀ 1 frame / 1 frame ▶ (or 10 frames at a time) until the face lines up. <i>Start the face here</i> puts the start of the face on the frame you are on.'
       + '<br>The face follows the body\'s timing: Hold and moved key positions move the face too. Changes you make in the Face take show up here the next time you open the Body take. Export the face in sync with <i>Face → Unity</i> or <i>Face → CSV (Blender)</i> – it gets the same fps and frame count as the body.</li>'
-      + '<li><b>AI animation or Hands on animation.</b> Under ••• on the timeline you choose how to work. In <i>Hands on animation</i> you set keys and drag joints. In <i>AI animation</i> you write what should happen, e.g. “right arm anticipation follow-through” or “hold 0.5 s”, and the app makes the keys for you. See <i>Glossary – animation terms</i> for what you can write.</li>'
+      + '<li><b>AI animation or Hands on animation.</b> Under ••• on the timeline you choose how to work. In <i>Hands on animation</i> you set keys and drag joints. In <i>AI animation</i> you write what should happen, e.g. “right arm anticipation follow-through” or “hold 0.5 s”, and the app makes the keys for you. See <a href="#gGloss" class="gloss-link">Glossary – animation terms</a> for what you can write.</li>'
       + '<li><b>Undo</b> with ↶ if something went wrong.</li>'
       + '<li><b>Export</b> – see the guide <i>Get the motion into Unity and Blender</i>.</li></ol>'
       + '<p class="muted small">Animator tip: don\'t set too many keyframes. Fix the most important poses first and let the recording handle the rest.</p>',

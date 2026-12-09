@@ -479,3 +479,4 @@ body[data-sheet="export"] #takePanel > .tp-export { display: flex !important; fl
 body:not([data-sheet="roto"]) #rotoPane, body:not([data-sheet="rig"]) #charPane { display: none !important; }
 .cam-pane { margin-top: 12px; }
 .cam-pane-title { display: block; margin-bottom: 8px; }
+.gloss-link{color:#f2b84b;text-decoration:underline;text-underline-offset:3px;font-weight:600}

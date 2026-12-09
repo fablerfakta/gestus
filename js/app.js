@@ -851,6 +851,7 @@ document.querySelectorAll('#menu [data-open]').forEach((b) => {
   const p = document.getElementById(b.dataset.open);
   b.onclick = () => { p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); };
 });
+document.addEventListener('click', (e) => { const a = e.target.closest('.gloss-link'); if (!a) return; e.preventDefault(); openGuide('gGloss'); });
 el.menuClose.onclick = el.menuBackdrop.onclick = () => openMenu(false);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openMenu(false); });
 el.library.addEventListener('click', (e) => { if (e.target.closest('.take-item')) openMenu(false); });
