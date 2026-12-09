@@ -422,3 +422,6 @@ body.menu-open { overflow: hidden; }
 /* play controls under the timeline */
 .stage .transport { bottom: 8px; }
 .stage .timeline { bottom: 50px; }
+/* slim timeline: a third of the old height */
+.timeline { height: 26px; }
+.stage .timeline { bottom: 50px; }

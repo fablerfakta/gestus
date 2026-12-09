@@ -24,17 +24,17 @@ export class Timeline {
   _x(o) { const pad = this._pad(), n = Math.max(1, (this.data?.count || 1) - 1); return pad + (o / n) * (this.c.width - pad * 2); }
   _oRaw(x) { const pad = this._pad(), n = Math.max(1, (this.data?.count || 1) - 1); return Math.round(((x - pad) / (this.c.width - pad * 2)) * n); }
   _o(x) { return Math.min(Math.max(1, (this.data?.count || 1) - 1), Math.max(0, this._oRaw(x))); }
-  _rows() { const d = this.dpr || 1, H = this.c.height; return { ruler: 12 * d, key: 20 * d, mid: H * 0.58, lock: H - 7 * d }; }
+  // a slim timeline: seconds along the top, keys and joint keys on one line, locks along the bottom edge
+  _rows() { const d = this.dpr || 1, H = this.c.height; return { ruler: 8 * d, key: H - 9 * d, mid: H - 9 * d, lock: H - 1.5 * d }; }
   // canvas pixel -> CSS pixel relative to the canvas (for placing the menu)
   css(x, y) { return [x / (this.dpr || 1), y / (this.dpr || 1)]; }
 
   _hit(x, y) {
     const d = this.dpr || 1, R = this._rows();
-    let best = null, bd = 18 * d;
-    if (y < R.mid - 5 * d) {
-      this.data.keys.forEach((k, i) => { const dd = Math.abs(this._x(k.o) - x); if (i > 0 && dd < bd) { bd = dd; best = { type: 'time', i, o: k.o }; } });
-    }
-    if (!best && Math.abs(y - R.mid) < 16 * d) {
+    let best = null, bd = 10 * d;
+    void y;
+    this.data.keys.forEach((k, i) => { const dd = Math.abs(this._x(k.o) - x); if (i > 0 && dd < bd) { bd = dd; best = { type: 'time', i, o: k.o }; } });
+    if (!best) {
       bd = 14 * d;
       for (const p of this.data.poseKeys) { const dd = Math.abs(this._x(p.o) - x); if (dd < bd) { bd = dd; best = { type: 'pose', s: p.s, o: p.o }; } }
     }
@@ -96,49 +96,49 @@ export class Timeline {
     if (D.fps) {
       const secs = (D.count - 1) / D.fps, pxPerSec = (this._x(D.fps) - this._x(0));
       const major = pxPerSec > 34 * d ? 1 : pxPerSec > 14 * d ? 2 : pxPerSec > 6 * d ? 5 : 10;
-      ctx.font = `600 ${10.5 * d}px system-ui, sans-serif`; ctx.textBaseline = 'top';
+      ctx.font = `600 ${8 * d}px system-ui, sans-serif`; ctx.textBaseline = 'top';
       for (let sx = 0; sx <= secs + 1e-6; sx += major / 2) {
         const x = this._x(sx * D.fps), isMajor = Math.abs(sx / major - Math.round(sx / major)) < 1e-6;
         ctx.fillStyle = isMajor ? COL.text : COL.dim;
-        ctx.fillRect(x, 0, 1 * d, isMajor ? 7 * d : 4 * d);
-        if (isMajor) ctx.fillText(`${Math.round(sx)} s`, x + 3 * d, 1 * d);
+        ctx.fillRect(x, 0, 1 * d, isMajor ? 5 * d : 3 * d);
+        if (isMajor) ctx.fillText(`${Math.round(sx)} s`, x + 2.5 * d, 0);
       }
       // single frames when there is room
       if (pxPerSec / D.fps > 5 * d) { ctx.fillStyle = COL.dim; for (let o = 0; o < D.count; o++) ctx.fillRect(this._x(o), 0, 1, 2.5 * d); }
     }
     // track
     ctx.fillStyle = COL.line;
-    ctx.fillRect(this._x(0), R.mid - 2 * d, this._x(D.count - 1) - this._x(0), 4 * d);
+    ctx.fillRect(this._x(0), R.mid - 1 * d, this._x(D.count - 1) - this._x(0), 2 * d);
     // holds (two keys on the same source frame)
     ctx.fillStyle = 'rgba(242,184,75,0.25)';
     for (let i = 0; i < D.keys.length - 1; i++) if (D.keys[i].hold) {
       const a = this._x(D.keys[i].o), b = this._x(D.keys[i + 1].o);
-      ctx.fillRect(a, R.mid - 8 * d, b - a, 16 * d);
+      ctx.fillRect(a, R.mid - 5 * d, b - a, 10 * d);
     }
     // locks
     D.locks.forEach((l) => {
       const a = this._x(l.o0), b = this._x(Math.max(l.o0 + 1, l.o1));
       ctx.fillStyle = l.color || COL.teal;
-      ctx.globalAlpha = 0.85; ctx.fillRect(a, R.lock - 3 * d, b - a, 6 * d); ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.85; ctx.fillRect(a, R.lock - 1.5 * d, b - a, 3 * d); ctx.globalAlpha = 1;
     });
     if (D.pendingLock !== null && D.pendingLock !== undefined) {
       ctx.fillStyle = COL.red; const x = this._x(D.pendingLock);
-      ctx.fillRect(x - 1 * d, R.lock - 6 * d, 2 * d, 12 * d);
+      ctx.fillRect(x - 1 * d, R.lock - 6 * d, 2 * d, 6 * d);
     }
     // joint keys (dots)
     for (const p of D.poseKeys) {
       const sel = this.selectedPose !== null && Math.abs(p.s - this.selectedPose) < 0.5;
       ctx.fillStyle = sel ? COL.cream : COL.teal;
-      ctx.beginPath(); ctx.arc(this._x(p.o), R.mid, (sel ? 6.5 : 5) * d, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(this._x(p.o), R.mid, (sel ? 4.5 : 3.5) * d, 0, Math.PI * 2); ctx.fill();
     }
     // key positions (diamonds)
     D.keys.forEach((k, i) => {
-      const x = this._x(k.o), s = (i === this.selected ? 8 : 6.5) * d, y = R.key;
+      const x = this._x(k.o), s = (i === this.selected ? 6 : 5) * d, y = R.key;
       ctx.fillStyle = i === this.selected ? COL.cream : COL.amber;
       ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath(); ctx.fill();
     });
     // playhead
     const px = this._x(Math.min(this.frame, D.count - 1));
-    ctx.fillStyle = COL.cream; ctx.fillRect(px - 1 * d, 9 * d, 2 * d, H - 11 * d);
+    ctx.fillStyle = COL.cream; ctx.fillRect(px - 1 * d, 4 * d, 2 * d, H - 4 * d);
   }
 }
