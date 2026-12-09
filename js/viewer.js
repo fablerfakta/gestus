@@ -8,7 +8,7 @@ for (const side of ['L', 'R']) {
   const P = []; for (let i = 0; i < 21; i++) P.push([f[i * 3], -f[i * 3 + 1], -f[i * 3 + 2]]);
   REST_HAND[side] = P.map((p) => v.sub(p, P[0]));
 }
-import { headMesh, headShape, planeTone } from './face3d.js';
+import { headMesh, headShape, planeTone, faceDetail, fillDetailed, SMOOTH_KIND, cornerNormal } from './face3d.js';
 const HEAD = headMesh();
 
 const SIDE = (name) => (name.startsWith('Left') ? 'L' : name.startsWith('Right') ? 'R' : 'C');
@@ -456,7 +456,7 @@ export class Viewer {
     }
     const center = v.add(baseW, q.rotate(R, [0, 0.8 * sc, -0.05 * sc]));
     const eye = this.viewAxis(), light = v.norm([-0.65, 0.45, 0.62]);
-    const faces = [];
+    const faces = [], vN = {}, detail = faceDetail();
     for (const { ids, kind, side } of HEAD.polys) {
       const w = ids.map((n) => W[n]);
       const c = v.scale(w.reduce((a, p) => v.add(a, p), [0, 0, 0]), 1 / w.length);
@@ -464,18 +464,23 @@ export class Viewer {
       for (let i = 0; i < w.length; i++) n = v.add(n, v.cross(v.sub(w[i], c), v.sub(w[(i + 1) % w.length], c)));
       n = v.norm(n);
       if (v.dot(n, v.sub(c, center)) < 0) n = v.scale(n, -1);
+      if (detail && SMOOTH_KIND(kind)) for (const k of ids) vN[k] = v.add(vN[k] || [0, 0, 0], n);
       const bias = kind === 'lid' ? 0.04 : kind === 'eyeball' ? 0.03 : kind === 'mouth' ? -0.02 : 0;
       if (kind !== 'eyeball' && kind !== 'lid' && kind !== 'mouth' && kind !== 'ear' && v.dot(n, eye) < -0.05) continue;
       const pts = ids.map((k) => P[k]);
-      faces.push({ pts, z: pts.reduce((a, p) => a + p[2], 0) / pts.length + bias * sc, fill: planeTone(n, kind, light, 0.45), iris: kind === 'eyeball' && face?.look ? face.look(side) : null });
+      faces.push({ pts, ids, kind, n, w, z: pts.reduce((a, p) => a + p[2], 0) / pts.length + bias * sc, fill: planeTone(n, kind, light, 0.45, !detail), iris: kind === 'eyeball' && face?.look ? face.look(side) : null });
     }
     faces.sort((a, b) => a.z - b.z);
     return { z: this._project(center)[2] + 0.01, draw: () => {
       ctx.lineJoin = 'round';
       for (const f of faces) {
+        if (detail && SMOOTH_KIND(f.kind)) {
+          fillDetailed(ctx, f.w, f.ids.map((k) => cornerNormal(f.n, vN[k], detail)), (p) => this._project(p), (n) => planeTone(n, f.kind, light, 0.45, false), detail);
+          continue;
+        }
         ctx.beginPath(); f.pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
         ctx.fillStyle = f.fill; ctx.fill();
-        ctx.strokeStyle = hi ? 'rgba(255,255,255,0.9)' : 'rgba(44,24,14,0.7)'; ctx.lineWidth = (hi ? 1.4 : 0.9) * this.dpr; ctx.stroke();
+        if (!detail || hi) { ctx.strokeStyle = hi ? 'rgba(255,255,255,0.9)' : 'rgba(44,24,14,0.7)'; ctx.lineWidth = (hi ? 1.4 : 0.9) * this.dpr; ctx.stroke(); }
         if (f.iris) {
           // iris follows where the eyes look
           const xs = f.pts.map((p) => p[0]), ys = f.pts.map((p) => p[1]);

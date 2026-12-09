@@ -11,6 +11,7 @@ import { mergeSideView } from './twocam.js';
 import { makeThrowRaw, makeUpperRaw, makeHandSignsRaw, makeFaceShowRaw, makeRotoRaw } from './samples.js';
 import { saveTake, getTake, deleteTake, listTakes, saveChar, getChar, deleteChar } from './store.js';
 import { loadCharacter, worldMatrices, exportAnimatedGLB } from './glb.js';
+import { faceDetail, setFaceDetail } from './face3d.js';
 import { prepareRig, poseCharacter, charJoints, RIG_BONES } from './charrig.js';
 import { CharView } from './charview.js';
 import { parseCommand, runCommand, TIMING_OPS } from './principles.js';
@@ -992,6 +993,12 @@ function fitSheet(scroll = false) {
 }
 addEventListener('resize', () => { if (document.body.dataset.sheet) fitSheet(); });
 document.addEventListener('toggle', (e) => { if (document.body.dataset.sheet && e.target.closest?.('main')) requestAnimationFrame(() => fitSheet()); }, true);
+// face: low poly … smooth (a general setting, kept between visits; also used by the examples)
+{
+  const sel = $('#faceDetail');
+  sel.value = String(faceDetail());
+  sel.onchange = () => { setFaceDetail(+sel.value); viewer.draw(); refresh(); };
+}
 // hands with fingers on the rig (a general setting, kept between visits)
 {
   const cb = $('#showHands');

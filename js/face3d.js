@@ -117,6 +117,12 @@ function shape(V, marks) {
       P[n] = [r[0] + d[0] * K, r[1] + d[1] * K, r[2] + d[2] * K * 0.6];
     }
   }
+  // the upper lip can lift a little, but never up into the nose
+  const LIP_TOP = { lipTop: -0.265, lipPeak: -0.265, lipUpOut: -0.305, lipUpEdge: -0.345, lipUpMid: -0.345 };
+  for (const n of Object.keys(P)) {
+    const max = LIP_TOP[n.replace(/(Left|Right)$/, '')];
+    if (max !== undefined && P[n][1] > max) P[n][1] = max;
+  }
   return P;
 }
 
@@ -124,15 +130,54 @@ const LIGHT = norm([-0.65, 0.45, 0.62]);
 // warm skin tone between amber and terracotta
 const LIT = [228, 172, 122], DARK = [84, 44, 26];
 function tone(n, kind) { return toneWith(n, kind, LIGHT); }
-function toneWith(n, kind, L, lift = 0) {
+function toneWith(n, kind, L, lift = 0, flat = true) {
   let d = Math.max(0, dot(n, L));
-  d = Math.round(d * 4) / 4;
+  if (flat) d = Math.round(d * 4) / 4;
   d = lift + (1 - lift) * d; // lift: lighter shadows (the small head on the body) // few flat tones, like a plaster study
   let c = [0, 1, 2].map((i) => Math.round(DARK[i] + (LIT[i] - DARK[i]) * d));
   if (kind === 'lip') c = c.map((v, i) => Math.round(v * [1.0, 0.8, 0.86][i]));
   if (kind === 'mouth') c = [14, 14, 26];
   if (kind === 'eyeball') c = [0, 1, 2].map((i) => Math.round(DARK[i] + (LIT[i] + 30 - DARK[i]) * (0.55 + 0.45 * d)));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
+
+// ---------- face detail: low poly (the planes) … smooth ----------
+// 0 = low poly, 1 = medium, 2 = high, 3 = smooth. Kept between visits.
+let DETAIL = 0;
+try { DETAIL = +(localStorage.getItem('gestus.faceDetail') || 0) || 0; } catch {}
+export const faceDetail = () => DETAIL;
+export function setFaceDetail(n) { DETAIL = Math.max(0, Math.min(3, n | 0)); try { localStorage.setItem('gestus.faceDetail', String(DETAIL)); } catch {} }
+const SUB = [0, 2, 3, 5];
+// how much the corners take the neighbours' normals (0 = flat planes, 1 = fully smooth)
+const BLEND = [0, 0.4, 0.7, 1];
+export const cornerNormal = (faceN, vertN, level = DETAIL) => (vertN ? norm(add(faceN.map((x) => x * (1 - BLEND[level])), norm(vertN).map((x) => x * BLEND[level]))) : faceN);
+// kinds that are skin and share normals with their neighbours (eyes, mouth and lids keep their own)
+export const SMOOTH_KIND = (kind) => !kind || kind === 'lip' || kind === 'ear';
+// one polygon split into small triangles, each shaded by a normal blended from the corners
+// pts: 3D points (any space), vn: normal per corner, toScreen(p) -> [x, y], tone(n) -> css colour
+export function fillDetailed(ctx, pts, vn, toScreen, tone, level = DETAIL) {
+  const k = SUB[level] || 2, m = pts.length;
+  const c = pts.reduce((a, p) => add(a, p), [0, 0, 0]).map((x) => x / m);
+  const nc = norm(vn.reduce((a, p) => add(a, p), [0, 0, 0]));
+  const lerp3 = (A, B, C, u, w) => [0, 1, 2].map((i) => A[i] * (1 - u - w) + B[i] * u + C[i] * w);
+  for (let e = 0; e < m; e++) {
+    const A = c, B = pts[e], C = pts[(e + 1) % m], nA = nc, nB = vn[e], nC = vn[(e + 1) % m];
+    for (let i = 0; i < k; i++) {
+      for (let j = 0; j < k - i; j++) {
+        const tri = [[i, j], [i + 1, j], [i, j + 1]];
+        const tris = [tri];
+        if (j < k - i - 1) tris.push([[i + 1, j], [i + 1, j + 1], [i, j + 1]]);
+        for (const t of tris) {
+          const P2 = t.map(([a, b]) => toScreen(lerp3(A, B, C, a / k, b / k)));
+          const ua = (t[0][0] + t[1][0] + t[2][0]) / (3 * k), wa = (t[0][1] + t[1][1] + t[2][1]) / (3 * k);
+          const col = tone(norm(lerp3(nA, nB, nC, ua, wa)));
+          ctx.beginPath(); ctx.moveTo(P2[0][0], P2[0][1]); ctx.lineTo(P2[1][0], P2[1][1]); ctx.lineTo(P2[2][0], P2[2][1]); ctx.closePath();
+          ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 0.8; ctx.fill(); ctx.stroke();
+        }
+      }
+    }
+  }
 }
 
 // draw the head for one frame. V(name) -> value, angles in degrees
@@ -148,10 +193,11 @@ export function drawPlanarHead(ctx, W, H, V, yawDeg, pitchDeg, rollDeg, look, ma
     R[n] = euler(p, yaw * k, pitch * k, roll * k);
   }
   const proj = (p) => { const f = 1 / (1 - p[2] * 0.09); return [cx + p[0] * s * f, cy - p[1] * s * f]; };
-  const polys = [];
+  const polys = [], vN = {};
   for (const [names, kind] of FACES) {
     for (const side of ['Left', 'Right']) {
-      const pts = names.map((n) => R[n] || R[n + side]);
+      const keys = names.map((n) => (R[n] ? n : n + side));
+      const pts = keys.map((n) => R[n]);
       if (pts.some((p) => !p)) continue;
       const c = pts.reduce((a, p) => add(a, p), [0, 0, 0]).map((v) => v / pts.length);
       let nrm = [0, 0, 0];
@@ -159,10 +205,11 @@ export function drawPlanarHead(ctx, W, H, V, yawDeg, pitchDeg, rollDeg, look, ma
       nrm = norm(nrm);
       const out = sub(c, euler([0, 0.05, -0.05], yaw, pitch, roll));
       if (dot(nrm, out) < 0) nrm = nrm.map((v) => -v);
+      if (SMOOTH_KIND(kind)) for (const k of keys) vN[k] = add(vN[k] || [0, 0, 0], nrm);
       // eyes and lids sit just in front of their socket, the mouth just behind the lips
       const bias = kind === 'lid' ? 0.04 : kind === 'eyeball' ? 0.03 : kind === 'mouth' ? -0.02 : kind === 'ear' ? 0.01 : 0;
-      if (kind !== 'eyeball' && kind !== 'mouth' && kind !== 'lid' && kind !== 'ear' && nrm[2] < -0.05) continue; // back faces
-      polys.push({ pts: pts.map(proj), z: c[2] + bias, fill: tone(nrm, kind), kind, side });
+      if (kind !== 'eyeball' && kind !== 'mouth' && kind !== 'lid' && kind !== 'ear' && nrm[2] < -0.05) { if (names.every((n) => MID[n])) break; continue; } // back faces
+      polys.push({ pts: pts.map(proj), p3: pts, keys, nrm, z: c[2] + bias, fill: tone(nrm, kind), kind, side });
       // a mid-line polygon only once
       if (names.every((n) => MID[n])) break;
     }
@@ -170,10 +217,15 @@ export function drawPlanarHead(ctx, W, H, V, yawDeg, pitchDeg, rollDeg, look, ma
   polys.sort((a, b) => a.z - b.z);
   ctx.lineJoin = 'round';
   for (const p of polys) {
+    if (DETAIL && SMOOTH_KIND(p.kind)) {
+      // more polygons / smooth: small triangles shaded by blended corner normals, no plane edges
+      fillDetailed(ctx, p.p3, p.keys.map((k) => cornerNormal(p.nrm, vN[k])), proj, (n) => toneWith(n, p.kind, LIGHT, 0, false));
+      continue;
+    }
     ctx.beginPath(); p.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
-    ctx.fillStyle = p.fill; ctx.fill();
+    ctx.fillStyle = DETAIL ? toneWith(p.nrm, p.kind, LIGHT, 0, false) : p.fill; ctx.fill();
     // edges between the planes
-    ctx.strokeStyle = 'rgba(44,24,14,0.75)'; ctx.lineWidth = Math.max(1, s * 0.006); ctx.stroke();
+    if (!DETAIL || p.kind === 'mouth' || p.kind === 'eyeball') { ctx.strokeStyle = 'rgba(44,24,14,0.75)'; ctx.lineWidth = Math.max(1, s * 0.006); ctx.stroke(); }
     if (p.kind === 'eyeball' && look) {
       // iris follows where the eyes look
       const [lx, ly] = look(p.side);
@@ -202,6 +254,6 @@ export function headMesh() {
   }
   return { P, polys };
 }
-export function planeTone(n, kind, light, lift = 0) { return toneWith(n, kind, light, lift); }
+export function planeTone(n, kind, light, lift = 0, flat = true) { return toneWith(n, kind, light, lift, flat); }
 // vertex positions for an expression (for the body skeleton's head)
 export function headShape(V, marks = null) { return shape(V, marks); }
