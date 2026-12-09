@@ -959,7 +959,7 @@ function drawFrame(f) {
 el.scrub.oninput = () => { stopPlayback(); drawFrame(+el.scrub.value); updateTime(+el.scrub.value); syncJointSliders(); };
 el.resetViewBtn.onclick = () => viewer.resetView();
 // ••• on the timeline: the menu with everything that used to sit below the controls
-const SHEETS = { ai: 'mmAi', hands: 'mmHands', side: 'mmSide', export: 'mmExport', save: 'mmSave' };
+const SHEETS = { ai: 'mmAi', hands: 'mmHands', side: 'mmSide', export: 'mmExport', save: 'keepTake' };
 function setSheet(p) {
   if (p) document.body.dataset.sheet = p; else delete document.body.dataset.sheet;
   $('#sheetHead').hidden = !p;
