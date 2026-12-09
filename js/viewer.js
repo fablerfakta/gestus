@@ -466,7 +466,7 @@ export class Viewer {
       for (const f of faces) {
         ctx.beginPath(); f.pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
         ctx.fillStyle = f.fill; ctx.fill();
-        ctx.strokeStyle = hi ? 'rgba(255,255,255,0.9)' : 'rgba(8,12,28,0.7)'; ctx.lineWidth = (hi ? 1.4 : 0.9) * this.dpr; ctx.stroke();
+        ctx.strokeStyle = hi ? 'rgba(255,255,255,0.9)' : 'rgba(44,24,14,0.7)'; ctx.lineWidth = (hi ? 1.4 : 0.9) * this.dpr; ctx.stroke();
         if (f.iris) {
           // iris follows where the eyes look
           const xs = f.pts.map((p) => p[0]), ys = f.pts.map((p) => p[1]);

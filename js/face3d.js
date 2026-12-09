@@ -121,7 +121,8 @@ function shape(V, marks) {
 }
 
 const LIGHT = norm([-0.65, 0.45, 0.62]);
-const LIT = [138, 160, 200], DARK = [26, 36, 68];
+// warm skin tone between amber and terracotta
+const LIT = [228, 172, 122], DARK = [84, 44, 26];
 function tone(n, kind) { return toneWith(n, kind, LIGHT); }
 function toneWith(n, kind, L) {
   let d = Math.max(0, dot(n, L));
@@ -171,7 +172,7 @@ export function drawPlanarHead(ctx, W, H, V, yawDeg, pitchDeg, rollDeg, look, ma
     ctx.beginPath(); p.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
     ctx.fillStyle = p.fill; ctx.fill();
     // edges between the planes
-    ctx.strokeStyle = 'rgba(8,12,28,0.75)'; ctx.lineWidth = Math.max(1, s * 0.006); ctx.stroke();
+    ctx.strokeStyle = 'rgba(44,24,14,0.75)'; ctx.lineWidth = Math.max(1, s * 0.006); ctx.stroke();
     if (p.kind === 'eyeball' && look) {
       // iris follows where the eyes look
       const [lx, ly] = look(p.side);
