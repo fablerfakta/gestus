@@ -353,8 +353,8 @@
         <label class="check"><input id="rootY" type="checkbox" checked> <span data-t="rootY"></span></label>
         <label class="check"><input id="plant" type="checkbox" checked> <span data-t="plant"></span></label>
         <div id="treadOpts">
-          <label class="check"><input id="treadmill" type="checkbox"> <span data-t="treadmill"></span></label>
-          <label class="field"><span data-t="beltSpeed"></span><input id="beltKmh" type="number" min="0" max="30" step="0.1" inputmode="decimal" placeholder="auto"></label>
+          <label class="field"><span data-t="treadmill"></span><select id="treadmill"><option value="" data-t="treadOff"></option><option value="forward" data-t="treadFwd"></option><option value="place" data-t="treadPlace"></option></select></label>
+          <label id="beltWrap" class="field"><span data-t="beltSpeed"></span><input id="beltKmh" type="number" min="0" max="30" step="0.1" inputmode="decimal" placeholder="auto"></label>
           <p id="beltInfo" class="muted small"></p>
         </div>
       </div>

@@ -639,7 +639,7 @@ async function openTake(take) {
   el.figSel.value = take.flat ? '2d' : '3d';
   viewer.editable = rigged;
   el.treadOpts.hidden = k !== 'body';
-  el.treadmill.checked = !!take.treadmill; el.beltKmh.value = take.beltKmh || '';
+  el.treadmill.value = take.treadmill === true ? 'forward' : (take.treadmill || ''); $('#beltWrap').hidden = el.treadmill.value !== 'forward'; el.beltKmh.value = take.beltKmh || '';
   fillLockParts(k);
   state.undo = []; state.pendingLock = null; timeline.selected = -1;
   selectJoint('');
@@ -664,7 +664,7 @@ function rebuild() {
     c._take = processed();
     if (!c.edits) c.edits = ED.defaultEdits(c._take.frameCount);
     if (c.kind === 'face' || c.kind === 'hands') state.base = c._take;
-    else state.base = ED.addProp(solveTake(c._take, { rootXZ: c.rootXZ, rootY: c.rootY, plant: c.plant !== false, treadmill: !!c.treadmill, beltKmh: +c.beltKmh || null }), c.prop);
+    else state.base = ED.addProp(solveTake(c._take, { rootXZ: c.rootXZ, rootY: c.rootY, plant: c.plant !== false && c.treadmill !== 'place', treadmill: c.treadmill === true || c.treadmill === 'forward', beltKmh: +c.beltKmh || null }), c.prop);
   } catch (e) { console.error(e); toast(t('tooShort')); return; }
   el.beltInfo.textContent = state.base?.beltMeasured ? `${t('measured')}: ${state.base.beltMeasured.toFixed(1)} km/h` : '';
   refresh(true);
@@ -1023,7 +1023,7 @@ el.fpsSel.onchange = () => {
   if (c.edits) ED.rescaleEdits(c.edits, +el.fpsSel.value / c.fps);
   c.fps = +el.fpsSel.value; debRebuild(); persist();
 };
-el.treadmill.onchange = () => { if (!state.current) return; state.current.treadmill = el.treadmill.checked; debRebuild(); persist(); };
+el.treadmill.onchange = () => { if (!state.current) return; state.current.treadmill = el.treadmill.value; $('#beltWrap').hidden = el.treadmill.value !== 'forward'; debRebuild(); persist(); };
 el.beltKmh.onchange = () => { if (!state.current) return; state.current.beltKmh = +el.beltKmh.value || null; debRebuild(); persist(); };
 el.rootXZ.onchange = () => { if (!state.current) return; state.current.rootXZ = el.rootXZ.checked; debRebuild(); persist(); };
 el.rootY.onchange = () => { if (!state.current) return; state.current.rootY = el.rootY.checked; debRebuild(); persist(); };

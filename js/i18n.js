@@ -163,7 +163,7 @@ export const TEXT = {
     closeJoint: 'Stäng', joint: 'Led', falloff: 'Falloff (frames)', prevKey: '◀ Keyframe', nextKey: 'Keyframe ▶', delKeyHere: 'Ta bort keyframe',
     locks: 'Lås händer och fötter', lockHint: 'Spola till där låset ska börja, tryck Lås från här, spola till slutet och tryck Lås till här. Handen eller foten står då still under tiden.',
     lockFrom: 'Lås från här', lockTo: 'Lås till här',
-    treadmill: 'Treadmill/gåband (gör om gång på band till gång framåt)', beltSpeed: 'Bandets hastighet km/h (tomt = mät automatiskt)', measured: 'Uppmätt',
+    treadmill: 'Inspelad på treadmill/gåband', treadOff: 'Nej', treadFwd: 'Ja – gör om till gång framåt', treadPlace: 'Ja – gå på stället', beltSpeed: 'Bandets hastighet km/h (tomt = mät automatiskt)', measured: 'Uppmätt',
     keepTake: 'Spara tagning', save: 'Spara', discard: 'Släng',
     saved: 'Sparad', soon: '',
     faceSec: 'Ansikte (från Face Mode)', faceSecHint: 'Lägg en sparad Face-tagning på skelettets huvud. Ansiktet följer kroppens timing, och du skjuter det fram eller tillbaka tills uttrycken hamnar rätt.',
@@ -208,7 +208,7 @@ export const TEXT = {
       + '<li><b>Tryck på den röda knappen</b> i bildens högra hörn. Under nedräkningen hinner du ställa dig på plats. Stå still en sekund, gör rörelsen och stå still igen. En tagning kan vara högst 60 sekunder.</li>'
       + '<li><b>Tryck på den röda knappen igen</b> för att stoppa. Appen räknar ut rörelsen och visar den på riggen.</li>'
       + '<li><b>Spara eller släng.</b> Bara det du sparar hamnar i Dina sparade tagningar.</li></ol>'
-      + '<h4>Gå på stället – treadmill (gåband)</h4><p>Vill du ha en figur som går eller springer på stället, som du sedan lägger mot en bakgrund som rör sig (som i ett spel eller en scrollande film)? Gå på ett gåband och filma från sidan eller framifrån. Bocka i <b>Treadmill/gåband</b> i tagningens inställningar om du vill göra om det till gång framåt – låt den vara urbockad så går figuren kvar på samma ställe.</p>'
+      + '<h4>Gå på stället – treadmill (gåband)</h4><p>Vill du ha en figur som går eller springer på stället, som du sedan lägger mot en bakgrund som rör sig (som i ett spel eller en scrollande film)? Gå på ett gåband och filma från sidan eller framifrån. Under <b>Inställningar</b> (••• på tidslinjen) väljer du vid <b>Inspelad på treadmill/gåband</b> om figuren ska gå framåt eller gå på stället.</p>'
       + '<p class="muted small">Kort är bra: en rörelse per tagning är lättare att rätta och återanvända än en lång film.</p>',
     gAnim: '<p>Inspelningen är din <b>råanimation</b>. Nu gör du den till din egen: rätta det som blev fel, förstärk det som ska synas och ändra timingen.</p><ol>'
       + '<li><b>AI-animation eller Animera för hand.</b> Under ••• på tidslinjen väljer du hur du vill arbeta. I <i>Animera för hand</i> sätter du keys och drar i leder. I <i>AI-animation</i> skriver du vad som ska hända, t.ex. ”höger arm anticipation follow-through” eller ”hold 0,5 s”, så gör appen keysen åt dig. Se <a href="#gGloss" class="gloss-link">Ordlista – animationstermer</a> för vad som går att skriva.</li>'
@@ -421,7 +421,7 @@ export const TEXT = {
     closeJoint: 'Close', joint: 'Joint', falloff: 'Falloff (frames)', prevKey: '◀ Keyframe', nextKey: 'Key ▶', delKeyHere: 'Delete key',
     locks: 'Lock hands and feet', lockHint: 'Scrub to where the lock should start, tap Lock from here, scrub to the end and tap Lock until here. The hand or foot then stays still.',
     lockFrom: 'Lock from here', lockTo: 'Lock until here',
-    treadmill: 'Treadmill (turn walking on a belt into walking forward)', beltSpeed: 'Belt speed km/h (empty = measure automatically)', measured: 'Measured',
+    treadmill: 'Recorded on a treadmill', treadOff: 'No', treadFwd: 'Yes – turn into walking forward', treadPlace: 'Yes – walk on the spot', beltSpeed: 'Belt speed km/h (empty = measure automatically)', measured: 'Measured',
     keepTake: 'Save take', save: 'Save', discard: 'Discard',
     saved: 'Saved', soon: '',
     faceSec: 'Face (from Face Mode)', faceSecHint: 'Put a saved Face take on the skeleton\'s head. The face follows the body\'s timing, and you slide it forward or back until the expressions land right.',
@@ -466,7 +466,7 @@ export const TEXT = {
       + '<li><b>Tap the red button</b> in the right corner of the picture. The countdown gives you time to get in place. Stand still for a second, do the motion and stand still again. A take can be at most 60 seconds.</li>'
       + '<li><b>Tap the red button again</b> to stop. The app works out the motion and shows it on the rig.</li>'
       + '<li><b>Save or discard.</b> Only what you save ends up in Your saved takes.</li></ol>'
-      + '<h4>Walking on the spot – treadmill</h4><p>Want a character that walks or runs on the spot, to put against a moving background (as in a game or a scrolling film)? Walk on a treadmill and film it from the side or the front. Tick <b>Treadmill</b> in the take settings to turn it into walking forward – leave it unticked and the character stays on the spot.</p>'
+      + '<h4>Walking on the spot – treadmill</h4><p>Want a character that walks or runs on the spot, to put against a moving background (as in a game or a scrolling film)? Walk on a treadmill and film it from the side or the front. Under <b>Settings</b> (••• on the timeline), choose at <b>Recorded on a treadmill</b> whether the character walks forward or on the spot.</p>'
       + '<p class="muted small">Short is good: one motion per take is easier to fix and reuse than one long video.</p>',
     gAnim: '<p>The recording is your <b>raw animation</b>. Now make it your own: fix what went wrong, push what should read, and change the timing.</p><ol>'
       + '<li><b>AI animation or Hands on animation.</b> Under ••• on the timeline you choose how to work. In <i>Hands on animation</i> you set keys and drag joints. In <i>AI animation</i> you write what should happen, e.g. “right arm anticipation follow-through” or “hold 0.5 s”, and the app makes the keys for you. See <a href="#gGloss" class="gloss-link">Glossary – animation terms</a> for what you can write.</li>'
