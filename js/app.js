@@ -971,11 +971,18 @@ const moreMenu = $('#moreMenu');
 function openMore(on) {
   moreMenu.hidden = !on; el.pointsBtn.classList.toggle('on', on); el.pointsBtn.setAttribute('aria-expanded', String(on));
   if (!on) return;
+  // lies across the timeline and the controls, starting just above the timeline; kept inside the screen so nothing moves
+  const tl = el.timelineCv.getBoundingClientRect(), st = el.stage.getBoundingClientRect();
+  moreMenu.style.left = `${st.left + 8}px`;
+  const h = moreMenu.offsetHeight, vh = window.innerHeight;
+  moreMenu.style.top = `${Math.max(8, Math.min(tl.top - 12, vh - h - 8))}px`;
   const c = state.current;
   moreMenu.querySelector('[data-sheet="side"]').hidden = !(c && c.kind === 'body');
   moreMenu.querySelectorAll('[data-sheet]').forEach((b) => b.classList.toggle('on', document.body.dataset.sheet === b.dataset.sheet));
 }
 el.pointsBtn.onclick = (ev) => { ev.stopPropagation(); openMore(moreMenu.hidden); };
+addEventListener('scroll', () => { if (!moreMenu.hidden) openMore(false); }, { passive: true });
+addEventListener('resize', () => { if (!moreMenu.hidden) openMore(false); });
 document.addEventListener('pointerdown', (ev) => { if (!moreMenu.hidden && !moreMenu.contains(ev.target) && ev.target !== el.pointsBtn) openMore(false); });
 moreMenu.addEventListener('click', async (ev) => {
   const b = ev.target.closest('button'); if (!b) return;
