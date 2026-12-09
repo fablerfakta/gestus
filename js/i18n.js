@@ -255,7 +255,7 @@ export const TEXT = {
     kmDelete: 'Radera', kmCopy: 'Kopiera', kmPaste: 'Klistra in', copied: 'Posen är kopierad', pasted: 'Posen är inklistrad', frameBack: 'En frame bakåt', frameFwd: 'En frame framåt',
     gMocapT: 'Spela in motion capture',
     gAnimT: 'Animera det du har spelat in',
-    gRotoT: 'Rotoskopera – egen film eller importerad video',
+    gRotoT: 'Rotoskopera importerad video',
   },
   en: {
     tagline: 'Expressive motion capture in your pocket', taglineTop: 'Expressive motion capture<br>in your pocket',
@@ -512,7 +512,7 @@ export const TEXT = {
     kmDelete: 'Delete', kmCopy: 'Copy', kmPaste: 'Paste', copied: 'Pose copied', pasted: 'Pose pasted', frameBack: 'One frame back', frameFwd: 'One frame forward',
     gMocapT: 'Record motion capture',
     gAnimT: 'Animate what you recorded',
-    gRotoT: 'Rotoscope – your own video or an imported one',
+    gRotoT: 'Rotoscope an imported video',
   },
 };
 
