@@ -794,6 +794,7 @@ function tick(now) {
 // Camera: one button turns the camera on and off; the round button in the picture's corner flips front/back
 function camUI() {
   el.camBtn.classList.toggle('on', state.running); el.camBtn.setAttribute('aria-pressed', String(state.running));
+  $('#camPane').hidden = !state.running; // camera settings (fps …) while the camera is open
 }
 el.camBtn.onclick = async () => { if (state.running) stopCamera(); else { await startCamera(); camUI(); } };
 $('#flipBtn').onclick = async () => {
@@ -842,11 +843,7 @@ $('#installBtn').onclick = async () => {
 };
 $('#installOk').onclick = () => $('#installDlg').close();
 
-$('#settingsToggle').onclick = () => {
-  const b = $('#settingsToggle'), body = $('#settingsBody');
-  body.hidden = !body.hidden; b.setAttribute('aria-expanded', String(!body.hidden));
-};
-for (const [btn, panel] of [['#openCamSet', '#camSet'], ['#openLibSet', '#libSet'], ['#openRotoSet', '#rotoSet']]) {
+for (const [btn, panel] of [['#openLibSet', '#libSet']]) {
   const b = $(btn), p = $(panel);
   b.onclick = () => { p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); };
 }
@@ -959,7 +956,7 @@ function drawFrame(f) {
 el.scrub.oninput = () => { stopPlayback(); drawFrame(+el.scrub.value); updateTime(+el.scrub.value); syncJointSliders(); };
 el.resetViewBtn.onclick = () => viewer.resetView();
 // ••• on the timeline: the menu with everything that used to sit below the controls
-const SHEETS = { ai: 'mmAi', hands: 'mmHands', side: 'mmSide', export: 'mmExport', save: 'keepTake' };
+const SHEETS = { ai: 'mmAi', hands: 'mmHands', side: 'mmSide', export: 'mmExport', save: 'keepTake', roto: 'mmRoto', rig: 'mmImportRig' };
 function setSheet(p) {
   if (p) document.body.dataset.sheet = p; else delete document.body.dataset.sheet;
   $('#sheetHead').hidden = !p;
@@ -993,6 +990,7 @@ moreMenu.addEventListener('click', async (ev) => {
     setSheet(open ? b.dataset.sheet : null);
     // Import camera 2: the description shows below, and the phone's file picker opens right away
     if (open && b.dataset.sheet === 'side') el.sideIn.click();
+    if (open && b.dataset.sheet === 'rig' && !state.char) $('#charIn').click(); // no figure yet: pick one right away
     return;
   }
   if (b.dataset.act === 'importRig') { $('#charIn').click(); return; }

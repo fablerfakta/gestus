@@ -476,3 +476,6 @@ body[data-sheet="export"] #takePanel > .tp-export { display: flex !important; fl
 .savebar > button[hidden] { display: none; }
 .danger-text { color: #e5584f; border-color: rgba(229,88,79,0.5); }
 .savebar #delBtn { color: #e5584f; }
+body:not([data-sheet="roto"]) #rotoPane, body:not([data-sheet="rig"]) #charPane { display: none !important; }
+.cam-pane { margin-top: 12px; }
+.cam-pane-title { display: block; margin-bottom: 8px; }

@@ -88,7 +88,8 @@
         <button type="button" role="menuitem" data-sheet="ai" data-t="mmAi"></button>
         <button type="button" role="menuitem" data-sheet="hands" data-t="mmHands"></button>
         <button type="button" role="menuitem" data-sheet="side" data-t="mmSide"></button>
-        <button type="button" role="menuitem" data-act="importRig" data-t="mmImportRig"></button>
+        <button type="button" role="menuitem" data-sheet="roto" data-t="mmRoto"></button>
+        <button type="button" role="menuitem" data-sheet="rig" data-t="mmImportRig"></button>
         <button type="button" role="menuitem" data-sheet="export" data-t="mmExport"></button>
         <button type="button" role="menuitem" data-sheet="save" data-t="mmSave"></button>
       </div>
@@ -134,6 +135,72 @@
     </section>
 
     <div id="sheetHead" class="sheet-head" hidden><b id="sheetTitle"></b><button id="sheetClose" class="ghost small" type="button" data-t-aria="closeJoint">✕</button></div>
+    <section id="rotoPane" class="panel sheet-pane">
+        <p class="muted small" data-t="rotoExplain"></p>
+        <select id="rotoFig" hidden><option value="3d"></option></select>
+        <div class="row">
+          <button id="rotoCamBtn" type="button" data-t="rotoFilm"></button>
+          <button id="importBtn" class="ghost" type="button" data-t="importVideo"></button>
+          <input id="fileIn" type="file" accept="video/*" hidden>
+        </div>
+        <p class="muted small" data-t="importHint"></p>
+          </section>
+    <section id="charPane" class="panel sheet-pane">
+        <p class="muted small" data-t="myCharHint"></p>
+        <p id="charInfo" class="small"></p>
+        <div class="row">
+          <button id="charLoadBtn" type="button" data-t="charLoad"></button>
+          <button id="charDelBtn" class="danger small" type="button" data-t="charDelete" hidden></button>
+          <input id="charIn" type="file" accept=".glb,model/gltf-binary" hidden>
+        </div>
+        <label class="check"><input id="charSkel" type="checkbox" checked> <span data-t="charSkeleton"></span></label>
+        <div id="charOpts" hidden>
+          <div class="row settings">
+            <label><span data-t="charFacing"></span>
+              <select id="charFacing"><option value="auto" data-t="facingAuto"></option><option value="front" data-t="facingFront"></option><option value="back" data-t="facingBack"></option></select>
+            </label>
+          </div>
+          <label class="field"><span><span data-t="rootScale"></span> <b id="rootScaleVal">100</b> %</span><input id="rootScale" type="range" min="0" max="200" step="5" value="100"></label>
+          <p class="muted small" data-t="rootScaleHint"></p>
+          <details class="mapping">
+            <summary data-t="boneMapping"></summary>
+            <p class="muted small" data-t="boneMappingHint"></p>
+            <div id="boneMap" class="bone-map"></div>
+            <button id="mapReset" class="ghost small" type="button" data-t="mapReset"></button>
+          </details>
+        </div>
+          </section>
+    <section id="camPane" class="panel cam-pane" hidden>
+      <b class="cam-pane-title" data-t="camSettings"></b>
+      <div class="row settings">
+        <label><span data-t="camera"></span>
+          <select id="facingSel">
+            <option value="user" data-t="camFront"></option>
+            <option value="environment" data-t="camBack"></option>
+          </select>
+        </label>
+        <label><span data-t="camFps"></span>
+          <select id="camFps"><option>24</option><option selected>30</option><option>60</option></select>
+        </label>
+      </div>
+      <div class="row settings">
+        <label id="qualityWrap"><span data-t="quality"></span>
+          <select id="quality">
+            <option value="lite" data-t="qLite"></option>
+            <option value="full" data-t="qFull"></option>
+            <option value="heavy" data-t="qHeavy"></option>
+          </select>
+        </label>
+        <label><span data-t="countdown"></span>
+          <select id="countSel">
+            <option value="0" data-t="off"></option>
+            <option value="3">3 s</option>
+            <option value="5">5 s</option>
+            <option value="10">10 s</option>
+          </select>
+        </label>
+      </div>
+          </section>
     <section id="editPanel" class="panel edit" hidden>
       <details id="animSec" class="anim-sec">
         <summary data-t="animation"></summary>
@@ -155,7 +222,7 @@
         <details open>
           <summary data-t="keyPositions"></summary>
           <p class="muted small" data-t="timingHint"></p>
-          <div class="row tight">
+          <div class="row tight" hidden>
             <button id="trimInBtn" class="ghost small" type="button" data-t="trimIn"></button>
             <button id="trimOutBtn" class="ghost small" type="button" data-t="trimOut"></button>
           </div>
@@ -332,79 +399,6 @@
       <button id="openLibSet" class="hub-title hub-toggle" type="button" aria-expanded="false"><span data-t="library"></span><i>▾</i></button>
       <div id="libSet" hidden>
         <div id="library" class="library"></div>
-      </div>
-    </section>
-    <section class="panel hub">
-      <button id="settingsToggle" class="hub-title hub-toggle" type="button" aria-expanded="false" aria-controls="settingsBody"><span class="gear" aria-hidden="true">⚙</span> <span data-t="settings"></span><i>▾</i></button>
-      <div id="settingsBody" hidden>
-      <button id="openRotoSet" class="hub-btn" type="button" aria-expanded="false"><span data-t="rotoImport"></span><i>▾</i></button>
-      <div id="rotoSet" class="sub" hidden>
-        <p class="muted small" data-t="rotoExplain"></p>
-        <select id="rotoFig" hidden><option value="3d"></option></select>
-        <div class="row">
-          <button id="rotoCamBtn" type="button" data-t="rotoFilm"></button>
-          <button id="importBtn" class="ghost" type="button" data-t="importVideo"></button>
-          <input id="fileIn" type="file" accept="video/*" hidden>
-        </div>
-        <p class="muted small" data-t="importHint"></p>
-      </div>
-      <button class="hub-btn" type="button" aria-expanded="false" data-open="charSet"><span data-t="myChar"></span><i>▾</i></button>
-      <div id="charSet" class="sub" hidden>
-        <p class="muted small" data-t="myCharHint"></p>
-        <p id="charInfo" class="small"></p>
-        <div class="row">
-          <button id="charLoadBtn" type="button" data-t="charLoad"></button>
-          <button id="charDelBtn" class="danger small" type="button" data-t="charDelete" hidden></button>
-          <input id="charIn" type="file" accept=".glb,model/gltf-binary" hidden>
-        </div>
-        <label class="check"><input id="charSkel" type="checkbox" checked> <span data-t="charSkeleton"></span></label>
-        <div id="charOpts" hidden>
-          <div class="row settings">
-            <label><span data-t="charFacing"></span>
-              <select id="charFacing"><option value="auto" data-t="facingAuto"></option><option value="front" data-t="facingFront"></option><option value="back" data-t="facingBack"></option></select>
-            </label>
-          </div>
-          <label class="field"><span><span data-t="rootScale"></span> <b id="rootScaleVal">100</b> %</span><input id="rootScale" type="range" min="0" max="200" step="5" value="100"></label>
-          <p class="muted small" data-t="rootScaleHint"></p>
-          <details class="mapping">
-            <summary data-t="boneMapping"></summary>
-            <p class="muted small" data-t="boneMappingHint"></p>
-            <div id="boneMap" class="bone-map"></div>
-            <button id="mapReset" class="ghost small" type="button" data-t="mapReset"></button>
-          </details>
-        </div>
-      </div>
-      <button id="openCamSet" class="hub-btn" type="button" aria-expanded="false"><span data-t="camSettings"></span><i>▾</i></button>
-      <div id="camSet" class="sub" hidden>
-      <div class="row settings">
-        <label><span data-t="camera"></span>
-          <select id="facingSel">
-            <option value="user" data-t="camFront"></option>
-            <option value="environment" data-t="camBack"></option>
-          </select>
-        </label>
-        <label><span data-t="camFps"></span>
-          <select id="camFps"><option>24</option><option selected>30</option><option>60</option></select>
-        </label>
-      </div>
-      <div class="row settings">
-        <label id="qualityWrap"><span data-t="quality"></span>
-          <select id="quality">
-            <option value="lite" data-t="qLite"></option>
-            <option value="full" data-t="qFull"></option>
-            <option value="heavy" data-t="qHeavy"></option>
-          </select>
-        </label>
-        <label><span data-t="countdown"></span>
-          <select id="countSel">
-            <option value="0" data-t="off"></option>
-            <option value="3">3 s</option>
-            <option value="5">5 s</option>
-            <option value="10">10 s</option>
-          </select>
-        </label>
-      </div>
-      </div>
       </div>
     </section>
     <section class="panel hub guide">
