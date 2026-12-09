@@ -971,7 +971,6 @@ const moreMenu = $('#moreMenu');
 function openMore(on) {
   moreMenu.hidden = !on; el.pointsBtn.classList.toggle('on', on); el.pointsBtn.setAttribute('aria-expanded', String(on));
   if (!on) return;
-  requestAnimationFrame(() => moreMenu.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   const c = state.current;
   moreMenu.querySelector('[data-sheet="side"]').hidden = !(c && c.kind === 'body');
   moreMenu.querySelectorAll('[data-sheet]').forEach((b) => b.classList.toggle('on', document.body.dataset.sheet === b.dataset.sheet));
