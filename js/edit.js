@@ -341,7 +341,7 @@ export function boneForJoint(id, S) {
 }
 
 // Squash & stretch: the bone that ends at the joint turns towards the target and changes length to reach it.
-export function stretchJoint(S, E, e, o, s, id, jointPos, target, falloff) {
+export function stretchJoint(S, E, e, o, s, id, jointPos, target, falloff, mode = '') {
   const sk = skelOf(S), rig = rigOf(sk);
   const W = E.world[o].slice(), root = E.roots[o], lens = E.lens ? E.lens[o] : null;
   const pos = fk(W, S.offsets, root, lens, sk);
@@ -357,7 +357,11 @@ export function stretchJoint(S, E, e, o, s, id, jointPos, target, falloff) {
   if (v.len(a) < 1e-5 || v.len(t) < 1e-5 || restLen < 1e-5) return;
   rotateSubtree(sk, W, bone, q.fromUnitVectors(v.norm(a), v.norm(t)));
   keysFromWorld(S, e, s, W, [bone], falloff);
-  setLenKey(e, bone, s, v.len(t) / restLen, falloff);
+  let len = v.len(t) / restLen;
+  // squash only shortens, stretch only lengthens
+  if (mode === 'squash') len = Math.max(0.2, Math.min(1, len));
+  else if (mode === 'stretch') len = Math.min(3, Math.max(1, len));
+  setLenKey(e, bone, s, len, falloff);
   return bone;
 }
 

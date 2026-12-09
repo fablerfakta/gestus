@@ -45,7 +45,7 @@ const el = {
   undoBtn: $('#undoBtn'), trimInBtn: $('#trimInBtn'), trimOutBtn: $('#trimOutBtn'),
   addKeyBtn: $('#addKeyBtn'), holdBtn: $('#holdBtn'), holdLen: $('#holdLen'), slowerBtn: $('#slowerBtn'), fasterBtn: $('#fasterBtn'), resetTimingBtn: $('#resetTimingBtn'),
   keyTools: $('#keyTools'), keyLabel: $('#keyLabel'), easeSel: $('#easeSel'), keyLeft: $('#keyLeft'), keyRight: $('#keyRight'), delKeyBtn: $('#delKeyBtn'),
-  jointDock: $('#jointDock'), jointName: $('#jointName'), stretchBtn: $('#stretchBtn'), lenRow: $('#lenRow'), lenSl: $('#lenSl'), lenVal: $('#lenVal'), sliders: $('#sliders'), pickHint: $('#pickHint'), boneSel: $('#boneSel'), rx: $('#rx'), ry: $('#ry'), rz: $('#rz'), falloff: $('#falloff'),
+  jointDock: $('#jointDock'), jointName: $('#jointName'), stretchBtn: $('#stretchBtn'), squashBtn: $('#squashBtn'), lenRow: $('#lenRow'), lenSl: $('#lenSl'), lenVal: $('#lenVal'), sliders: $('#sliders'), pickHint: $('#pickHint'), boneSel: $('#boneSel'), rx: $('#rx'), ry: $('#ry'), rz: $('#rz'), falloff: $('#falloff'),
   rxVal: $('#rxVal'), ryVal: $('#ryVal'), rzVal: $('#rzVal'), falloffVal: $('#falloffVal'), delPoseKeyBtn: $('#delPoseKeyBtn'), prevPoseKey: $('#prevPoseKey'), nextPoseKey: $('#nextPoseKey'),
   lockSec: $('#lockSec'), lockPart: $('#lockPart'), lockBtn: $('#lockBtn'), lockList: $('#lockList'),
   treadOpts: $('#treadOpts'), treadmill: $('#treadmill'), beltKmh: $('#beltKmh'), beltInfo: $('#beltInfo'), saveBar: $('#saveBar'), saveBtn: $('#saveBtn'), discardBtn: $('#discardBtn'), takeName: $('#takeName'), smooth: $('#smooth'), smoothVal: $('#smoothVal'), fpsSel: $('#fpsSel'),
@@ -1874,19 +1874,22 @@ viewer.onDragJoint = (id, cur, target) => {
     const inner = innermostOf(state.group.ids), bone = jointBone(inner);
     if (id !== inner) ED.rotateBoneToward(state.base, E, c.edits, o, curSource(), bone, cur, target, +el.falloff.value);
     else ED.dragJoint(state.base, E, c.edits, o, curSource(), id, cur, target, +el.falloff.value);
-  } else if (state.stretch) ED.stretchJoint(state.base, E, c.edits, o, curSource(), id, cur, target, +el.falloff.value);
+  } else if (state.stretch) ED.stretchJoint(state.base, E, c.edits, o, curSource(), id, cur, target, +el.falloff.value, state.stretch);
   else ED.dragJoint(state.base, E, c.edits, o, curSource(), id, cur, target, +el.falloff.value);
   refresh();
 };
 // fixed length / squash & stretch
-function setStretch(on) {
-  state.stretch = on;
-  el.stretchBtn.classList.toggle('on', on);
-  el.stretchBtn.textContent = on ? `⇔ ${t('stretchMode')}` : `⇔ ${t('fixedMode')}`;
-  try { localStorage.setItem('gestus.stretch', on ? '1' : ''); } catch {}
+// '' = fixed length, 'squash' = bones may only get shorter, 'stretch' = only longer
+function setStretch(mode) {
+  state.stretch = mode === 'squash' || mode === 'stretch' ? mode : '';
+  el.squashBtn.classList.toggle('on', state.stretch === 'squash');
+  el.stretchBtn.classList.toggle('on', state.stretch === 'stretch');
+  el.lenSl.min = state.stretch === 'stretch' ? 100 : 20; el.lenSl.max = state.stretch === 'squash' ? 100 : 300;
+  try { localStorage.setItem('gestus.stretch', state.stretch); } catch {}
   syncJointSliders();
 }
-el.stretchBtn.onclick = () => { setStretch(!state.stretch); toast(t(state.stretch ? 'stretchOn' : 'stretchOff')); };
+el.squashBtn.onclick = () => { setStretch(state.stretch === 'squash' ? '' : 'squash'); toast(t(state.stretch ? 'squashOn' : 'stretchOff')); };
+el.stretchBtn.onclick = () => { setStretch(state.stretch === 'stretch' ? '' : 'stretch'); toast(t(state.stretch ? 'stretchOn2' : 'stretchOff')); };
 el.lenSl.addEventListener('input', () => {
   const c = state.current, lb = stretchBone(state.jointId); if (!c?.edits || !lb) return;
   if (!sliderUndo) { pushUndo(); sliderUndo = true; }
@@ -2016,7 +2019,7 @@ try { viewer.charSkeleton = localStorage.getItem('gestus.charSkel') !== '0'; $('
     } else showCharInfo();
   } catch (e) { console.error(e); showCharInfo(); }
 })();
-try { setStretch(!!localStorage.getItem('gestus.stretch')); } catch { setStretch(false); }
+try { setStretch(localStorage.getItem('gestus.stretch') || ''); } catch { setStretch(''); }
 
 // ---------- start ----------
 try {

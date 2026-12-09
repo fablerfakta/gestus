@@ -591,3 +591,10 @@ body[data-sheet="settings"] .tp-grid > label.field:has(#smooth) { grid-column: 1
 /* "In hand" belongs to the prop: it appears under it once a prop is chosen */
 body[data-sheet="settings"] .tp-grid { grid-auto-flow: row dense; }
 body[data-sheet="settings"] #propWrap > label:nth-child(2) { grid-column: 3; }
+/* joint dock: name first, then Squash / Stretch and the key buttons, all fitting on one row */
+#jointDock .dock-row { gap: 5px; }
+#jointDock .dock-row .ghost.small { padding: 4px 8px; min-width: 0; min-height: 32px; font-size: 0.8rem; }
+#jointDock .stretch-btn.on { border-color: var(--amber, #f2b84b); color: var(--amber, #f2b84b); }
+#jointDock .active-joint { flex: 1 1 auto; min-width: 0; font-size: 0.95rem; }
+#jointDock .dock-row { flex-wrap: wrap; }
+#jointDock .active-joint { flex: 1 0 100%; white-space: normal; overflow: visible; }
