@@ -210,9 +210,12 @@ export class Viewer {
     // floor grid
     ctx.lineWidth = 1 * this.dpr;
     ctx.strokeStyle = 'rgba(239,232,220,0.12)';
-    for (let i = -4; i <= 4; i++) {
-      const a = this._project([i * 0.25, 0, -1]), b = this._project([i * 0.25, 0, 1]);
-      const d = this._project([-1, 0, i * 0.25]), e = this._project([1, 0, i * 0.25]);
+    // the floor is centred under the figure (where it moves), not at the world origin
+    const gx = Math.round(((this.target && !this.frontView) ? this.target[0] : 0) / 0.25) * 0.25;
+    const gz = Math.round(((this.target && !this.frontView) ? this.target[2] : 0) / 0.25) * 0.25;
+    for (let i = -5; i <= 5; i++) {
+      const a = this._project([gx + i * 0.25, 0, gz - 1.25]), b = this._project([gx + i * 0.25, 0, gz + 1.25]);
+      const d = this._project([gx - 1.25, 0, gz + i * 0.25]), e = this._project([gx + 1.25, 0, gz + i * 0.25]);
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.moveTo(d[0], d[1]); ctx.lineTo(e[0], e[1]); ctx.stroke();
     }
     // facing arrow

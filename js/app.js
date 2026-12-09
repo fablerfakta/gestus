@@ -101,7 +101,7 @@ function show(mode) { // 'intro' | 'cam' | 'view'
   el.pickHint.hidden = !state.dockAllowed;
   el.jointDock.hidden = !(state.dockAllowed && el.boneSel.value);
   if (!el.jointDock.hidden && typeof syncJointSliders === 'function') syncJointSliders();
-  viewer.centerY = mode === 'view' ? 0.42 : 0.55;
+  viewer.centerY = mode === 'view' ? 0.47 : 0.55;
   if (mode === 'view') requestAnimationFrame(() => timeline.resize());
   if (typeof refUrl !== 'undefined') showReference();
   el.resetViewBtn.hidden = face;
