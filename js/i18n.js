@@ -17,13 +17,13 @@ export const TEXT = {
     promptHint: 'Skriv vad som ska ändras – kroppsdel och animationsprincip. Ändringen blir vanliga keys som du kan justera för hand, och ↶ ångrar.',
     promptPh: 't.ex. höger arm anticipation follow-through', promptGo: 'Kör',
     openGloss: 'Ordlista – animationstermer',
-    promptEx: ['höger arm anticipation follow-through', 'vänster arm overlap', 'hela kroppen anticipation stor', 'huvud follow-through liten', 'line of action', 'överdriv höger arm 30 %', 'hold 0,5 s', 'ease in-out', 'långsammare'],
+    promptEx: ['höger arm anticipation follow-through', 'vänster arm overlap', 'hela kroppen anticipation stor', 'hela kroppen squash och stretch', 'huvud follow-through liten', 'line of action', 'överdriv höger arm 30 %', 'hold 0,5 s', 'ease in-out', 'långsammare'],
     promptDone: 'Klart: {what}{part}. Dra i keysen eller ångra med ↶ om du vill ändra.',
     promptUnknown: 'Jag förstod inte riktigt. Skriv en kroppsdel och en princip, t.ex. ”höger arm anticipation” – se Ordlista för vad som går.',
     promptNoMove: 'Jag hittade ingen tydlig rörelse i {part} att arbeta med. Välj en annan kroppsdel eller ange tid, t.ex. ”vid 1,5 s”.',
     promptBodyOnly: 'Den principen fungerar på kroppen (Kroppsläge). I Ansiktsläge går timing: hold, ease, långsammare och snabbare.',
     promptNoTake: 'Öppna en tagning eller exemplet först.',
-    opNames: { anticipation: 'anticipation', follow: 'follow-through', overlap: 'overlapping action', exaggerate: 'exaggeration', tonedown: 'dämpad rörelse', line: 'line of action', hold: 'hold', movingHold: 'moving hold', easeIn: 'ease in', easeOut: 'ease out', easeInOut: 'ease in-out', slower: 'långsammare', faster: 'snabbare' },
+    opNames: { anticipation: 'anticipation', follow: 'follow-through', overlap: 'overlapping action', exaggerate: 'exaggeration', tonedown: 'dämpad rörelse', squashStretch: 'squash & stretch', squash: 'squash', stretch: 'stretch', line: 'line of action', hold: 'hold', movingHold: 'moving hold', easeIn: 'ease in', easeOut: 'ease out', easeInOut: 'ease in-out', slower: 'långsammare', faster: 'snabbare' },
     partNames: { rightArm: 'höger arm', leftArm: 'vänster arm', rightLeg: 'höger ben', leftLeg: 'vänster ben', head: 'huvudet', spine: 'ryggen', body: 'hela kroppen' },
     gGlossT: 'Ordlista – animationstermer',
     gGloss: '<p>Termer som används i animation, oftast på engelska även i Sverige. ✦ = går att skriva i <i>Animera med AI-prompt</i>.</p>'
@@ -61,7 +61,7 @@ export const TEXT = {
       + '<li><b>Twinning</b> – när båda sidor gör exakt samma sak; ser stelt ut och bör undvikas.</li>'
       + '<li><b>Arcs</b> – naturliga rörelser går i bågar, inte raka linjer.</li>'
       + '<li><b>Exaggeration</b> ✦ – förstärka posen eller rörelsen för tydlighet. Skriv t.ex. ”överdriv 30 %”; ”dämpa” gör tvärtom.</li>'
-      + '<li><b>Squash &amp; stretch</b> – tryckas ihop och sträckas ut; ger tyngd och elasticitet.</li>'
+      + '<li><b>Squash &amp; stretch</b> ✦ – tryckas ihop och sträckas ut; ger tyngd och elasticitet. Appen trycker ihop kroppsdelen när den tar sats och när rörelsen landar, och sträcker ut den när det går som fortast. Skriv ”squash och stretch”, eller bara ”squash” / ”stretch”.</li>'
       + '<li><b>Secondary action</b> – en mindre rörelse som stöder huvudrörelsen, t.ex. huvudet som följer med i ett kast.</li>'
       + '<li><b>Staging</b> – hur posen visas för kameran så att den syns tydligt.</li>'
       + '<li><b>Appeal</b> – att figuren är intressant att titta på.</li>'
@@ -69,7 +69,7 @@ export const TEXT = {
       + '<li><b>Root motion</b> – hela figurens förflyttning, via höften.</li>'
       + '</ul><h4>Så skriver du i AI-prompten</h4><ul class="gloss">'
       + '<li><b>Kroppsdel:</b> höger arm, vänster arm, höger ben, vänster ben, huvud, rygg, hela kroppen. Utan kroppsdel väljer appen den som rör sig mest.</li>'
-      + '<li><b>Princip:</b> anticipation, follow-through, overlap, överdriv, dämpa, line of action, hold, moving hold, ease in, ease out, ease in-out, långsammare, snabbare.</li>'
+      + '<li><b>Princip:</b> anticipation, follow-through, overlap, squash och stretch, överdriv, dämpa, line of action, hold, moving hold, ease in, ease out, ease in-out, långsammare, snabbare.</li>'
       + '<li><b>Styrka:</b> liten / stor, ett antal frames (”8 frames”) eller procent (”30 %”).</li>'
       + '<li><b>Tid:</b> ”vid 1,5 s” eller ”mellan 1 och 2 s”. Line of action och hold görs där tidslinjen står.</li>'
       + '</ul>',
@@ -245,13 +245,13 @@ export const TEXT = {
     promptHint: 'Write what should change – body part and animation principle. The change becomes ordinary keys you can adjust by hand, and ↶ undoes it.',
     promptPh: 'e.g. right arm anticipation follow-through', promptGo: 'Run',
     openGloss: 'Glossary – animation terms',
-    promptEx: ['right arm anticipation follow-through', 'left arm overlap', 'whole body anticipation big', 'head follow-through small', 'line of action', 'exaggerate right arm 30 %', 'hold 0.5 s', 'ease in-out', 'slower'],
+    promptEx: ['right arm anticipation follow-through', 'left arm overlap', 'whole body anticipation big', 'whole body squash and stretch', 'head follow-through small', 'line of action', 'exaggerate right arm 30 %', 'hold 0.5 s', 'ease in-out', 'slower'],
     promptDone: 'Done: {what}{part}. Drag the keys or undo with ↶ if you want to change it.',
     promptUnknown: 'I did not quite get that. Write a body part and a principle, e.g. “right arm anticipation” – see the Glossary for what works.',
     promptNoMove: 'I found no clear movement in the {part} to work with. Pick another body part or give a time, e.g. “at 1.5 s”.',
     promptBodyOnly: 'That principle works on the body (Body mode). In Face mode, timing works: hold, ease, slower and faster.',
     promptNoTake: 'Open a take or the example first.',
-    opNames: { anticipation: 'anticipation', follow: 'follow-through', overlap: 'overlapping action', exaggerate: 'exaggeration', tonedown: 'toned down', line: 'line of action', hold: 'hold', movingHold: 'moving hold', easeIn: 'ease in', easeOut: 'ease out', easeInOut: 'ease in-out', slower: 'slower', faster: 'faster' },
+    opNames: { anticipation: 'anticipation', follow: 'follow-through', overlap: 'overlapping action', exaggerate: 'exaggeration', tonedown: 'toned down', squashStretch: 'squash & stretch', squash: 'squash', stretch: 'stretch', line: 'line of action', hold: 'hold', movingHold: 'moving hold', easeIn: 'ease in', easeOut: 'ease out', easeInOut: 'ease in-out', slower: 'slower', faster: 'faster' },
     partNames: { rightArm: 'right arm', leftArm: 'left arm', rightLeg: 'right leg', leftLeg: 'left leg', head: 'head', spine: 'back', body: 'whole body' },
     gGlossT: 'Glossary – animation terms',
     gGloss: '<p>Terms used in animation. ✦ = can be written in <i>Animate with AI prompt</i>.</p>'
@@ -289,7 +289,7 @@ export const TEXT = {
       + '<li><b>Twinning</b> – both sides doing exactly the same; looks stiff and is best avoided.</li>'
       + '<li><b>Arcs</b> – natural movement follows arcs, not straight lines.</li>'
       + '<li><b>Exaggeration</b> ✦ – push the pose or movement for clarity. Write e.g. “exaggerate 30 %”; “tone down” does the opposite.</li>'
-      + '<li><b>Squash &amp; stretch</b> – squeezing and stretching; gives weight and elasticity.</li>'
+      + '<li><b>Squash &amp; stretch</b> ✦ – squeezing and stretching; gives weight and elasticity. The app squashes the body part as it gathers itself and when the move lands, and stretches it at the fastest moment. Write “squash and stretch”, or just “squash” / “stretch”.</li>'
       + '<li><b>Secondary action</b> – a smaller movement supporting the main one, e.g. the head following a throw.</li>'
       + '<li><b>Staging</b> – presenting the pose to the camera so it reads clearly.</li>'
       + '<li><b>Appeal</b> – the character is interesting to watch.</li>'
@@ -297,7 +297,7 @@ export const TEXT = {
       + '<li><b>Root motion</b> – the whole character moving through space, via the hips.</li>'
       + '</ul><h4>Writing in the AI prompt</h4><ul class="gloss">'
       + '<li><b>Body part:</b> right arm, left arm, right leg, left leg, head, back, whole body. Without a body part the app picks the one that moves most.</li>'
-      + '<li><b>Principle:</b> anticipation, follow-through, overlap, exaggerate, tone down, line of action, hold, moving hold, ease in, ease out, ease in-out, slower, faster.</li>'
+      + '<li><b>Principle:</b> anticipation, follow-through, overlap, squash and stretch, exaggerate, tone down, line of action, hold, moving hold, ease in, ease out, ease in-out, slower, faster.</li>'
       + '<li><b>Strength:</b> small / big, a number of frames (“8 frames”) or percent (“30 %”).</li>'
       + '<li><b>Time:</b> “at 1.5 s” or “between 1 and 2 s”. Line of action and hold happen where the timeline is.</li>'
       + '</ul>',

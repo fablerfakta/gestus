@@ -38,6 +38,8 @@ export function parseCommand(text) {
   if (has(s, /exagg|överdriv|förstärk|starkare|bigger/)) cmd.ops.push('exaggerate');
   if (has(s, /dämpa|mindre rörelse|tone down|subtil/)) cmd.ops.push('tonedown');
   if (has(s, /line of action|lineofaction|rörelselinje|action line/)) cmd.ops.push('line');
+  const sq = has(s, /squash|tryck(a)? ihop|platta/), st = has(s, /stretch|sträck/);
+  if (sq && st) cmd.ops.push('squashStretch'); else if (sq) cmd.ops.push('squash'); else if (st) cmd.ops.push('stretch');
   // the app's easing follows the curve names (ease in = starts slowly); the classic "slow in" means slowing into the pose
   if (has(s, /(ease|slow)\s*-?\s*in\s*-?\s*(and\s*|&\s*|-\s*|och\s*)?(ease\s*|slow\s*)?out/)) cmd.ops.push('easeInOut');
   else if (has(s, /ease\s*-?\s*in\b|slow\s*-?\s*out\b/)) cmd.ops.push('easeIn');
@@ -217,6 +219,27 @@ function exaggerate(S, E, e, bones, mv, p) {
   return bones.length;
 }
 
+// squash & stretch: the part gets shorter (squash) when it gathers itself and when the move lands,
+// and longer (stretch) at the fastest moment; it is back to normal length a little later
+function squashStretch(S, E, e, bones, mv, size, frames, which) {
+  const sk = skelOf(S), M = E.world.length;
+  const n = frames || Math.max(3, Math.min(10, Math.round((mv.b - mv.a) * 0.5)));
+  const src = (o) => ED.mapTime(e, o);
+  const sqA = 1 - 0.1 * size, sqB = 1 - 0.13 * size, st = 1 + 0.15 * size;
+  const pts = [[Math.max(0, mv.a - n), 1], [Math.min(M - 1, mv.b + n + 2), 1]];
+  if (which !== 'stretch') pts.push([mv.a, sqA], [Math.min(M - 1, mv.b + 1), sqB]);
+  if (which !== 'squash') pts.push([mv.peak, st]);
+  if (which === 'stretch') pts.push([mv.a, 1], [Math.min(M - 1, mv.b + 1), 1]);
+  if (which === 'squash') pts.push([mv.peak, 1]);
+  let count = 0;
+  for (const name of bones) {
+    if (sk.index[name] === undefined) continue;
+    for (const [o, len] of pts) ED.setLenKey(e, name, src(o), len, 0);
+    count++;
+  }
+  return count;
+}
+
 // line of action: bend the back and neck so the body continues the line of the supporting leg in one smooth curve
 function lineOfAction(S, E, e, o, size) {
   const sk = skelOf(S), I = sk.index;
@@ -248,7 +271,7 @@ export function runCommand(cmd, { S, E, e, o, fps, kind }) {
   if (cmd.range) { lo = Math.max(0, Math.round(cmd.range[0] * fps)); hi = Math.min(M - 1, Math.round(cmd.range[1] * fps)); }
   else if (cmd.at !== null) { const c = Math.round(cmd.at * fps); lo = Math.max(0, c - Math.round(fps * 0.6)); hi = Math.min(M - 1, c + Math.round(fps * 0.6)); }
   const body = kind !== 'face' && E && E.world;
-  const bodyOps = ['anticipation', 'follow', 'overlap', 'exaggerate', 'tonedown', 'line'];
+  const bodyOps = ['anticipation', 'follow', 'overlap', 'exaggerate', 'tonedown', 'line', 'squashStretch', 'squash', 'stretch'];
   if (!body && cmd.ops.some((x) => bodyOps.includes(x))) return { ok: false, reason: 'bodyOnly' };
 
   const part = body ? (cmd.part || pickPart(E, lo, hi)) : null;
@@ -280,10 +303,13 @@ export function runCommand(cmd, { S, E, e, o, fps, kind }) {
       if (op === 'follow' && followThrough(S, E, e, bones, mv, cmd.size, cmd.frames)) done.push(op);
       if (op === 'overlap' && overlap(S, E, e, CHAINS[part], mv, cmd.size, cmd.frames)) done.push(op);
       if (op === 'exaggerate') { exaggerate(S, E, e, bones, mv, cmd.percent !== null ? cmd.percent / 100 : 0.3 * cmd.size); done.push(op); }
+      if (op === 'squashStretch' || op === 'squash' || op === 'stretch') {
+        if (squashStretch(S, E, e, bones, mv, cmd.size, cmd.frames, op === 'squashStretch' ? 'both' : op)) done.push(op);
+      }
       if (op === 'tonedown') { exaggerate(S, E, e, bones, mv, -(cmd.percent !== null ? cmd.percent / 100 : 0.3 * cmd.size)); done.push(op); }
     }
   }
   if (!done.length) return { ok: false, reason: mv || !body ? 'unknown' : 'noMove', part };
-  const usedPart = done.some((x) => ['anticipation', 'follow', 'overlap', 'exaggerate', 'tonedown'].includes(x));
+  const usedPart = done.some((x) => ['anticipation', 'follow', 'overlap', 'exaggerate', 'tonedown', 'squashStretch', 'squash', 'stretch'].includes(x));
   return { ok: true, done, part: usedPart ? part : null, mv, timingChanged };
 }
