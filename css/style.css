@@ -533,12 +533,6 @@ body[data-sheet="settings"] .tp-grid { gap: 2px 10px; }
 body[data-sheet="settings"] .tp-grid select { min-height: 32px; }
 body[data-sheet="side"] .side-how { font-size: 0.76rem; line-height: 1.28; padding: 2px 4px; }
 
-/* import pages (Rotoskopering, Importera rigg, Importera kamera 2): small, fit under the stage */
-body[data-sheet] :is(#rotoPane, #charPane) > p.muted, body[data-sheet] #charPane .muted.small { display: none; }
-body[data-sheet] :is(#rotoPane, #charPane) .row { justify-content: flex-start; }
-body[data-sheet] :is(#importBtn, #charLoadBtn, #sideBtn) { width: auto; flex: 0 0 auto; padding-left: 14px; padding-right: 14px; }
-.side-how-d > summary { font-size: 0.86rem; color: var(--muted); cursor: pointer; }
-.side-how-d[open] > summary { margin-bottom: 4px; }
 /* Motion capture + Settings sheets: three small columns */
 body[data-sheet="mocap"] #camPane { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 8px; align-items: end; }
 body[data-sheet="mocap"] #camPane > .row.settings { display: contents; }
@@ -568,3 +562,11 @@ body[data-sheet="settings"] #treadOpts > label.field > span { font-size: 0.74rem
 body { min-height: 100dvh; display: flex; flex-direction: column; }
 main { flex: 1 0 auto; display: flex; flex-direction: column; padding-bottom: 0; }
 main > .page-foot { margin-top: auto !important; padding: 14px 16px calc(10px + env(safe-area-inset-bottom)); }
+
+/* import pages (Rotoskopering, Importera rigg, Importera kamera 2) keep their normal size */
+body[data-sheet] :is(#rotoPane, #charPane) { padding: 14px; font-size: 1rem; }
+body[data-sheet] :is(#rotoPane, #charPane) :is(button, select) { min-height: 44px; font-size: 1rem; padding-top: 8px; padding-bottom: 8px; }
+body[data-sheet] :is(#rotoPane, #charPane) p { margin: 0 0 10px; }
+body[data-sheet] :is(#rotoPane, #charPane) .row { margin: 8px 0; gap: 8px; }
+body[data-sheet="side"] .side-how { font-size: 0.95rem; line-height: 1.45; padding: 10px 12px; }
+body[data-sheet="side"] #takePanel { padding: 14px; font-size: 1rem; }
