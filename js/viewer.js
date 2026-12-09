@@ -218,10 +218,6 @@ export class Viewer {
       const d = this._project([gx - 1.25, 0, gz + i * 0.25]), e = this._project([gx + 1.25, 0, gz + i * 0.25]);
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.moveTo(d[0], d[1]); ctx.lineTo(e[0], e[1]); ctx.stroke();
     }
-    // facing arrow
-    const fa = this._project([0, 0, 0.35]), fb = this._project([0, 0, 0.55]);
-    ctx.strokeStyle = 'rgba(242,184,75,0.35)'; ctx.lineWidth = 2 * this.dpr;
-    ctx.beginPath(); ctx.moveTo(fa[0], fa[1]); ctx.lineTo(fb[0], fb[1]); ctx.stroke();
 
     const S = this.solved;
     if (!S) return;
@@ -458,7 +454,7 @@ export class Viewer {
       const bias = kind === 'lid' ? 0.04 : kind === 'eyeball' ? 0.03 : kind === 'mouth' ? -0.02 : 0;
       if (kind !== 'eyeball' && kind !== 'lid' && kind !== 'mouth' && kind !== 'ear' && v.dot(n, eye) < -0.05) continue;
       const pts = ids.map((k) => P[k]);
-      faces.push({ pts, z: pts.reduce((a, p) => a + p[2], 0) / pts.length + bias * sc, fill: planeTone(n, kind, light), iris: kind === 'eyeball' && face?.look ? face.look(side) : null });
+      faces.push({ pts, z: pts.reduce((a, p) => a + p[2], 0) / pts.length + bias * sc, fill: planeTone(n, kind, light, 0.45), iris: kind === 'eyeball' && face?.look ? face.look(side) : null });
     }
     faces.sort((a, b) => a.z - b.z);
     return { z: this._project(center)[2] + 0.01, draw: () => {

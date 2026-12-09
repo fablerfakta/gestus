@@ -124,9 +124,10 @@ const LIGHT = norm([-0.65, 0.45, 0.62]);
 // warm skin tone between amber and terracotta
 const LIT = [228, 172, 122], DARK = [84, 44, 26];
 function tone(n, kind) { return toneWith(n, kind, LIGHT); }
-function toneWith(n, kind, L) {
+function toneWith(n, kind, L, lift = 0) {
   let d = Math.max(0, dot(n, L));
-  d = Math.round(d * 4) / 4; // few flat tones, like a plaster study
+  d = Math.round(d * 4) / 4;
+  d = lift + (1 - lift) * d; // lift: lighter shadows (the small head on the body) // few flat tones, like a plaster study
   let c = [0, 1, 2].map((i) => Math.round(DARK[i] + (LIT[i] - DARK[i]) * d));
   if (kind === 'lip') c = c.map((v, i) => Math.round(v * [1.0, 0.8, 0.86][i]));
   if (kind === 'mouth') c = [14, 14, 26];
@@ -201,6 +202,6 @@ export function headMesh() {
   }
   return { P, polys };
 }
-export function planeTone(n, kind, light) { return toneWith(n, kind, light); }
+export function planeTone(n, kind, light, lift = 0) { return toneWith(n, kind, light, lift); }
 // vertex positions for an expression (for the body skeleton's head)
 export function headShape(V, marks = null) { return shape(V, marks); }
