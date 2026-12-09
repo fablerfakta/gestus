@@ -224,6 +224,12 @@ export const TEXT = {
     figStyle: 'Figur', styleDetailed: 'Detaljerad', styleStick: 'Streckgubbe',
     prop: 'Redskap', propNone: 'Inget', propStick: 'Stav', propSword: 'Svärd', propGolf: 'Golfklubba', propBat: 'Slagträ', propRacket: 'Racket', propHand: 'I handen', rightHand: 'Höger', leftHand: 'Vänster',
     sideTitle: 'Importera kamera 2', sideOff: 'Ta bort', sideRemoved: 'Kamera 2 är borttagen – djupet räknas från en kamera igen.',
+    side2How: '<p>Med en andra telefon från sidan får rörelsen riktigt djup – hur långt fram och bak armar och ben rör sig. Så gör du:</p><ol>'
+      + '<li><b>Ställ upp två telefoner.</b> Den ena framifrån, den andra från sidan, helst 60–90° från den första. Samma höjd, ungefär i höftnivå, och hela kroppen i bild i båda.</li>'
+      + '<li><b>Starta båda.</b> Spela in med Gestus på den främre telefonen och filma med den vanliga kameran på den andra. Klappa gärna händerna en gång i början – det blir en gemensam referenspunkt för båda kamerorna.</li>'
+      + '<li><b>Spara tagningen</b> i Gestus och för över filmen från sidotelefonen till den här telefonen.</li>'
+      + '<li><b>Välj filmen</b> när filväljaren öppnas. Appen synkar tiden med hjälp av klappen, räknar ut vinkeln mellan kamerorna och tar djupet från sidofilmen.</li></ol>'
+      + '<p class="muted small">Det fungerar lika bra om den främre filmen är importerad. Står kamerorna närmare än ca 25° från varandra blir djupet osäkert. Med <i>Ta bort</i> går du tillbaka till en kamera.</p>',
     addSide: 'Importera andra kameran', addSideHint: 'Har du filmat samma rörelse samtidigt med en andra telefon från sidan (helst 60–90°)? Välj den filmen så tar appen djupet från den.',
     sideAnalysing: 'Analyserar sidovyn', sideDone: 'Sidovyn är tillagd. Kamerorna står ca {a}° från varandra, och djupet kommer nu från den andra kameran.', sideNarrow: 'Kamerorna står bara ca {a}° från varandra – då ser den andra kameran nästan inget djup. Ställ den mer från sidan, helst 60–90°.', sideFail: 'Kunde inte synka sidovyn med tagningen. Filmade båda kamerorna samma rörelse samtidigt?', sideOn: 'Två kameror används',
     maxLen: 'Max 60 sekunder – inspelningen stoppades.', maxImport: 'Bara de första 60 sekunderna av filmen används.',
@@ -457,6 +463,12 @@ export const TEXT = {
     figStyle: 'Figure', styleDetailed: 'Detailed', styleStick: 'Stick figure',
     prop: 'Prop', propNone: 'None', propStick: 'Staff', propSword: 'Sword', propGolf: 'Golf club', propBat: 'Bat', propRacket: 'Racket', propHand: 'In hand', rightHand: 'Right', leftHand: 'Left',
     sideTitle: 'Import camera 2', sideOff: 'Remove', sideRemoved: 'Second camera removed – depth comes from one camera again.',
+    side2How: '<p>A second phone from the side gives the movement real depth – how far forward and back arms and legs move. How to:</p><ol>'
+      + '<li><b>Set up two phones.</b> One from the front, the other from the side, ideally 60–90° from the first. Same height, about hip level, the whole body in view in both.</li>'
+      + '<li><b>Start both.</b> Record with Gestus on the front phone and film with the normal camera on the other. Clap your hands once at the start – it gives both cameras a shared reference point.</li>'
+      + '<li><b>Save the take</b> in Gestus and move the video from the side phone to this phone.</li>'
+      + '<li><b>Pick the video</b> when the file picker opens. The app syncs the time using the clap, works out the angle between the cameras and takes the depth from the side video.</li></ol>'
+      + '<p class="muted small">It works just as well if the front video was imported. If the cameras are closer than about 25° to each other the depth is unreliable. <i>Remove</i> takes you back to one camera.</p>',
     addSide: 'Import second camera', addSideHint: 'Filmed the same motion at the same time with a second phone from the side (ideally 60–90°)? Pick that video and the app takes the depth from it.',
     sideAnalysing: 'Analysing side view', sideDone: 'Side view added. The cameras are about {a}° apart, and the depth now comes from the second camera.', sideNarrow: 'The cameras are only about {a}° apart – the second camera then sees almost no depth. Put it more to the side, ideally 60–90°.', sideFail: 'Could not sync the side view with the take. Did both cameras film the same motion at the same time?', sideOn: 'Two cameras in use',
     maxLen: 'Max 60 seconds – recording stopped.', maxImport: 'Only the first 60 seconds of the video are used.',

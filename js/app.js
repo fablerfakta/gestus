@@ -627,7 +627,7 @@ async function openTake(take) {
   el.propSel.value = take.prop?.kind || ''; el.propHand.value = take.prop?.hand || 'R'; el.propHand.disabled = !take.prop;
   el.sideWrap.hidden = k !== 'body' || !!take.flat;
   $('#sideOff').hidden = !take.twoCam;
-  el.sideInfo.textContent = take.twoCam ? `✓ ${t('sideOn')}${take.camAngle ? ` · ${take.camAngle}°` : ''}` : t('addSideHint');
+  el.sideInfo.textContent = take.twoCam ? `✓ ${t('sideOn')}${take.camAngle ? ` · ${take.camAngle}°` : ''}` : '';
   el.takePanel.hidden = false;
   el.editPanel.hidden = false;
   $('#animSec').open = false; // folded until you open it
@@ -987,7 +987,13 @@ document.addEventListener('pointerdown', (ev) => { if (!moreMenu.hidden && !more
 moreMenu.addEventListener('click', async (ev) => {
   const b = ev.target.closest('button'); if (!b) return;
   openMore(false);
-  if (b.dataset.sheet) { setSheet(document.body.dataset.sheet === b.dataset.sheet ? null : b.dataset.sheet); return; }
+  if (b.dataset.sheet) {
+    const open = b.dataset.sheet === 'side' || document.body.dataset.sheet !== b.dataset.sheet; // camera 2 always opens the picker again
+    setSheet(open ? b.dataset.sheet : null);
+    // Import camera 2: the description shows below, and the phone's file picker opens right away
+    if (open && b.dataset.sheet === 'side') el.sideIn.click();
+    return;
+  }
   if (b.dataset.act === 'importRig') { $('#charIn').click(); return; }
   if (b.dataset.act === 'record') {
     const c = state.current;
@@ -1365,7 +1371,7 @@ $('#sideOff').onclick = () => {
   const c = state.current; if (!c?.twoCam || !c.rawFront) return;
   pushUndo();
   c.raw = c.rawFront; delete c.rawFront; c.twoCam = false; delete c.camAngle;
-  el.sideInfo.textContent = t('addSideHint'); $('#sideOff').hidden = true;
+  el.sideInfo.textContent = ''; $('#sideOff').hidden = true;
   rebuild(); persist(); toast(t('sideRemoved'), 4000);
 };
 // figure style: detailed body or simple stick figure (a viewing choice, remembered on this device)

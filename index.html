@@ -240,10 +240,10 @@
 
     <section id="takePanel" class="panel" hidden>
       <div id="sideWrap" class="side-cam tp-side">
-        <b class="side-title"><span aria-hidden="true">📷</span> <span data-t="sideTitle"></span></b>
-        <p id="sideInfo" class="muted small" data-t="addSideHint"></p>
+        <div class="guide-text side-how" data-t-html="side2How"></div>
+        <p id="sideInfo" class="side-status"></p>
         <div class="row">
-          <button id="sideBtn" type="button" data-t="addSide"></button>
+          <button id="sideBtn" type="button" hidden></button>
           <button id="sideOff" class="ghost small" type="button" data-t="sideOff" hidden></button>
         </div>
         <input id="sideIn" type="file" accept="video/*" hidden>
