@@ -482,3 +482,9 @@ body:not([data-sheet="roto"]) #rotoPane, body:not([data-sheet="rig"]) #charPane 
 .gloss-link{color:#f2b84b;text-decoration:underline;text-underline-offset:3px;font-weight:600}
 
 body[data-sheet="settings"] #takePanel > .tp-settings > summary { display: none; }
+
+/* Motion capture in the ••• menu: the camera settings (incl. the prop) before recording */
+body[data-sheet="mocap"] #camPane { display: block !important; }
+body[data-sheet="mocap"] #camPane .cam-pane-title { display: none; }
+.mocap-start { display: none; width: 100%; margin: 0 0 12px; }
+body[data-sheet="mocap"]:not(.cam-on) .mocap-start { display: block; }

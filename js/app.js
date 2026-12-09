@@ -798,6 +798,7 @@ function tick(now) {
 function camUI() {
   el.camBtn.classList.toggle('on', state.running); el.camBtn.setAttribute('aria-pressed', String(state.running));
   $('#camPane').hidden = !state.running; // camera settings (fps …) while the camera is open
+  document.body.classList.toggle('cam-on', !!state.running);
 }
 el.camBtn.onclick = async () => { if (state.running) stopCamera(); else { await startCamera(); camUI(); } };
 $('#flipBtn').onclick = async () => {
@@ -962,7 +963,7 @@ function drawFrame(f) {
 el.scrub.oninput = () => { stopPlayback(); drawFrame(+el.scrub.value); updateTime(+el.scrub.value); syncJointSliders(); };
 el.resetViewBtn.onclick = () => viewer.resetView();
 // ••• on the timeline: the menu with everything that used to sit below the controls
-const SHEETS = { ai: 'mmAi', hands: 'mmHands', side: 'mmSide', export: 'mmExport', save: 'keepTake', settings: 'mmSettings', roto: 'mmRoto', rig: 'mmImportRig' };
+const SHEETS = { ai: 'mmAi', hands: 'mmHands', side: 'mmSide', export: 'mmExport', save: 'keepTake', settings: 'mmSettings', mocap: 'mmMocap', roto: 'mmRoto', rig: 'mmImportRig' };
 function setSheet(p) {
   if (p) document.body.dataset.sheet = p; else delete document.body.dataset.sheet;
   $('#sheetHead').hidden = !p;
@@ -990,6 +991,7 @@ function setSheet(p) {
   sel.onchange = hand.onchange = save; hand.disabled = !sel.value;
   sel.addEventListener('focus', fill); // language may have changed
 }
+$('#mocapStart').onclick = () => { if (state.mode !== 'body' && state.mode !== 'upper' && state.mode !== 'face') setMode('body'); el.camBtn.click(); };
 const moreMenu = $('#moreMenu');
 function openMore(on) {
   moreMenu.hidden = !on; el.pointsBtn.classList.toggle('on', on); el.pointsBtn.setAttribute('aria-expanded', String(on));

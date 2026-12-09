@@ -85,6 +85,7 @@
       </div>
       <canvas id="timeline" class="timeline" hidden></canvas>
       <div id="moreMenu" class="more-menu" hidden role="menu">
+        <button type="button" role="menuitem" data-sheet="mocap" data-t="mmMocap"></button>
         <button type="button" role="menuitem" data-sheet="ai" data-t="mmAi"></button>
         <button type="button" role="menuitem" data-sheet="hands" data-t="mmHands"></button>
         <button type="button" role="menuitem" data-sheet="side" data-t="mmSide"></button>
@@ -173,6 +174,7 @@
           </section>
     <section id="camPane" class="panel cam-pane" hidden>
       <b class="cam-pane-title" data-t="camSettings"></b>
+      <button id="mocapStart" class="mocap-start" type="button" data-t="mocapStart"></button>
       <div class="row settings">
         <label><span data-t="camera"></span>
           <select id="facingSel">
