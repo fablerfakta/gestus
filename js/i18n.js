@@ -27,12 +27,8 @@ export const TEXT = {
     promptNoTake: 'Öppna en tagning eller exemplet först.',
     opNames: { anticipation: 'anticipation', follow: 'follow-through', overlap: 'overlapping action', exaggerate: 'exaggeration', tonedown: 'dämpad rörelse', squashStretch: 'squash & stretch', squash: 'squash', stretch: 'stretch', line: 'line of action', hold: 'hold', movingHold: 'moving hold', easeIn: 'ease in', easeOut: 'ease out', easeInOut: 'ease in-out', slower: 'långsammare', faster: 'snabbare' },
     partNames: { rightArm: 'höger arm', leftArm: 'vänster arm', rightLeg: 'höger ben', leftLeg: 'vänster ben', head: 'huvudet', spine: 'ryggen', body: 'hela kroppen' },
-    gAiT: 'AI-animation',
-    gAi: '<p>Med AI-animation skriver du vad som ska hända med rörelsen, i stället för att sätta keys och dra i leder själv. Appen gör om det du skriver till vanliga keys som du sedan kan justera för hand.</p><ol>'
-      + '<li><b>Öppna en tagning</b> eller exemplet i Kroppsläge.</li>'
-      + '<li><b>Tryck på ••• på tidslinjen → AI-animation.</b></li>'
-      + '<li><b>Skriv kroppsdel och animationsprincip</b>, t.ex. ”höger arm anticipation follow-through”, och tryck <i>Kör</i>. Du kan också trycka på ett av exemplen under fältet.</li>'
-      + '<li><b>Titta på resultatet.</b> Nya keys syns som prickar i tidslinjen. Dra i dem eller i lederna för att finjustera, eller ångra med ↶.</li></ol>'
+    // what can be written in AI animation – shown both in the AI guide and in the glossary (one list, kept in step)
+    aiTerms: ''
       + '<h4>Det här kan du skriva</h4><ul class="gloss">'
       + '<li><b>Kroppsdel:</b> höger arm, vänster arm, höger ben, vänster ben, huvud, rygg, hela kroppen. Skriver du ingen väljer appen den del som rör sig mest.</li>'
       + '<li><b>Anticipation</b> – en liten rörelse åt motsatt håll innan själva rörelsen, som att ta sats.</li>'
@@ -44,7 +40,14 @@ export const TEXT = {
       + '<li><b>Timing:</b> hold (t.ex. ”hold 0,5 s”), moving hold, ease in, ease out, ease in-out, långsammare, snabbare.</li></ul>'
       + '<h4>Styrka och tid</h4><ul class="gloss">'
       + '<li><b>Styrka:</b> skriv ”liten” eller ”stor”, ett antal frames (”8 frames”) eller procent (”30 %”).</li>'
-      + '<li><b>Tid:</b> ”vid 1,5 s” eller ”mellan 1 och 2 s”. Utan tid letar appen upp den största rörelsen i hela tagningen.</li></ul>'
+      + '<li><b>Tid:</b> ”vid 1,5 s” eller ”mellan 1 och 2 s”. Utan tid letar appen upp den största rörelsen i hela tagningen.</li></ul>',
+    gAiT: 'AI-animation',
+    gAi: '<p>Med AI-animation skriver du vad som ska hända med rörelsen, i stället för att sätta keys och dra i leder själv. Appen gör om det du skriver till vanliga keys som du sedan kan justera för hand.</p><ol>'
+      + '<li><b>Öppna en tagning</b> eller exemplet i Kroppsläge.</li>'
+      + '<li><b>Tryck på ••• på tidslinjen → AI-animation.</b></li>'
+      + '<li><b>Skriv kroppsdel och animationsprincip</b>, t.ex. ”höger arm anticipation follow-through”, och tryck <i>Kör</i>. Du kan också trycka på ett av exemplen under fältet.</li>'
+      + '<li><b>Titta på resultatet.</b> Nya keys syns som prickar i tidslinjen. Dra i dem eller i lederna för att finjustera, eller ångra med ↶.</li></ol>'
+      + '{aiTerms}'
       + '<p class="note">Bra att veta: appen känner igen animationstermer och kroppsdelar på svenska och engelska och räknar fram keys utifrån dem – den förstår inte fritt formulerade meningar. Squash och stretch, anticipation och de andra principerna fungerar i Kroppsläge; i Ansiktsläge går bara timing. Alla termer förklaras i <i>Ordlista – animationstermer</i>.</p>',
     gGlossT: 'Ordlista – animationstermer',
     gGloss: '<p>Termer som används i animation, oftast på engelska även i Sverige.</p>'
@@ -88,12 +91,7 @@ export const TEXT = {
       + '<li><b>Appeal</b> – att figuren är intressant att titta på.</li>'
       + '<li><b>Foot plant</b> – foten står still i marken medan den bär vikt.</li>'
       + '<li><b>Root motion</b> – hela figurens förflyttning, via höften.</li>'
-      + '</ul><h4>Så skriver du i AI-prompten</h4><ul class="gloss">'
-      + '<li><b>Kroppsdel:</b> höger arm, vänster arm, höger ben, vänster ben, huvud, rygg, hela kroppen. Utan kroppsdel väljer appen den som rör sig mest.</li>'
-      + '<li><b>Princip:</b> anticipation, follow-through, overlap, squash och stretch, överdriv, dämpa, line of action, hold, moving hold, ease in, ease out, ease in-out, långsammare, snabbare.</li>'
-      + '<li><b>Styrka:</b> liten / stor, ett antal frames (”8 frames”) eller procent (”30 %”).</li>'
-      + '<li><b>Tid:</b> ”vid 1,5 s” eller ”mellan 1 och 2 s”. Line of action och hold görs där tidslinjen står.</li>'
-      + '</ul>',
+      + '</ul><h4>Så skriver du i AI-animation</h4>{aiTerms}',
     introTitle: 'Fånga en rörelse',
     introBody: 'Välj läge: kroppen – med händer och fingrar – eller ansiktet. Ställ telefonen stadigt så att det du vill fånga syns och tryck på Spela in. Allt räknas ut i telefonen – ingen video lämnar enheten.',
     camFront: 'Frontkamera', camBack: 'Bakre kamera', camFrontL: 'Front', camBackL: 'Bak', camera: 'Kamera',
@@ -285,12 +283,8 @@ export const TEXT = {
     promptNoTake: 'Open a take or the example first.',
     opNames: { anticipation: 'anticipation', follow: 'follow-through', overlap: 'overlapping action', exaggerate: 'exaggeration', tonedown: 'toned down', squashStretch: 'squash & stretch', squash: 'squash', stretch: 'stretch', line: 'line of action', hold: 'hold', movingHold: 'moving hold', easeIn: 'ease in', easeOut: 'ease out', easeInOut: 'ease in-out', slower: 'slower', faster: 'faster' },
     partNames: { rightArm: 'right arm', leftArm: 'left arm', rightLeg: 'right leg', leftLeg: 'left leg', head: 'head', spine: 'back', body: 'whole body' },
-    gAiT: 'AI animation',
-    gAi: '<p>With AI animation you write what should happen to the movement instead of setting keys and dragging joints yourself. The app turns what you write into ordinary keys that you can then adjust by hand.</p><ol>'
-      + '<li><b>Open a take</b> or the example in Body mode.</li>'
-      + '<li><b>Tap ••• on the timeline → AI animation.</b></li>'
-      + '<li><b>Write a body part and an animation principle</b>, e.g. “right arm anticipation follow-through”, and tap <i>Run</i>. You can also tap one of the examples under the field.</li>'
-      + '<li><b>Look at the result.</b> New keys show as dots on the timeline. Drag them or the joints to fine-tune, or undo with ↶.</li></ol>'
+    // what can be written in AI animation – shown both in the AI guide and in the glossary (one list, kept in step)
+    aiTerms: ''
       + '<h4>What you can write</h4><ul class="gloss">'
       + '<li><b>Body part:</b> right arm, left arm, right leg, left leg, head, back, whole body. Without one the app picks the part that moves most.</li>'
       + '<li><b>Anticipation</b> – a small move the opposite way before the main move, like winding up.</li>'
@@ -302,7 +296,14 @@ export const TEXT = {
       + '<li><b>Timing:</b> hold (e.g. “hold 0.5 s”), moving hold, ease in, ease out, ease in-out, slower, faster.</li></ul>'
       + '<h4>Strength and time</h4><ul class="gloss">'
       + '<li><b>Strength:</b> write “small” or “big”, a number of frames (“8 frames”) or percent (“30 %”).</li>'
-      + '<li><b>Time:</b> “at 1.5 s” or “between 1 and 2 s”. Without a time the app finds the biggest movement in the whole take.</li></ul>'
+      + '<li><b>Time:</b> “at 1.5 s” or “between 1 and 2 s”. Without a time the app finds the biggest movement in the whole take.</li></ul>',
+    gAiT: 'AI animation',
+    gAi: '<p>With AI animation you write what should happen to the movement instead of setting keys and dragging joints yourself. The app turns what you write into ordinary keys that you can then adjust by hand.</p><ol>'
+      + '<li><b>Open a take</b> or the example in Body mode.</li>'
+      + '<li><b>Tap ••• on the timeline → AI animation.</b></li>'
+      + '<li><b>Write a body part and an animation principle</b>, e.g. “right arm anticipation follow-through”, and tap <i>Run</i>. You can also tap one of the examples under the field.</li>'
+      + '<li><b>Look at the result.</b> New keys show as dots on the timeline. Drag them or the joints to fine-tune, or undo with ↶.</li></ol>'
+      + '{aiTerms}'
       + '<p class="note">Good to know: the app recognises animation terms and body parts in English and Swedish and works out keys from them – it does not understand free sentences. Squash and stretch, anticipation and the other principles work in Body mode; in Face mode only timing works. All terms are explained in <i>Glossary – animation terms</i>.</p>',
     gGlossT: 'Glossary – animation terms',
     gGloss: '<p>Terms used in animation.</p>'
@@ -346,12 +347,7 @@ export const TEXT = {
       + '<li><b>Appeal</b> – the character is interesting to watch.</li>'
       + '<li><b>Foot plant</b> – the foot stays still on the ground while it carries weight.</li>'
       + '<li><b>Root motion</b> – the whole character moving through space, via the hips.</li>'
-      + '</ul><h4>Writing in the AI prompt</h4><ul class="gloss">'
-      + '<li><b>Body part:</b> right arm, left arm, right leg, left leg, head, back, whole body. Without a body part the app picks the one that moves most.</li>'
-      + '<li><b>Principle:</b> anticipation, follow-through, overlap, squash and stretch, exaggerate, tone down, line of action, hold, moving hold, ease in, ease out, ease in-out, slower, faster.</li>'
-      + '<li><b>Strength:</b> small / big, a number of frames (“8 frames”) or percent (“30 %”).</li>'
-      + '<li><b>Time:</b> “at 1.5 s” or “between 1 and 2 s”. Line of action and hold happen where the timeline is.</li>'
-      + '</ul>',
+      + '</ul><h4>Writing in AI animation</h4>{aiTerms}',
     introTitle: 'Capture a motion',
     introBody: 'Pick a mode: the body – with hands and fingers – or the face. Put your phone somewhere steady so what you want to capture is visible and tap Record. Everything is computed on the phone – no video leaves the device.',
     camFront: 'Front camera', camBack: 'Back camera', camFrontL: 'Front', camBackL: 'Back', camera: 'Camera',
@@ -528,7 +524,7 @@ export const t = (k) => TEXT[lang][k] ?? TEXT.en[k] ?? k;
 export function apply(root = document) {
   document.documentElement.lang = lang;
   root.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
-  root.querySelectorAll('[data-t-html]').forEach((el) => { el.innerHTML = t(el.dataset.tHtml); });
+  root.querySelectorAll('[data-t-html]').forEach((el) => { el.innerHTML = t(el.dataset.tHtml).replace('{aiTerms}', t('aiTerms')); });
   root.querySelectorAll('[data-t-ph]').forEach((el) => { el.placeholder = t(el.dataset.tPh); });
   root.querySelectorAll('[data-t-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.tAria)); el.title = t(el.dataset.tAria); });
 }
