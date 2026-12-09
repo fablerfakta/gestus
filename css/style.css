@@ -578,3 +578,4 @@ body[data-sheet="settings"] #takePanel .tp-grid select { appearance: none; -webk
 /* transport: play green, pause amber, stop red */
 #playBtn.tbtn { color: #4cc38a; }
 #stopBtn.tbtn { color: #e0605a; }
+#settingsBtn.tbtn { color: var(--amber, #f2b84b); }

@@ -1019,6 +1019,7 @@ addEventListener('gestus-head-ready', () => { viewer.draw(); refresh(); });
   sel.addEventListener('focus', fill); // language may have changed
 }
 $('#mocapStart').onclick = () => { if (state.mode !== 'body' && state.mode !== 'upper' && state.mode !== 'face') setMode('body'); el.camBtn.click(); };
+$('#settingsBtn').onclick = () => setSheet(document.body.dataset.sheet === 'settings' ? null : 'settings');
 const moreMenu = $('#moreMenu');
 function openMore(on) {
   moreMenu.hidden = !on; el.pointsBtn.classList.toggle('on', on); el.pointsBtn.setAttribute('aria-expanded', String(on));
