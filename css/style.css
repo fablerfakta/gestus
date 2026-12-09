@@ -539,3 +539,28 @@ body[data-sheet] :is(#rotoPane, #charPane) .row { justify-content: flex-start; }
 body[data-sheet] :is(#importBtn, #charLoadBtn, #sideBtn) { width: auto; flex: 0 0 auto; padding-left: 14px; padding-right: 14px; }
 .side-how-d > summary { font-size: 0.86rem; color: var(--muted); cursor: pointer; }
 .side-how-d[open] > summary { margin-bottom: 4px; }
+/* Motion capture + Settings sheets: three small columns */
+body[data-sheet="mocap"] #camPane { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 8px; align-items: end; }
+body[data-sheet="mocap"] #camPane > .row.settings { display: contents; }
+body[data-sheet="mocap"] #camPane > :is(.mocap-start, .cam-pane-title) { grid-column: 1 / -1; }
+body[data-sheet="mocap"] #camPane > #camPropWrap[hidden] { display: none; }
+body[data-sheet="mocap"] .mocap-start { min-height: 34px !important; margin: 0 0 4px; font-size: 0.9rem !important; }
+body[data-sheet="settings"] .tp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body[data-sheet="settings"] .tp-grid > .row.settings, body[data-sheet="settings"] .tp-grid > #propWrap { display: contents; }
+body[data-sheet="settings"] .tp-grid > label.field:has(#smooth) { grid-column: span 2; }
+body[data-sheet="settings"] .tp-grid > #propWrap[hidden] { display: none; }
+body[data-sheet="settings"] #bodyOpts { grid-template-columns: 1fr 1fr 1fr; }
+body[data-sheet="settings"] #bodyOpts > label.check:nth-child(3) { grid-column: auto; }
+body[data-sheet="settings"] #treadOpts { grid-column: 1 / -1; }
+:is(body[data-sheet="mocap"] #camPane, body[data-sheet="settings"] .tp-grid) label > span { font-size: 0.74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+:is(body[data-sheet="mocap"] #camPane, body[data-sheet="settings"] .tp-grid) select { min-height: 30px !important; height: 30px; padding: 0 22px 0 8px !important; font-size: 0.8rem !important; background-position: right 6px center; }
+body[data-sheet="settings"] .tp-grid label.check { font-size: 0.76rem !important; line-height: 1.2; gap: 6px; }
+body[data-sheet="settings"] .tp-grid label.check input { width: 18px; height: 18px; }
+body[data-sheet] #sheetClose { min-height: 28px !important; min-width: 28px !important; }
+body[data-sheet="settings"] #bodyOpts { grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
+body[data-sheet="settings"] #bodyOpts > label.check { white-space: normal; min-width: 0; }
+body[data-sheet="settings"] #bodyOpts > label.check:nth-child(3) { grid-column: 1 / -1; }
+body[data-sheet="settings"] #treadOpts, body[data-sheet="settings"] #treadOpts select { min-width: 0; max-width: 100%; }
+body[data-sheet="settings"] .tp-grid label.check > span { white-space: normal !important; overflow: visible !important; display: inline !important; font-size: inherit !important; }
+body[data-sheet="settings"] #treadOpts > label.field { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; }
+body[data-sheet="settings"] #treadOpts > label.field > span { font-size: 0.74rem; }
