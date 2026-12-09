@@ -568,5 +568,5 @@ body[data-sheet] :is(#rotoPane, #charPane) { padding: 14px; font-size: 1rem; }
 body[data-sheet] :is(#rotoPane, #charPane) :is(button, select) { min-height: 44px; font-size: 1rem; padding-top: 8px; padding-bottom: 8px; }
 body[data-sheet] :is(#rotoPane, #charPane) p { margin: 0 0 10px; }
 body[data-sheet] :is(#rotoPane, #charPane) .row { margin: 8px 0; gap: 8px; }
-body[data-sheet="side"] .side-how { font-size: 0.95rem; line-height: 1.45; padding: 10px 12px; }
+body[data-sheet="side"] .side-how { font-size: 0.88rem; line-height: 1.38; padding: 4px 6px; margin: 0; border: 0; background: transparent; }
 body[data-sheet="side"] #takePanel { padding: 14px; font-size: 1rem; }

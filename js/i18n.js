@@ -39,8 +39,8 @@ export const TEXT = {
       + '<li><b>Line of action</b> – böjer ryggen så att kroppen följer en tydlig linje där tidslinjen står.</li>'
       + '<li><b>Timing:</b> hold (t.ex. ”hold 0,5 s”), moving hold, ease in, ease out, ease in-out, långsammare, snabbare.</li></ul>',
     aiStrength: ''
-      + '<h4>Styrka och tid</h4><ul class="gloss">'
-      + '<li><b>Styrka:</b> skriv ”liten” eller ”stor”, ett antal frames (”8 frames”) eller procent (”30 %”).</li>'
+      + '<h4>Mängd och tid</h4><ul class="gloss">'
+      + '<li><b>Mängd:</b> skriv ”liten” eller ”stor”, ett antal frames (”8 frames”) eller procent (”30 %”).</li>'
       + '<li><b>Tid:</b> ”vid 1,5 s” eller ”mellan 1 och 2 s”. Utan tid letar appen upp den största rörelsen i hela tagningen.</li></ul>',
     gAiT: 'AI-animation',
     gAi: '<p>Regelbaserad kommandotolk: kroppsdel + princip, t.ex. ”höger arm anticipation follow-through” eller ”hold 0,5 s”. Resultatet blir vanliga keys som du kan redigera. Svenska och engelska; principerna fungerar i Kroppsläge, i Ansiktsläge bara timing. Termerna finns i Ordlistan.</p>{aiStrength}',
@@ -184,12 +184,7 @@ export const TEXT = {
     figStyle: 'Figur', styleDetailed: 'Detaljerad', styleStick: 'Streckgubbe',
     prop: 'Redskap', propNone: 'Inget', propStick: 'Stav', propSword: 'Långsvärd', propGolf: 'Golfklubba', propBat: 'Slagträ', propRacket: 'Tennisracket', propKatana: 'Katana', propRapier: 'Värja', propDagger: 'Dolk', propBadminton: 'Badmintonracket', propPingpong: 'Pingisracket', propHockey: 'Hockeyklubba', propSpear: 'Spjut', propAxe: 'Yxa', propGSwords: 'Svärd', propGRackets: 'Racketar', propGOther: 'Klubbor och annat', camProp: 'Redskap i handen', propHand: 'I handen', rightHand: 'Höger', leftHand: 'Vänster',
     sideTitle: 'Importera kamera 2', sideOff: 'Ta bort', sideRemoved: 'Kamera 2 är borttagen – djupet räknas från en kamera igen.',
-    side2How: '<p>Med en andra telefon från sidan får rörelsen riktigt djup – hur långt fram och bak armar och ben rör sig. Så gör du:</p><ol>'
-      + '<li><b>Ställ upp två telefoner.</b> Den ena framifrån, den andra från sidan, helst 60–90° från den första. Samma höjd, ungefär i höftnivå, och hela kroppen i bild i båda.</li>'
-      + '<li><b>Starta båda.</b> Spela in med Gestus på den främre telefonen och filma med den vanliga kameran på den andra. Klappa gärna händerna en gång i början – det blir en gemensam referenspunkt för båda kamerorna.</li>'
-      + '<li><b>Spara tagningen</b> i Gestus och för över filmen från sidotelefonen till den här telefonen.</li>'
-      + '<li><b>Välj filmen</b> när filväljaren öppnas. Appen synkar tiden med hjälp av klappen, räknar ut vinkeln mellan kamerorna och tar djupet från sidofilmen.</li></ol>'
-      + '<p class="muted small">Det fungerar lika bra om den främre filmen är importerad. Står kamerorna närmare än ca 25° från varandra blir djupet osäkert. Med <i>Ta bort</i> går du tillbaka till en kamera.</p>',
+    side2How: '<p>Andra vy för trianguleringsbaserat djup.</p><ol><li>Kamera 2 ca 60–90° från kamera 1 (minst ca 25°), ungefär samma höjd, hela kroppen i bild.</li><li>Spela in med Gestus på kamera 1 och filma samtidigt med kamera 2. Klappa i början som synkpunkt.</li><li>Öppna tagningen här och välj filmen från kamera 2 – synk och vinkel räknas ut automatiskt.</li></ol>',
     addSide: 'Importera andra kameran', addSideHint: 'Har du filmat samma rörelse samtidigt med en andra telefon från sidan (helst 60–90°)? Välj den filmen så tar appen djupet från den.',
     sideAnalysing: 'Analyserar sidovyn', sideDone: 'Sidovyn är tillagd. Kamerorna står ca {a}° från varandra, och djupet kommer nu från den andra kameran.', sideNarrow: 'Kamerorna står bara ca {a}° från varandra – då ser den andra kameran nästan inget djup. Ställ den mer från sidan, helst 60–90°.', sideFail: 'Kunde inte synka sidovyn med tagningen. Filmade båda kamerorna samma rörelse samtidigt?', sideOn: 'Två kameror används',
     maxLen: 'Max 60 sekunder – inspelningen stoppades.', maxImport: 'Bara de första 60 sekunderna av filmen används.',
@@ -238,8 +233,8 @@ export const TEXT = {
       + '<li><b>Line of action</b> – bends the back so the body follows one clear line where the timeline is.</li>'
       + '<li><b>Timing:</b> hold (e.g. “hold 0.5 s”), moving hold, ease in, ease out, ease in-out, slower, faster.</li></ul>',
     aiStrength: ''
-      + '<h4>Strength and time</h4><ul class="gloss">'
-      + '<li><b>Strength:</b> write “small” or “big”, a number of frames (“8 frames”) or percent (“30 %”).</li>'
+      + '<h4>Amount and time</h4><ul class="gloss">'
+      + '<li><b>Amount:</b> write “small” or “big”, a number of frames (“8 frames”) or percent (“30 %”).</li>'
       + '<li><b>Time:</b> “at 1.5 s” or “between 1 and 2 s”. Without a time the app finds the biggest movement in the whole take.</li></ul>',
     gAiT: 'AI animation',
     gAi: '<p>Rule-based command parser: body part + principle, e.g. “right arm anticipation follow-through” or “hold 0.5 s”. The result is ordinary keys you can edit. Swedish and English; the principles work in Body mode, Face mode only does timing. The terms are in the Glossary.</p>{aiStrength}',
@@ -383,12 +378,7 @@ export const TEXT = {
     figStyle: 'Figure', styleDetailed: 'Detailed', styleStick: 'Stick figure',
     prop: 'Prop', propNone: 'None', propStick: 'Staff', propSword: 'Long sword', propGolf: 'Golf club', propBat: 'Bat', propRacket: 'Tennis racket', propKatana: 'Katana', propRapier: 'Rapier', propDagger: 'Dagger', propBadminton: 'Badminton racket', propPingpong: 'Table tennis bat', propHockey: 'Hockey stick', propSpear: 'Spear', propAxe: 'Axe', propGSwords: 'Swords', propGRackets: 'Rackets', propGOther: 'Clubs and more', camProp: 'Prop in hand', propHand: 'In hand', rightHand: 'Right', leftHand: 'Left',
     sideTitle: 'Import camera 2', sideOff: 'Remove', sideRemoved: 'Second camera removed – depth comes from one camera again.',
-    side2How: '<p>A second phone from the side gives the movement real depth – how far forward and back arms and legs move. How to:</p><ol>'
-      + '<li><b>Set up two phones.</b> One from the front, the other from the side, ideally 60–90° from the first. Same height, about hip level, the whole body in view in both.</li>'
-      + '<li><b>Start both.</b> Record with Gestus on the front phone and film with the normal camera on the other. Clap your hands once at the start – it gives both cameras a shared reference point.</li>'
-      + '<li><b>Save the take</b> in Gestus and move the video from the side phone to this phone.</li>'
-      + '<li><b>Pick the video</b> when the file picker opens. The app syncs the time using the clap, works out the angle between the cameras and takes the depth from the side video.</li></ol>'
-      + '<p class="muted small">It works just as well if the front video was imported. If the cameras are closer than about 25° to each other the depth is unreliable. <i>Remove</i> takes you back to one camera.</p>',
+    side2How: '<p>Second view for triangulated depth.</p><ol><li>Camera 2 approx. 60–90° from camera 1 (at least about 25°), roughly the same height, full body in frame.</li><li>Record with Gestus on camera 1 and film at the same time on camera 2. Clap at the start as a sync point.</li><li>Open the take here and pick the footage from camera 2 – sync and angle are solved automatically.</li></ol>',
     addSide: 'Import second camera', addSideHint: 'Filmed the same motion at the same time with a second phone from the side (ideally 60–90°)? Pick that video and the app takes the depth from it.',
     sideAnalysing: 'Analysing side view', sideDone: 'Side view added. The cameras are about {a}° apart, and the depth now comes from the second camera.', sideNarrow: 'The cameras are only about {a}° apart – the second camera then sees almost no depth. Put it more to the side, ideally 60–90°.', sideFail: 'Could not sync the side view with the take. Did both cameras film the same motion at the same time?', sideOn: 'Two cameras in use',
     maxLen: 'Max 60 seconds – recording stopped.', maxImport: 'Only the first 60 seconds of the video are used.',

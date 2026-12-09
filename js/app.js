@@ -984,7 +984,8 @@ function fitSheet(scroll = false) {
       const n = $(sel); if (n && n.offsetParent !== null) bottom = Math.max(bottom, n.getBoundingClientRect().bottom);
     }
     const over = (bottom - top) - (window.innerHeight - 10);
-    if (over > 0) st.style.height = `${Math.max(240, st.offsetHeight - over)}px`;
+    // never squash the picture: at most it shrinks to about 60 % of the screen, a longer sheet scrolls instead
+    if (over > 0) st.style.height = `${Math.max(Math.round(window.innerHeight * 0.6), 300, st.offsetHeight - over)}px`;
     if (scroll) window.scrollTo({ top: Math.max(0, st.getBoundingClientRect().top + window.scrollY - 6), behavior: 'smooth' });
   }
   viewer.resize(); viewer.draw(); timeline?.resize?.();
