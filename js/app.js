@@ -631,7 +631,7 @@ async function openTake(take) {
   // settings differ per mode: fingers and figure only for the body rig
   $('#showHands').closest('label').hidden = !rigged;
   $('#styleWrap').closest('.row').hidden = !rigged;
-  el.propSel.value = take.prop?.kind || ''; el.propHand.value = take.prop?.hand || 'R'; el.propHand.disabled = !take.prop;
+  el.propSel.value = take.prop?.kind || ''; el.propHand.value = take.prop?.hand || 'R'; el.propHand.disabled = !take.prop; el.propHand.closest('label').hidden = !take.prop;
   el.sideWrap.hidden = k !== 'body' || !!take.flat;
   $('#sideOff').hidden = !take.twoCam;
   el.sideInfo.textContent = take.twoCam ? `✓ ${t('sideOn')}${take.camAngle ? ` · ${take.camAngle}°` : ''}` : '';
@@ -1017,8 +1017,8 @@ addEventListener('gestus-head-ready', () => { viewer.draw(); refresh(); });
   fill();
   try { sel.value = localStorage.getItem('gestus.camProp') || ''; hand.value = localStorage.getItem('gestus.camPropHand') || 'R'; } catch {}
   if (sel.selectedIndex < 0) sel.value = '';
-  const save = () => { try { localStorage.setItem('gestus.camProp', sel.value); localStorage.setItem('gestus.camPropHand', hand.value); } catch {} hand.disabled = !sel.value; };
-  sel.onchange = hand.onchange = save; hand.disabled = !sel.value;
+  const save = () => { try { localStorage.setItem('gestus.camProp', sel.value); localStorage.setItem('gestus.camPropHand', hand.value); } catch {} hand.disabled = !sel.value; hand.closest('label').hidden = !sel.value; };
+  sel.onchange = hand.onchange = save; hand.disabled = !sel.value; hand.closest('label').hidden = !sel.value;
   sel.addEventListener('focus', fill); // language may have changed
 }
 $('#mocapStart').onclick = () => { if (state.mode !== 'body' && state.mode !== 'upper' && state.mode !== 'face') setMode('body'); el.camBtn.click(); };
@@ -1577,7 +1577,7 @@ const propChanged = () => {
   c.prop = el.propSel.value ? { kind: el.propSel.value, hand: el.propHand.value } : null;
   // keys on the prop belong to the old prop – drop them when the prop goes
   if (!c.prop && c.edits) c.edits.poseKeys = c.edits.poseKeys.filter((k) => k.bone !== 'Prop');
-  el.propHand.disabled = !c.prop;
+  el.propHand.disabled = !c.prop; el.propHand.closest('label').hidden = !c.prop;
   if (state.jointId && state.jointId.includes('Prop')) selectJoint('');
   rebuild(); persist();
 };

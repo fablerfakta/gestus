@@ -588,3 +588,6 @@ body[data-sheet="settings"] .tp-grid > label.field:has(#smooth) { grid-column: 1
 .group-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg, #efe8dc); font-size: 0.82rem; min-height: 28px; }
 .group-chip.on { border-color: var(--amber, #f2b84b); color: var(--amber, #f2b84b); }
 .group-chip i { font-style: normal; opacity: 0.6; padding: 0 6px; }
+/* "In hand" belongs to the prop: it appears under it once a prop is chosen */
+body[data-sheet="settings"] .tp-grid { grid-auto-flow: row dense; }
+body[data-sheet="settings"] #propWrap > label:nth-child(2) { grid-column: 3; }
