@@ -189,7 +189,7 @@ export const TEXT = {
       + '<li>Bara GLB stöds, inte FBX eller VRM. Konvertera i Blender vid behov.</li>'
       + '</ul>',
     myChar: 'Importerad rigg', myCharHint: 'Ladda in en riggad figur som GLB, t.ex. från Tripo, Meshy eller Mixamo. Rörelsen läggs direkt på figurens egen rigg, och du kan exportera den som GLB med animationen i.',
-    charLoad: 'Ladda in figur (GLB)', charDelete: 'Ta bort figuren', charSkeleton: 'Visa skelettet över figuren', styleChar: 'Min figur',
+    charLoad: 'Ladda in figur (GLB)', charDelete: 'Ta bort figuren', charSkeleton: 'Visa skelettet över figuren', styleChar: 'Egen rigg',
     charLoaded: 'Figuren är inladdad', charFound: 'leder hittade', charNone: 'Ingen figur inladdad.', charFail: 'Kunde inte läsa figuren. Är det en riggad GLB-fil?', charNoRig: 'Hittade ingen rigg i filen – figuren behöver ett skelett.',
     exportGlb: 'Exportera GLB (din figur)', noWebgl: 'Telefonen kan inte visa 3D-figurer (WebGL2 saknas).',
     guideTitle: 'Manual',
@@ -205,6 +205,7 @@ export const TEXT = {
       + '<li><b>Samtidigt:</b> båda måste filma samma rörelse samtidigt. Klappa gärna händerna en gång i början för att få en gemensam referenspunkt för båda kamerorna. Appen synkar filmerna själv, men de behöver överlappa.</li>'
       + '<li><b>Sedan:</b> spela in med Gestus på den främre telefonen, öppna tagningen, välj <b>Importera kamera 2</b> under ••• på tidslinjen, tryck <b>Importera andra kameran</b> och välj filmen från den andra telefonen. Det fungerar lika bra om den främre filmen också är importerad.</li></ul></li>'
       + '<li><b>Tryck på Kamera</b> under bilden. Byt mellan frontkameran och den bakre kameran med knappen nere i högra hörnet av bilden. Vänta tills det står att kroppen eller ansiktet syns. Prickarna i bilden visar vad appen följer.</li>'
+      + '<li><b>Håller du något?</b> Välj det under <i>Redskap i handen</i> under bilden – svärd, racket, klubba med mera. Redskapet följer handen i tagningen och kan ändras senare under Inställningar.</li>'
       + '<li><b>Tryck på den röda knappen</b> i bildens högra hörn. Under nedräkningen hinner du ställa dig på plats. Stå still en sekund, gör rörelsen och stå still igen. En tagning kan vara högst 60 sekunder.</li>'
       + '<li><b>Tryck på den röda knappen igen</b> för att stoppa. Appen räknar ut rörelsen och visar den på riggen.</li>'
       + '<li><b>Spara eller släng.</b> Bara det du sparar hamnar i Dina sparade tagningar.</li></ol>'
@@ -241,7 +242,7 @@ export const TEXT = {
     gExportIntro: 'Exportknapparna finns längst ner i tagningens inställningar. Kropp (med händer och fingrar) och ansikte kan gå till Unity. Kroppen kan gå till Blender som BVH – även redskap. Har du laddat in en egen figur kan du exportera den som GLB med animationen i: Blender öppnar den direkt, och Unity läser den med Unitys gratispaket glTFast.',
     mBody: 'Kropps\u00ADläge', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Ansikts\u00ADläge',
     figStyle: 'Figur', styleDetailed: 'Detaljerad', styleStick: 'Streckgubbe',
-    prop: 'Redskap', propNone: 'Inget', propStick: 'Stav', propSword: 'Långsvärd', propGolf: 'Golfklubba', propBat: 'Slagträ', propRacket: 'Tennisracket', propKatana: 'Katana', propRapier: 'Värja', propDagger: 'Dolk', propBadminton: 'Badmintonracket', propPingpong: 'Pingisracket', propHockey: 'Hockeyklubba', propSpear: 'Spjut', propAxe: 'Yxa', propGSwords: 'Svärd', propGRackets: 'Racketar', propGOther: 'Klubbor och annat', propHand: 'I handen', rightHand: 'Höger', leftHand: 'Vänster',
+    prop: 'Redskap', propNone: 'Inget', propStick: 'Stav', propSword: 'Långsvärd', propGolf: 'Golfklubba', propBat: 'Slagträ', propRacket: 'Tennisracket', propKatana: 'Katana', propRapier: 'Värja', propDagger: 'Dolk', propBadminton: 'Badmintonracket', propPingpong: 'Pingisracket', propHockey: 'Hockeyklubba', propSpear: 'Spjut', propAxe: 'Yxa', propGSwords: 'Svärd', propGRackets: 'Racketar', propGOther: 'Klubbor och annat', camProp: 'Redskap i handen', propHand: 'I handen', rightHand: 'Höger', leftHand: 'Vänster',
     sideTitle: 'Importera kamera 2', sideOff: 'Ta bort', sideRemoved: 'Kamera 2 är borttagen – djupet räknas från en kamera igen.',
     side2How: '<p>Med en andra telefon från sidan får rörelsen riktigt djup – hur långt fram och bak armar och ben rör sig. Så gör du:</p><ol>'
       + '<li><b>Ställ upp två telefoner.</b> Den ena framifrån, den andra från sidan, helst 60–90° från den första. Samma höjd, ungefär i höftnivå, och hela kroppen i bild i båda.</li>'
@@ -447,7 +448,7 @@ export const TEXT = {
       + '<li>Only GLB is supported, not FBX or VRM. Convert in Blender if needed.</li>'
       + '</ul>',
     myChar: 'Imported rig', myCharHint: 'Load a rigged character as GLB, e.g. from Tripo, Meshy or Mixamo. The motion goes straight onto the character\'s own rig, and you can export it as GLB with the animation in it.',
-    charLoad: 'Load character (GLB)', charDelete: 'Remove character', charSkeleton: 'Show the skeleton on the character', styleChar: 'My character',
+    charLoad: 'Load character (GLB)', charDelete: 'Remove character', charSkeleton: 'Show the skeleton on the character', styleChar: 'Own rig',
     charLoaded: 'Character loaded', charFound: 'joints found', charNone: 'No character loaded.', charFail: 'Could not read the character. Is it a rigged GLB file?', charNoRig: 'No rig found in the file – the character needs a skeleton.',
     exportGlb: 'Export GLB (your character)', noWebgl: 'This phone can\'t show 3D characters (no WebGL2).',
     guideTitle: 'Manual',
@@ -463,6 +464,7 @@ export const TEXT = {
       + '<li><b>At the same time:</b> both must film the same motion at the same time. Clap your hands once at the start to give both cameras a shared reference point. The app syncs the videos itself, but they need to overlap.</li>'
       + '<li><b>Then:</b> record with Gestus on the front phone, open the take, choose <b>Import camera 2</b> under ••• on the timeline, tap <b>Import second camera</b> and pick the video from the other phone. It works just as well if the front video was imported too.</li></ul></li>'
       + '<li><b>Tap Camera</b> below the picture. Switch between the front and back camera with the button in the bottom right corner of the picture. Wait until it says the body or face is visible. The dots in the picture show what the app follows.</li>'
+      + '<li><b>Holding something?</b> Pick it under <i>Prop in hand</i> below the picture – sword, racket, club and more. The prop follows the hand in the take and can be changed later under Settings.</li>'
       + '<li><b>Tap the red button</b> in the right corner of the picture. The countdown gives you time to get in place. Stand still for a second, do the motion and stand still again. A take can be at most 60 seconds.</li>'
       + '<li><b>Tap the red button again</b> to stop. The app works out the motion and shows it on the rig.</li>'
       + '<li><b>Save or discard.</b> Only what you save ends up in Your saved takes.</li></ol>'
@@ -499,7 +501,7 @@ export const TEXT = {
     gExportIntro: 'The export buttons are at the bottom of the take settings. Body (with hands and fingers) and face can go to Unity. The body can go to Blender as BVH – props too. If you loaded your own character you can export it as GLB with the animation in it: Blender opens it directly, and Unity reads it with Unity\'s free glTFast package.',
     mBody: 'Body mode', mUpper: 'Upper body', mHands: 'Hand', mFace: 'Face mode',
     figStyle: 'Figure', styleDetailed: 'Detailed', styleStick: 'Stick figure',
-    prop: 'Prop', propNone: 'None', propStick: 'Staff', propSword: 'Long sword', propGolf: 'Golf club', propBat: 'Bat', propRacket: 'Tennis racket', propKatana: 'Katana', propRapier: 'Rapier', propDagger: 'Dagger', propBadminton: 'Badminton racket', propPingpong: 'Table tennis bat', propHockey: 'Hockey stick', propSpear: 'Spear', propAxe: 'Axe', propGSwords: 'Swords', propGRackets: 'Rackets', propGOther: 'Clubs and more', propHand: 'In hand', rightHand: 'Right', leftHand: 'Left',
+    prop: 'Prop', propNone: 'None', propStick: 'Staff', propSword: 'Long sword', propGolf: 'Golf club', propBat: 'Bat', propRacket: 'Tennis racket', propKatana: 'Katana', propRapier: 'Rapier', propDagger: 'Dagger', propBadminton: 'Badminton racket', propPingpong: 'Table tennis bat', propHockey: 'Hockey stick', propSpear: 'Spear', propAxe: 'Axe', propGSwords: 'Swords', propGRackets: 'Rackets', propGOther: 'Clubs and more', camProp: 'Prop in hand', propHand: 'In hand', rightHand: 'Right', leftHand: 'Left',
     sideTitle: 'Import camera 2', sideOff: 'Remove', sideRemoved: 'Second camera removed – depth comes from one camera again.',
     side2How: '<p>A second phone from the side gives the movement real depth – how far forward and back arms and legs move. How to:</p><ol>'
       + '<li><b>Set up two phones.</b> One from the front, the other from the side, ideally 60–90° from the first. Same height, about hip level, the whole body in view in both.</li>'

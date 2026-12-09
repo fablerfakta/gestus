@@ -114,6 +114,7 @@ function setMode(m) {
     b.classList.toggle('on', m === k); b.setAttribute('aria-pressed', m === k);
   }
   el.qualityWrap.hidden = m === 'face' || m === 'hands';
+  $('#camPropWrap').hidden = !(m === 'body' || m === 'upper');
   try { localStorage.setItem('gestus.mode', m); } catch {}
   if (state.running) { if (m === 'face') { state.facing = 'user'; el.facingSel.value = 'user'; } getTracker().then(() => switchCamera(), () => {}); }
 }
@@ -603,6 +604,8 @@ async function createTake(raw, name, extra = {}) {
     name: name || `${t({ face: 'faceTake', hands: 'handsTake', upper: 'upperTake', body: 'take'}[kind])} ${n}`,
     created: Date.now(), raw, smoothing: face ? 0.3 : 0.5, fps: +el.camFps.value || 30, rootXZ: true, rootY: true, swapLR: false,
     unsaved: true, // only stored when the user taps Save
+    // a prop chosen before recording follows the hand in the new take
+    prop: (kind === 'body' || kind === 'upper') && $('#camProp').value ? { kind: $('#camProp').value, hand: $('#camPropHand').value } : null,
     ...extra,
   };
   await openTake(take);
@@ -975,6 +978,17 @@ function setSheet(p) {
   try { cb.checked = localStorage.getItem('gestus.hands') === '1'; } catch {}
   viewer.showHands = cb.checked;
   cb.onchange = () => { try { localStorage.setItem('gestus.hands', cb.checked ? '1' : '0'); } catch {} viewer.showHands = cb.checked; viewer.draw(); };
+}
+// prop to record with: the same list as in Settings, remembered between visits
+{
+  const sel = $('#camProp'), hand = $('#camPropHand');
+  const fill = () => { const v0 = sel.value; sel.innerHTML = el.propSel.innerHTML; sel.querySelectorAll('[data-t]').forEach((o) => { o.textContent = t(o.dataset.t); }); sel.querySelectorAll('optgroup[data-t-label]').forEach((g) => { g.label = t(g.dataset.tLabel); }); sel.value = v0; };
+  fill();
+  try { sel.value = localStorage.getItem('gestus.camProp') || ''; hand.value = localStorage.getItem('gestus.camPropHand') || 'R'; } catch {}
+  if (sel.selectedIndex < 0) sel.value = '';
+  const save = () => { try { localStorage.setItem('gestus.camProp', sel.value); localStorage.setItem('gestus.camPropHand', hand.value); } catch {} hand.disabled = !sel.value; };
+  sel.onchange = hand.onchange = save; hand.disabled = !sel.value;
+  sel.addEventListener('focus', fill); // language may have changed
 }
 const moreMenu = $('#moreMenu');
 function openMore(on) {
@@ -1425,7 +1439,6 @@ viewer.char = {
 };
 function showCharInfo() {
   const ch = state.char;
-  const opt = el.styleSel.querySelector('option[value="char"]'); opt.hidden = !ch;
   $('#charDelBtn').hidden = !ch;
   $('#charInfo').textContent = ch ? `${t('charLoaded')}: ${ch.name}${ch.found ? ` · ${ch.found}/${ch.total} ${t('charFound')}` : ''}` : t('charNone');
   el.expGlb.hidden = !(ch && state.current && (state.current.kind === 'body' || state.current.kind === 'upper'));
@@ -1506,7 +1519,11 @@ el.expGlb.onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${safeName(c.name)}.glb`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 };
-el.styleSel.onchange = () => setStyle(el.styleSel.value);
+el.styleSel.onchange = () => {
+  // own rig without a character loaded yet: pick the file, it is shown as soon as it is loaded
+  if (el.styleSel.value === 'char' && !state.char) { el.styleSel.value = 'stick'; $('#charIn').click(); return; }
+  setStyle(el.styleSel.value);
+};
 // props held in one hand
 const propChanged = () => {
   const c = state.current; if (!c) return;
