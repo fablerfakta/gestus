@@ -6,6 +6,8 @@ export class Timeline {
   constructor(canvas, cb) {
     this.c = canvas; this.ctx = canvas.getContext('2d'); this.cb = cb;
     this.data = null; this.frame = 0; this.selected = -1; this.selectedPose = null; this.drag = null;
+    // zoom: the visible window starts at frame v0 and shows span frames (pinch with two fingers)
+    this.v0 = 0; this.span = 0; this.pts = new Map(); this.pinch = null;
     this._bind();
     window.addEventListener('resize', () => this.resize());
   }
@@ -17,12 +19,24 @@ export class Timeline {
     this.draw();
   }
   // data: { count, fps, keys:[{o,hold}], poseKeys:[{o,s}], locks:[{o0,o1,color}], pendingLock: o|null }
-  set(data) { this.data = data; this.draw(); }
-  setFrame(f) { this.frame = f; this.draw(); }
+  set(data) { this.data = data; this._clampView(); this.draw(); }
+  setFrame(f) {
+    this.frame = f;
+    // keep the playhead in view when zoomed in
+    if (this.span && (f < this.v0 || f > this.v0 + this.span)) { this.v0 = f - this.span * 0.15; this._clampView(); }
+    this.draw();
+  }
+  _n() { return Math.max(1, (this.data?.count || 1) - 1); }
+  _clampView() {
+    const n = this._n();
+    if (!this.span || this.span >= n) { this.span = 0; this.v0 = 0; return; }
+    this.v0 = Math.max(0, Math.min(n - this.span, this.v0));
+  }
+  _view() { return this.span ? [this.v0, this.span] : [0, this._n()]; }
 
   _pad() { return 14 * (this.dpr || 1); }
-  _x(o) { const pad = this._pad(), n = Math.max(1, (this.data?.count || 1) - 1); return pad + (o / n) * (this.c.width - pad * 2); }
-  _oRaw(x) { const pad = this._pad(), n = Math.max(1, (this.data?.count || 1) - 1); return Math.round(((x - pad) / (this.c.width - pad * 2)) * n); }
+  _x(o) { const pad = this._pad(), [v0, sp] = this._view(); return pad + ((o - v0) / sp) * (this.c.width - pad * 2); }
+  _oRaw(x) { const pad = this._pad(), [v0, sp] = this._view(); return Math.round(v0 + ((x - pad) / (this.c.width - pad * 2)) * sp); }
   _o(x) { return Math.min(Math.max(1, (this.data?.count || 1) - 1), Math.max(0, this._oRaw(x))); }
   // a slim timeline: seconds along the top, keys and joint keys on one line, locks along the bottom edge
   _rows() { const d = this.dpr || 1, H = this.c.height, top = 10 * d; return { ruler: top, key: (top + H) / 2, mid: (top + H) / 2, lock: H - 1.5 * d }; }
@@ -43,9 +57,21 @@ export class Timeline {
 
   _bind() {
     const pos = (e) => { const r = this.c.getBoundingClientRect(); return [(e.clientX - r.left) * this.dpr, (e.clientY - r.top) * this.dpr]; };
+    const startPinch = () => {
+      const [a, b] = [...this.pts.values()];
+      const mid = (a[0] + b[0]) / 2, pad = this._pad(), [v0, sp] = this._view();
+      this.pinch = { dist: Math.max(10, Math.abs(a[0] - b[0])), span: sp, f: v0 + ((mid - pad) / (this.c.width - pad * 2)) * sp };
+    };
     this.c.addEventListener('pointerdown', (e) => {
       if (!this.data) return;
-      this.c.setPointerCapture(e.pointerId);
+      try { this.c.setPointerCapture(e.pointerId); } catch {}
+      this.pts.set(e.pointerId, pos(e));
+      if (this.pts.size === 2) {
+        // second finger: zoom instead of moving keys / seeking
+        if (this.drag?.moved) this.cb.onDragEnd?.();
+        this.drag = null; startPinch(); return;
+      }
+      if (this.pts.size > 2 || this.pinch) return;
       const [x, y] = pos(e);
       const hit = this._hit(x, y);
       this.cb.onPointer?.();
@@ -57,6 +83,17 @@ export class Timeline {
       this.draw();
     });
     this.c.addEventListener('pointermove', (e) => {
+      if (this.pts.has(e.pointerId)) this.pts.set(e.pointerId, pos(e));
+      if (this.pinch && this.pts.size >= 2) {
+        const [a, b] = [...this.pts.values()];
+        const n = this._n(), pad = this._pad(), w = this.c.width - pad * 2;
+        const dist = Math.max(10, Math.abs(a[0] - b[0])), mid = (a[0] + b[0]) / 2;
+        const sp = Math.max(Math.min(8, n), Math.min(n, this.pinch.span * this.pinch.dist / dist));
+        this.span = sp >= n ? 0 : sp;
+        this.v0 = this.pinch.f - ((mid - pad) / w) * sp; // the frame between the fingers stays under them
+        this._clampView(); this.draw();
+        return;
+      }
       if (!this.drag) return;
       const [x] = pos(e);
       if (this.drag.seek) { this.cb.onSeek?.(this._o(x)); return; }
@@ -70,7 +107,9 @@ export class Timeline {
         if (o !== this.drag.o) { const s = this.cb.onMovePose?.(this.drag.s, o); if (s !== undefined) { this.drag.s = s; this.drag.o = o; this.selectedPose = s; } }
       }
     });
-    const end = () => {
+    const end = (e) => {
+      this.pts.delete(e.pointerId);
+      if (this.pinch) { if (!this.pts.size) this.pinch = null; return; }
       const d = this.drag; this.drag = null;
       if (!d || d.seek) return;
       if (d.moved) this.cb.onDragEnd?.();
@@ -81,7 +120,7 @@ export class Timeline {
       }
     };
     this.c.addEventListener('pointerup', end);
-    this.c.addEventListener('pointercancel', () => { this.drag = null; });
+    this.c.addEventListener('pointercancel', (e) => { this.pts.delete(e.pointerId); if (!this.pts.size) this.pinch = null; this.drag = null; });
   }
 
   draw() {
@@ -108,6 +147,24 @@ export class Timeline {
         if (i % every === 0) { ctx.fillStyle = COL.text; ctx.textAlign = 'left'; ctx.fillText(`${i} s`, x0 + 1.5 * d, top / 2 + 0.5 * d); }
       }
       ctx.textAlign = 'start';
+      // zoomed in far enough: frame numbers instead of seconds
+      const pxF = (this._x(1) - this._x(0));
+      if (pxF > 6 * d) {
+        ctx.fillStyle = '#0E2124'; ctx.fillRect(0, 0, W, top);
+        const step = [1, 2, 5, 10].find((k) => pxF * k >= 16 * d) || 10;
+        const [v0, sp] = this._view();
+        ctx.font = `600 ${7.5 * d}px system-ui, sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+        for (let o = Math.max(0, Math.floor(v0 / step) * step); o <= Math.min(D.count - 1, v0 + sp + step); o += step) {
+          const x = this._x(o);
+          if (x < 0 || x > W) continue;
+          ctx.fillStyle = o % D.fps === 0 ? COL.amber : COL.text;
+          ctx.fillText(String(o), x, top / 2 + 0.5 * d);
+        }
+        // a faint line per frame along the bottom of the bands
+        ctx.fillStyle = 'rgba(244,236,211,0.18)';
+        for (let o = Math.max(0, Math.floor(v0)); o <= Math.min(D.count - 1, v0 + sp + 1); o++) ctx.fillRect(this._x(o), H - 3 * d, 1, 3 * d);
+        ctx.textAlign = 'start';
+      }
     }
     // holds (two keys on the same source frame)
     ctx.fillStyle = 'rgba(242,184,75,0.25)';
