@@ -1303,7 +1303,7 @@ function syncJointSliders() {
   el.jointName.classList.toggle('none', !bone);
   el.posSliders.hidden = bone !== 'Hips';
   const lb = stretchBone(state.jointId);
-  el.lenRow.hidden = !(state.stretch && lb);
+  el.lenRow.hidden = !lb;
   if (!el.lenRow.hidden) { el.lenSl.value = Math.round(ED.lenAt(c.edits, lb, s) * 100); el.lenVal.textContent = el.lenSl.value; }
   if (bone === 'Hips') {
     const r = ED.rootAt(c.edits, s);
@@ -1879,17 +1879,20 @@ viewer.onDragJoint = (id, cur, target) => {
   refresh();
 };
 // fixed length / squash & stretch
-// '' = fixed length, 'squash' = bones may only get shorter, 'stretch' = only longer
-function setStretch(mode) {
-  state.stretch = mode === 'squash' || mode === 'stretch' ? mode : '';
-  el.squashBtn.classList.toggle('on', state.stretch === 'squash');
-  el.stretchBtn.classList.toggle('on', state.stretch === 'stretch');
-  el.lenSl.min = state.stretch === 'stretch' ? 100 : 20; el.lenSl.max = state.stretch === 'squash' ? 100 : 300;
-  try { localStorage.setItem('gestus.stretch', state.stretch); } catch {}
-  syncJointSliders();
+// Squash / Stretch: each tap makes the selected bone 15 % shorter / longer on this frame (a length key)
+state.stretch = '';
+el.lenSl.min = 20; el.lenSl.max = 300;
+function squashStretch(f) {
+  const c = state.current, lb = stretchBone(state.jointId);
+  if (!c?.edits || !lb) { toast(t('tapJoint')); return; }
+  stopPlayback(); pushUndo();
+  const s = curSource(), len = Math.min(3, Math.max(0.2, ED.lenAt(c.edits, lb, s) * f));
+  ED.setLenKey(c.edits, lb, s, Math.round(len * 100) / 100, +el.falloff.value);
+  persist(); refresh(); syncJointSliders();
+  toast(`${jointLabel(lb)}: ${Math.round(len * 100)} %`);
 }
-el.squashBtn.onclick = () => { setStretch(state.stretch === 'squash' ? '' : 'squash'); toast(t(state.stretch ? 'squashOn' : 'stretchOff')); };
-el.stretchBtn.onclick = () => { setStretch(state.stretch === 'stretch' ? '' : 'stretch'); toast(t(state.stretch ? 'stretchOn2' : 'stretchOff')); };
+el.squashBtn.onclick = () => squashStretch(0.85);
+el.stretchBtn.onclick = () => squashStretch(1 / 0.85);
 el.lenSl.addEventListener('input', () => {
   const c = state.current, lb = stretchBone(state.jointId); if (!c?.edits || !lb) return;
   if (!sliderUndo) { pushUndo(); sliderUndo = true; }
@@ -2019,7 +2022,7 @@ try { viewer.charSkeleton = localStorage.getItem('gestus.charSkel') !== '0'; $('
     } else showCharInfo();
   } catch (e) { console.error(e); showCharInfo(); }
 })();
-try { setStretch(localStorage.getItem('gestus.stretch') || ''); } catch { setStretch(''); }
+
 
 // ---------- start ----------
 try {
