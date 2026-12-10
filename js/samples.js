@@ -317,7 +317,7 @@ export function makeFaceShowRaw(fps = 30) {
     // head lowered: he looks up at it with raised brows, and smiles
     const ang = hold(t, 3.1, 3.5, 4.35, 4.6);
     set(vals, 'browInnerUp', ang * 0.85); both(vals, 'browOuterUp', ang * 0.7);
-    both(vals, 'mouthSmile', ang * 0.75); both(vals, 'cheekSquint', ang * 0.3);
+    both(vals, 'mouthSmile', ang * 0.75); both(vals, 'cheekSquint', ang * 0.9); both(vals, 'eyeSquint', ang * 0.3); // the smile pushes the lower lids up
     // resigned: eyes closed, inner brows up, mouth corners down, while he shakes his head
     const res = hold(t, 4.4, 4.6, 6.5, 6.9);
     // eyes closed, inner brows up, and the lips pressed together a little sourly
