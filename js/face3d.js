@@ -85,18 +85,20 @@ function shape(V, marks) {
       if (n === 'wing' || n === 'nostril') { d[1] += 0.04 * L('noseSneer'); }
       if (n === 'corner') {
         d[0] += 0.05 * L('mouthSmile') + 0.06 * L('mouthStretch') + 0.03 * L('mouthDimple') - 0.09 * Math.max(V('mouthPucker'), V('mouthFunnel'));
-        d[1] += 0.06 * L('mouthSmile') - 0.08 * L('mouthFrown') - 0.02 * L('mouthStretch');
+        d[1] += 0.045 * L('mouthSmile') - 0.08 * L('mouthFrown') - 0.02 * L('mouthStretch');
         d[2] += -0.02 * L('mouthSmile') + 0.04 * V('mouthPucker');
       }
-      if (n === 'lipPeak' || n === 'lipUpEdge') { d[1] += 0.05 * L('mouthUpperUp'); d[2] += 0.05 * Math.max(V('mouthPucker'), V('mouthFunnel')); d[0] -= 0.03 * V('mouthPucker'); }
+      if (n === 'lipPeak' || n === 'lipUpEdge') { d[1] += 0.05 * L('mouthUpperUp') + 0.028 * L('mouthSmile'); d[2] += 0.05 * Math.max(V('mouthPucker'), V('mouthFunnel')); d[0] -= 0.03 * V('mouthPucker'); }
       if (n === 'lipUpOut') { d[0] += 0.035 * L('mouthSmile') - 0.05 * V('mouthPucker'); d[1] += 0.04 * L('mouthSmile') + 0.03 * L('mouthUpperUp'); }
       if (n === 'lipLoOut') { d[0] += 0.035 * L('mouthSmile') - 0.05 * V('mouthPucker'); d[1] += 0.042 * L('mouthSmile') - 0.04 * L('mouthLowerDown'); }
-      if (n === 'lipLoEdge' || n === 'lipLoB') { d[1] += 0.012 * L('mouthSmile') - 0.05 * L('mouthLowerDown'); d[2] += 0.05 * Math.max(V('mouthPucker'), V('mouthFunnel')); d[0] -= 0.03 * V('mouthPucker'); }
+      if (n === 'lipLoEdge' || n === 'lipLoB') { d[1] += 0.028 * L('mouthSmile') - 0.05 * L('mouthLowerDown'); d[2] += 0.05 * Math.max(V('mouthPucker'), V('mouthFunnel')); d[0] -= 0.03 * V('mouthPucker'); }
       x += sx * d[0]; y += d[1]; z += d[2];
       P[n + side] = [sx * x, y, z];
     }
     P['lidUp0' + side] = [sx * SIDE.lidUp[0], SIDE.lidUp[1] + 0.02, SIDE.lidUp[2] - 0.02];
   }
+  // a smile lifts the middle of the lips too, so the mouth line stays a soft curve and never turns into a V
+  { const smv = (V('mouthSmileLeft') + V('mouthSmileRight')) / 2; P.lipUpMid[1] += 0.022 * smv; P.lipLoMid[1] += 0.022 * smv; }
   // the whole mouth slides left / right
   const shift = 0.08 * (V('mouthLeft') - V('mouthRight'));
   for (const n of Object.keys(P)) if (/^(corner|lip)/.test(n)) P[n][0] += shift;
