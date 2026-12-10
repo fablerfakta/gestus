@@ -157,7 +157,7 @@ function toneWith(n, kind, L, lift = 0, flat = true) {
 // 2 = the realistic head (smooth), 5 = the same head in low poly (flat facets). Kept between visits.
 // 2 = the realistic head; 5 = the low-poly planar head drawn here
 // 2 = the realistic head, 5 = low poly; the others are Microsoft Rocketbox heads (MIT licence, their own ARKit shapes)
-export const RB_FILES = { 101: 'rb01', 103: 'rb03', 105: 'rb05', 107: 'rb07', 201: 'rbf01', 202: 'rbf02', 203: 'rbf03', 205: 'rbf05', 214: 'rbf14', 230: 'rbfp2' };
+export const RB_FILES = { 101: 'rb01', 103: 'rb03', 105: 'rb05', 107: 'rb07', 201: 'rbf01', 202: 'rbf02', 203: 'rbf03', 230: 'rbfp2' };
 export const RB_HEADS = Object.keys(RB_FILES).map(Number);
 export const meshOf = (d = DETAIL) => (d === 2 ? 'real' : RB_FILES[d] || null);
 export const meshSmooth = (d = DETAIL) => d === 2 || d > 100;
