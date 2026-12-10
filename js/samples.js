@@ -307,7 +307,7 @@ export function makeFaceShowRaw(fps = 30) {
     const yaw = 0.42 * turn + 0.13 * shake;       // positive turns his face to the viewer's left
     const pitch = -0.09 * lift + 0.14 * down;     // negative lifts the head
     // the eyes: a quick glance to the left first (0.8), they stay on what he found while the head follows
-    const glance = hold(t, 0.8, 0.92, BACK - 0.3, END - 0.3);
+    const glance = hold(t, 0.8, 0.92, 99, 100); // his eyes stay on what he found, also when the head turns back
     const look = glance * (1 - 0.55 * turn);      // as the head turns, the eyes need to turn less
     set(vals, 'eyeLookOutRight', look); set(vals, 'eyeLookInLeft', look);
     both(vals, 'eyeLookUp', 0.8 * down * (1 - hold(t, 4.4, 4.55, BACK, END)));   // looking up from under the lowered head
