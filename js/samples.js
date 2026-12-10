@@ -285,9 +285,9 @@ export function makeHandSignsRaw(fps = 30) {
 // ---------- Face Mode: a glance, a discovery, anger and a resigned head shake ----------
 // He holds his head still, the eyes dart to the left, one brow goes up and the other down and the head lifts;
 // then he turns his face to the left and looks at what he found, lowers his head and keeps looking at it
-// from under raised brows with pursed lips, closes his eyes and shakes his head, resigned, and returns to the start.
+// from under raised brows with a smile, closes his eyes and shakes his head, resigned, and returns to the start.
 export function makeFaceShowRaw(fps = 30) {
-  const seconds = 8;
+  const seconds = 8.6;
   const raw = newFaceRaw();
   const NF = FACE_NAMES.length;
   const ease = (u) => { const c = Math.min(1, Math.max(0, u)); return c * c * (3 - 2 * c); };
@@ -295,7 +295,7 @@ export function makeFaceShowRaw(fps = 30) {
   const hold = (t, a, b, c, d) => ease((t - a) / (b - a)) * (1 - ease((t - c) / (d - c)));
   const set = (vals, name, x) => { vals[FACE_INDEX[name]] = Math.max(vals[FACE_INDEX[name]], Math.min(1, Math.max(0, x))); };
   const both = (vals, base, x) => { set(vals, base + 'Left', x); set(vals, base + 'Right', x); };
-  const BACK = 6.6, END = 7.4; // the face returns to where it started
+  const BACK = 7.0, END = 7.8; // the face returns to where it started
   for (let i = 0; i < seconds * fps; i++) {
     const t = i / fps;
     const vals = new Float32Array(NF);
@@ -303,7 +303,7 @@ export function makeFaceShowRaw(fps = 30) {
     const lift = hold(t, 1.0, 1.4, 2.9, 3.4);
     const down = hold(t, 3.1, 3.6, BACK, END);
     const turn = hold(t, 1.6, 2.3, BACK, END);
-    const shake = t > 4.6 && t < 6.0 ? Math.sin((t - 4.6) * Math.PI * 2 / 0.46) * hold(t, 4.6, 4.75, 5.7, 6.0) : 0;
+    const shake = t > 4.6 && t < 6.6 ? Math.sin((t - 4.6) * Math.PI * 2 / 0.9) * hold(t, 4.6, 4.85, 6.25, 6.6) : 0; // slow
     const yaw = 0.42 * turn + 0.13 * shake;       // positive turns his face to the viewer's left
     const pitch = -0.09 * lift + 0.14 * down;     // negative lifts the head
     // the eyes: a quick glance to the left first (0.8), they stay on what he found while the head follows
@@ -314,14 +314,15 @@ export function makeFaceShowRaw(fps = 30) {
     // discovery: one brow up, the other down
     const disc = hold(t, 1.0, 1.3, 2.9, 3.3);
     set(vals, 'browOuterUpRight', disc); set(vals, 'browInnerUp', disc * 0.35); set(vals, 'browDownLeft', disc * 0.8);
-    // head lowered: he looks up at it, so the brows go up and the forehead wrinkles; lips pursed
+    // head lowered: he looks up at it with raised brows, and smiles
     const ang = hold(t, 3.1, 3.5, 4.35, 4.6);
     set(vals, 'browInnerUp', ang * 0.85); both(vals, 'browOuterUp', ang * 0.7);
-    set(vals, 'mouthPucker', ang * 0.85); both(vals, 'mouthPress', ang * 0.6); set(vals, 'mouthRollLower', ang * 0.3);
+    both(vals, 'mouthSmile', ang * 0.75); both(vals, 'cheekSquint', ang * 0.3);
     // resigned: eyes closed, inner brows up, mouth corners down, while he shakes his head
-    const res = hold(t, 4.4, 4.6, 6.0, 6.5);
-    both(vals, 'eyeBlink', res); set(vals, 'browInnerUp', res * 0.7); both(vals, 'mouthFrown', res * 0.55);
-    set(vals, 'mouthShrugUpper', res * 0.3); both(vals, 'mouthPress', res * 0.3);
+    const res = hold(t, 4.4, 4.6, 6.5, 6.9);
+    // eyes closed, inner brows up, and the lips pressed together a little sourly
+    both(vals, 'eyeBlink', res); set(vals, 'browInnerUp', res * 0.6); both(vals, 'mouthFrown', res * 0.45);
+    both(vals, 'mouthPress', res * 0.6); set(vals, 'mouthRollLower', res * 0.2); set(vals, 'mouthShrugUpper', res * 0.25);
     const head = q.mul(q.axisAngle([0, 1, 0], -yaw), q.axisAngle([1, 0, 0], pitch));
     pushFaceSample(raw, t * 1000, { vals, head });
   }
