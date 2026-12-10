@@ -1884,21 +1884,18 @@ viewer.onDragJoint = (id, cur, target) => {
   refresh();
 };
 // fixed length / squash & stretch
-// Squash / Stretch: each tap makes the selected bone 15 % shorter / longer on this frame (a length key)
-state.stretch = '';
-el.lenSl.min = 20; el.lenSl.max = 300;
-function squashStretch(f) {
-  const c = state.current, lb = stretchBone(state.jointId);
-  if (!c?.edits || !lb) { toast(t('tapJoint')); return; }
-  stopPlayback(); pushUndo();
-  const s = curSource(), len = Math.min(3, Math.max(0.2, ED.lenAt(c.edits, lb, s) * f));
-  ED.setLenKey(c.edits, lb, s, Math.round(len * 100) / 100, +el.falloff.value);
-  persist(); refresh(); syncJointSliders();
-  toast(`${jointLabel(state.jointId || lb)}: ${Math.round(len * 100)} %`);
+// Squash / Stretch: with one of them on, dragging a joint changes the bone's length (squash only shorter,
+// stretch only longer), smoothly; the Length % slider does the same by hand
+function setStretch(mode) {
+  state.stretch = mode === 'squash' || mode === 'stretch' ? mode : '';
+  for (const b of [el.squashBtn, $('#squashBtn2')]) b.classList.toggle('on', state.stretch === 'squash');
+  for (const b of [el.stretchBtn, $('#stretchBtn2')]) b.classList.toggle('on', state.stretch === 'stretch');
+  syncJointSliders();
 }
-el.squashBtn.onclick = () => squashStretch(0.85);
-el.stretchBtn.onclick = () => squashStretch(1 / 0.85);
-$('#squashBtn2').onclick = el.squashBtn.onclick; $('#stretchBtn2').onclick = el.stretchBtn.onclick;
+el.lenSl.min = 20; el.lenSl.max = 300;
+el.squashBtn.onclick = $('#squashBtn2').onclick = () => { setStretch(state.stretch === 'squash' ? '' : 'squash'); toast(t(state.stretch ? 'squashOn' : 'stretchOff')); };
+el.stretchBtn.onclick = $('#stretchBtn2').onclick = () => { setStretch(state.stretch === 'stretch' ? '' : 'stretch'); toast(t(state.stretch ? 'stretchOn2' : 'stretchOff')); };
+setStretch('');
 el.lenSl.addEventListener('input', () => {
   const c = state.current, lb = stretchBone(state.jointId); if (!c?.edits || !lb) return;
   if (!sliderUndo) { pushUndo(); sliderUndo = true; }

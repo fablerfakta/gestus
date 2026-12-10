@@ -154,10 +154,11 @@ function toneWith(n, kind, L, lift = 0, flat = true) {
 // 2 = the realistic head; 5 = the low-poly planar head drawn here
 export const meshOf = (d = DETAIL) => (d === 2 ? 'real' : null);
 export const meshSmooth = (d = DETAIL) => d === 2;
-let DETAIL = 2;
-try { const v = localStorage.getItem('gestus.faceDetail'); if (v === '5') DETAIL = 5; } catch {}
+// low poly is the default; the choice is remembered
+let DETAIL = 5;
+try { const v = localStorage.getItem('gestus.faceDetail2'); if (v === '2') DETAIL = 2; } catch {}
 export const faceDetail = () => DETAIL;
-export function setFaceDetail(n) { DETAIL = (n | 0) === 5 ? 5 : 2; try { localStorage.setItem('gestus.faceDetail', String(DETAIL)); } catch {} }
+export function setFaceDetail(n) { DETAIL = (n | 0) === 2 ? 2 : 5; try { localStorage.setItem('gestus.faceDetail2', String(DETAIL)); } catch {} }
 const SUB = [0, 2, 3, 5];
 // how much the corners take the neighbours' normals (0 = flat planes, 1 = fully smooth)
 const BLEND = [0, 0.4, 0.7, 1];

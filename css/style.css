@@ -605,3 +605,4 @@ body[data-sheet="settings"] #propWrap > label:nth-child(2) { grid-column: 3; }
 .face-kind button.on { border-color: var(--amber, #f2b84b); color: var(--amber, #f2b84b); }
 .ss-row { align-items: center; gap: 8px; margin: 2px 0 4px; }
 .group-help { flex: 1 0 100%; margin: 2px 0 0; font-size: 0.78rem; line-height: 1.35; }
+.ss-row .ghost.on { border-color: var(--amber, #f2b84b); color: var(--amber, #f2b84b); }

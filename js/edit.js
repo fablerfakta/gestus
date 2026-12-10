@@ -355,12 +355,12 @@ export function stretchJoint(S, E, e, o, s, id, jointPos, target, falloff, mode 
   const base = pos[sk.index[bone]];
   const a = v.sub(jointPos, base), t = v.sub(target, base);
   if (v.len(a) < 1e-5 || v.len(t) < 1e-5 || restLen < 1e-5) return;
-  rotateSubtree(sk, W, bone, q.fromUnitVectors(v.norm(a), v.norm(t)));
-  keysFromWorld(S, e, s, W, [bone], falloff);
-  let len = v.len(t) / restLen;
-  // squash only shortens, stretch only lengthens
-  if (mode === 'squash') len = Math.max(0.2, Math.min(1, len));
-  else if (mode === 'stretch') len = Math.min(3, Math.max(1, len));
+  // only the length changes (the bone keeps its direction): how far along the bone the finger is
+  const cur = lens ? lens[sk.index[bone]] || 1 : 1;
+  let len = Math.max(0.05, v.dot(t, v.norm(a))) / v.len(a) * cur;
+  // squash only shortens, stretch only lengthens (from where the bone is now)
+  if (mode === 'squash') len = Math.max(0.2, Math.min(cur, len));
+  else if (mode === 'stretch') len = Math.min(3, Math.max(cur, len));
   setLenKey(e, bone, s, len, falloff);
   return bone;
 }
