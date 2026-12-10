@@ -88,6 +88,8 @@ function toast(msg, ms = 2600) {
   clearTimeout(toast._t); toast._t = setTimeout(() => { el.toast.hidden = true; }, ms);
 }
 function setStatus(msg, ok) { el.status.textContent = msg || ''; el.status.dataset.ok = ok ? '1' : '0'; el.status.hidden = !msg; }
+// fixed smoothing of the captured curves (no setting for it)
+const SMOOTH = { face: 0.3, body: 0.5 };
 function show(mode) { // 'intro' | 'cam' | 'view'
   const face = state.current?.kind === 'face';
   el.intro.hidden = mode !== 'intro';
@@ -509,7 +511,7 @@ async function importVideo(file, opts = {}) {
 // c.face = { takeId, offset }: offset = where (in seconds of the recorded body take) the face take starts.
 // The face is looked up through the body's time map, so trimming, holds and speed changes move the face too.
 function faceOutput(take) {
-  const ft = processFace(take.raw, { fps: take.fps, smoothing: take.smoothing, swapLR: take.swapLR });
+  const ft = processFace(take.raw, { fps: take.fps, smoothing: SMOOTH.face, swapLR: take.swapLR });
   const e = take.edits;
   if (!e) return ft;
   const M = ED.outCount(e);
@@ -663,8 +665,8 @@ async function openTake(take) {
 
 function processed() {
   const c = state.current;
-  if (c.kind === 'face') return processFace(c.raw, { fps: c.fps, smoothing: c.smoothing, swapLR: c.swapLR });
-  return processRaw(c.raw, { fps: c.fps, smoothing: c.smoothing, swapHands: c.swapLR });
+  if (c.kind === 'face') return processFace(c.raw, { fps: c.fps, smoothing: SMOOTH.face, swapLR: c.swapLR });
+  return processRaw(c.raw, { fps: c.fps, smoothing: SMOOTH.body, swapHands: c.swapLR });
 }
 
 function rebuild() {
