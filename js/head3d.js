@@ -119,7 +119,7 @@ function eyeTris(m, V, look) {
     }
     // lids: shells just outside the ball; the edge is where the lid stops (degrees above / below the middle)
     const blink = Math.min(1, L('eyeBlink')), wide = L('eyeWide'), squint = L('eyeSquint');
-    let up = 24.5 + 12 * wide - 8 * squint, lo = -17.5 + 8 * squint + 9 * L('cheekSquint');
+    let up = 24.5 + 12 * wide - 8 * squint, lo = -17.5 + 8 * squint + 15 * L('cheekSquint');
     up = up + (lo + 1 - up) * blink; if (up < lo + 1) up = lo + 1;
     const R = E.r * 1.07, AZ = 76, NAZ = 24;
     // the lids hug the ball more closely towards the corners, so they tuck in under the skin there
