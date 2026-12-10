@@ -2,6 +2,7 @@
 // The expressions move a set of handle points on the simple head (brows, lids, cheeks, nose, lips, jaw);
 // every vertex of the model follows the handles near it, like muscles pulling the skin. Drawn with WebGL.
 import { headShape } from './face3d.js';
+import { loadRB, rbReady, drawRB } from './rbhead.js';
 
 // handle points come with each model file (same space as the simple head: x = the character's left, y = up, z = forward)
 const JAW = new Set(['lipLoMid', 'lipLoBot', 'chinTop', 'chinBot', 'lipLoEdge', 'lipLoB', 'lipLoOut', 'chinSide', 'jawMid']);
@@ -14,8 +15,9 @@ const GROUP = (b) =>
 
 // two models: 'real' (a realistic bust, smooth) and 'planes' (a planes-of-the-head study); both CC0 from mint.gg
 const MESHES = {}, LOADING = {};
-export const meshHeadReady = (name = 'real') => !!MESHES[name];
+export const meshHeadReady = (name = 'real') => (/^rb/.test(name) ? rbReady(name) : !!MESHES[name]);
 export function loadMeshHead(name = 'real') {
+  if (/^rb/.test(name)) return loadRB(name); // a Rocketbox head with its own ARKit shapes
   if (LOADING[name]) return LOADING[name];
   LOADING[name] = fetch(`assets/head-${name}.bin`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('head'))))
     .then((buf) => { MESHES[name] = build(buf); dispatchEvent(new Event('gestus-head-ready')); })
@@ -184,6 +186,7 @@ const LIP = [1.0, 0.8, 0.86];
 // draw the model. place(p) -> 3D point in the space the light is in; project(q) -> [x, y, depth] canvas pixels (bigger depth = closer)
 // tone(normal, kind) -> [r, g, b] 0..255 (the same skin colours as the simple head); smooth: shared normals
 export function drawMeshHead(name, ctx, V, marks, look, place, project, tone, smooth = false) {
+  if (/^rb/.test(name)) return drawRB(name, ctx, V, place, project);
   const m = MESHES[name];
   if (!m || !initGL()) return false;
   const D = deform(m, V, marks, look);

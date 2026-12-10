@@ -1008,7 +1008,16 @@ document.addEventListener('toggle', (e) => { if (document.body.dataset.sheet && 
   sel.onchange = () => { setFaceDetail(+sel.value); syncFaceKind?.(); viewer.draw(); refresh(); };
 }
 // the two face buttons in face mode
-function syncFaceKind() { document.querySelectorAll('#faceKind [data-fd]').forEach((b) => b.classList.toggle('on', +b.dataset.fd === faceDetail())); $('#faceDetail').value = String(faceDetail()); }
+function syncFaceKind() {
+  document.querySelectorAll('#faceKind [data-fd]').forEach((b) => b.classList.toggle('on', +b.dataset.fd === faceDetail()));
+  // the Rocketbox heads share one button that opens a list; it shows which man is chosen
+  const rbOn = faceDetail() > 100, rbBtn = $('#faceKind [data-rb]');
+  rbBtn.classList.toggle('on', rbOn); rbBtn.textContent = rbOn ? `Rocketbox ${faceDetail() - 100} ▾` : 'Rocketbox ▾';
+  if (rbOn) $('#rbSel').value = String(faceDetail());
+  $('#faceDetail').value = String(faceDetail());
+}
+$('#faceKind [data-rb]').onclick = (e) => { e.preventDefault(); e.stopPropagation(); openPickList($('#rbSel')); };
+$('#rbSel').onchange = () => { setFaceDetail(+$('#rbSel').value); syncFaceKind(); viewer.draw(); refresh(); };
 document.querySelectorAll('#faceKind [data-fd]').forEach((b) => { b.onclick = () => { setFaceDetail(+b.dataset.fd); syncFaceKind(); viewer.draw(); refresh(); }; });
 syncFaceKind();
 addEventListener('gestus-head-ready', () => { viewer.draw(); refresh(); });

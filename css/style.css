@@ -631,3 +631,7 @@ body[data-sheet="settings"] #propWrap > label:nth-child(2) { grid-column: 3; }
 
 /* the hand choice sits right under Prop */
 body[data-sheet="settings"] .tp-grid label:has(> #propHand) { align-self: start; }
+
+/* the Rocketbox heads: one button that opens the list */
+#faceKind .fk-rb { display: block; margin: 0; }
+#faceKind .fk-rb button { width: 100%; }

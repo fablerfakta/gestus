@@ -156,14 +156,16 @@ function toneWith(n, kind, L, lift = 0, flat = true) {
 // ---------- face detail: low poly (the planes) … smooth ----------
 // 2 = the realistic head (smooth), 5 = the same head in low poly (flat facets). Kept between visits.
 // 2 = the realistic head; 5 = the low-poly planar head drawn here
-export const meshOf = (d = DETAIL) => (d === 2 ? 'real' : null);
-export const meshSmooth = (d = DETAIL) => d === 2;
+// 2 = the realistic head, 5 = low poly, 100 + n = Rocketbox man n (MIT licence, its own ARKit shapes)
+export const RB_HEADS = [1, 3, 5, 6, 7, 11];
+export const meshOf = (d = DETAIL) => (d === 2 ? 'real' : d > 100 ? 'rb' + String(d - 100).padStart(2, '0') : null);
+export const meshSmooth = (d = DETAIL) => d === 2 || d > 100;
 // low poly is the default; the choice is remembered
 let DETAIL = 5;
 export const faceDetail = () => DETAIL;
 // set to false to switch the realistic head off (low-poly head only)
 const REAL_HEAD = true;
-export function setFaceDetail(n) { DETAIL = REAL_HEAD && (n | 0) === 2 ? 2 : 5; try { localStorage.setItem('gestus.faceDetail2', String(DETAIL)); } catch {} }
+export function setFaceDetail(n) { n = n | 0; DETAIL = REAL_HEAD && (n === 2 || RB_HEADS.includes(n - 100)) ? n : 5; try { localStorage.setItem('gestus.faceDetail2', String(DETAIL)); } catch {} }
 const SUB = [0, 2, 3, 5];
 // how much the corners take the neighbours' normals (0 = flat planes, 1 = fully smooth)
 const BLEND = [0, 0.4, 0.7, 1];
