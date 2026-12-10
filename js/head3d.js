@@ -240,7 +240,13 @@ export function drawMeshHead(name, ctx, V, marks, look, place, project, tone, sm
       const q = place(pts[k]), q2 = place([pts[k][0] + nrm[k][0] * 0.05, pts[k][1] + nrm[k][1] * 0.05, pts[k][2] + nrm[k][2] * 0.05]);
       let n = [q2[0] - q[0], q2[1] - q[1], q2[2] - q[2]]; const l = Math.hypot(n[0], n[1], n[2]) || 1; n = n.map((x) => x / l);
       let c;
-      if (Array.isArray(kind)) { const t = tone(n, 'eyeball'); const sh = Math.min(1, (t[0] + t[1] + t[2]) / 600); c = kind.map((v) => v * (0.75 + 0.35 * sh)); }
+      if (Array.isArray(kind)) {
+        // the ball is shaded so its roundness shows: darker towards its edges and in the shadow of the upper lid
+        const t = tone(n, 'eyeball'); const sh = Math.min(1, (t[0] + t[1] + t[2]) / 600);
+        const face = Math.pow(Math.max(0, n[2]), 0.8), up = Math.max(0, n[1]);
+        const f = (0.8 + 0.25 * sh) * (0.42 + 0.58 * face) * (1 - 0.28 * up);
+        c = kind.map((v) => v * f);
+      }
       else c = tone(n, kind === 'eyeball' ? 'eyeball' : null);
       const sc = project(q);
       data[o++] = sc[0]; data[o++] = sc[1]; data[o++] = Math.max(-1, Math.min(1, 0.98 - 1.9 * (sc[2] - zmin) / zr));
