@@ -628,6 +628,3 @@ body[data-sheet="settings"] #propWrap > label:nth-child(2) { grid-column: 3; }
 #camPane .import-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; width: 100%; }
 #camPane .import-row button { flex: none; }
 #camPane .import-row p { margin: 0; flex: 1; }
-
-/* the realistic head is switched off for now */
-#faceKind, #faceDetailWrap { display: none !important; }

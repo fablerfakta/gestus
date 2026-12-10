@@ -157,8 +157,8 @@ export const meshSmooth = (d = DETAIL) => d === 2;
 // low poly is the default; the choice is remembered
 let DETAIL = 5;
 export const faceDetail = () => DETAIL;
-// the realistic head is switched off for now: always the low-poly head
-const REAL_HEAD = false;
+// set to false to switch the realistic head off (low-poly head only)
+const REAL_HEAD = true;
 export function setFaceDetail(n) { DETAIL = REAL_HEAD && (n | 0) === 2 ? 2 : 5; try { localStorage.setItem('gestus.faceDetail2', String(DETAIL)); } catch {} }
 const SUB = [0, 2, 3, 5];
 // how much the corners take the neighbours' normals (0 = flat planes, 1 = fully smooth)
