@@ -886,7 +886,7 @@ el.recBtn.onclick = async () => {
   startRecording();
 };
 el.importBtn.onclick = () => { openMenu(false); el.fileIn.click(); };
-el.fileIn.onchange = () => { const f = el.fileIn.files[0]; el.fileIn.value = ''; if (f) importVideo(f, { roto: true }); };
+el.fileIn.onchange = () => { const f = el.fileIn.files[0]; el.fileIn.value = ''; if (f) importVideo(f); };
 el.cancelBtn.onclick = () => { state.cancelImport = true; el.progress.hidden = true; };
 async function showExample() {
   if (state.running) stopCamera();
