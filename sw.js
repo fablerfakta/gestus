@@ -1,8 +1,8 @@
 // Gestus service worker: app shell offline, tracking model cached after first use.
-const VERSION = 'gestus-v225';
+const VERSION = 'gestus-v226';
 const SHELL = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',
-  'js/app.js', 'js/i18n.js', 'js/process.js', 'js/solver.js', 'js/viewer.js', 'js/sample.js', 'js/store.js', 'js/face.js', 'js/hands.js', 'js/samples.js', 'js/edit.js', 'js/timeline.js', 'js/track2d.js', 'js/twocam.js', 'js/face3d.js', 'js/glb.js', 'js/charrig.js', 'js/charview.js', 'js/principles.js', 'js/head3d.js', 'assets/head-real.bin',
+  'js/app.js', 'js/i18n.js', 'js/process.js', 'js/solver.js', 'js/viewer.js', 'js/sample.js', 'js/store.js', 'js/face.js', 'js/hands.js', 'js/samples.js', 'js/edit.js', 'js/timeline.js', 'js/track2d.js', 'js/twocam.js', 'js/face3d.js', 'js/glb.js', 'js/charrig.js', 'js/charview.js', 'js/principles.js', 'js/head3d.js',
   'icons/mark.svg', 'icons/icon.svg', 'icons/logo.png', 'icons/logo.svg', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 self.addEventListener('install', (e) => {
