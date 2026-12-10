@@ -321,7 +321,7 @@ export function makeFaceShowRaw(fps = 30) {
     // resigned: eyes closed, inner brows up, mouth corners down, while he shakes his head
     const res = hold(t, 4.4, 4.6, 6.5, 6.9);
     // eyes closed, inner brows up, and the lips pressed together a little sourly
-    both(vals, 'eyeBlink', res); set(vals, 'browInnerUp', res * 0.6); both(vals, 'mouthFrown', res * 0.45);
+    both(vals, 'eyeBlink', res); both(vals, 'cheekSquint', res * 0.7); set(vals, 'browInnerUp', res * 0.6); both(vals, 'mouthFrown', res * 0.45);
     both(vals, 'mouthPress', res * 0.6); set(vals, 'mouthRollLower', res * 0.2); set(vals, 'mouthShrugUpper', res * 0.25);
     const head = q.mul(q.axisAngle([0, 1, 0], -yaw), q.axisAngle([1, 0, 0], pitch));
     pushFaceSample(raw, t * 1000, { vals, head });
