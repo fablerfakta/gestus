@@ -110,7 +110,7 @@ function eyeTris(m, V, look) {
     const ring = (th) => { const r = []; for (let k = 0; k < NA; k++) { const a = (2 * Math.PI * k) / NA; r.push(turn([Math.sin(th) * Math.cos(a), Math.sin(th) * Math.sin(a), Math.cos(th)])); } return r; };
     const rings = TH.map(ring);
     for (let i = 0; i < TH.length - 1; i++) {
-      const mid = (TH[i] + TH[i + 1]) / 2, kind = mid < 0.17 ? [84, 86, 90] : mid < 0.175 ? [70, 72, 76] : mid < 0.4 ? [156, 162, 166] : mid < 0.46 ? [100, 104, 108] : [236, 224, 206];
+      const mid = (TH[i] + TH[i + 1]) / 2, kind = mid < 0.17 ? [84, 86, 90] : mid < 0.175 ? [70, 72, 76] : mid < 0.4 ? [156, 162, 166] : mid < 0.46 ? [100, 104, 108] : [214, 202, 186];
       for (let k = 0; k < NA; k++) {
         const a0 = rings[i][k], a1 = rings[i][(k + 1) % NA], b0 = rings[i + 1][k], b1 = rings[i + 1][(k + 1) % NA];
         out.push([[at(a0, E.r), at(b0, E.r), at(b1, E.r)], [a0, b0, b1], kind]);
