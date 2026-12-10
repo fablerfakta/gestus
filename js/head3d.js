@@ -136,7 +136,7 @@ function eyeTris(m, V, look) {
       return upper ? Math.max(up2, lo2 + 0.6) : lo2;
     };
     const lid = (upper) => {
-      const NE = 6, dir = upper ? 1 : -1, e1 = 85 * dir;
+      const NE = 6, dir = upper ? 1 : -1, e1 = (upper ? 85 : 60) * dir;
       for (let k = 0; k < NAZ; k++) {
         const A0 = -AZ + (2 * AZ * k) / NAZ, A1 = -AZ + (2 * AZ * (k + 1)) / NAZ;
         const aa = A0 * D2R, ab = A1 * D2R, ea0 = edgeOf(A0, upper), eb0 = edgeOf(A1, upper), R0 = Rat(A0), R1 = Rat(A1);
@@ -145,7 +145,9 @@ function eyeTris(m, V, look) {
           const f0 = j / NE, f1 = (j + 1) / NE;
           const p00 = u((ea0 + (e1 - ea0) * f0) * D2R, aa), p01 = u((eb0 + (e1 - eb0) * f0) * D2R, ab);
           const p10 = u((ea0 + (e1 - ea0) * f1) * D2R, aa), p11 = u((eb0 + (e1 - eb0) * f1) * D2R, ab);
-          quad(at(p00, R0), at(p10, R0), at(p11, R1), at(p01, R1), p00, p10, p11, p01, 'lid');
+          // away from its edge the lid sinks in towards the ball, so it disappears under the skin without a bump
+          const s0 = 1 - 0.06 * f0 * f0, s1 = 1 - 0.06 * f1 * f1;
+          quad(at(p00, R0 * s0), at(p10, R0 * s1), at(p11, R1 * s1), at(p01, R1 * s0), p00, p10, p11, p01, 'lid');
         }
         // the lid margin: its thick rounded edge turns in towards the ball, with the lash line on it
         const o0 = u(ea0 * D2R, aa), o1 = u(eb0 * D2R, ab), i0 = u((ea0 - dir * 1.5) * D2R, aa), i1 = u((eb0 - dir * 1.5) * D2R, ab);
