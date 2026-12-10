@@ -3,6 +3,7 @@
 import { q, v, fk, twoBoneIK, LEGS, HUMAN, skelOf, makeSkel } from './solver.js';
 
 const DEG = Math.PI / 180;
+const BACKWARD = new Set(['sword', 'katana', 'rapier', 'racket', 'badminton', 'pingpong', 'golf', 'bat', 'axe']);
 export const EASES = ['linear', 'in', 'out', 'inout'];
 const EASE = {
   linear: (u) => u,
@@ -582,7 +583,9 @@ export function addProp(S, prop) {
   });
   const I = skel.index, hi = I[hand];
   const handLen = (S.measures && S.measures.hand) || 0.08;
-  const tilt = q.axisAngle([0, 1, 0], -sgn * (hold.tilt || 0) * DEG);
+  // swords, rackets, clubs, bats and axes point backwards out of the hand; knives, staffs and spears forwards
+  let tilt = q.axisAngle([0, 1, 0], -sgn * (hold.tilt || 0) * DEG);
+  if (BACKWARD.has(prop.kind)) tilt = q.mul(q.axisAngle([1, 0, 0], Math.PI), tilt);
   const P = { ...prop, len, handLen };
   const out = {
     ...S, skel,
