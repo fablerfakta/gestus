@@ -214,6 +214,10 @@ export function drawMeshHead(name, ctx, V, marks, look, place, project, tone, sm
   const colorOf = (i, n) => {
     const fl = m.flag[i];
     if (fl === 2) return tone(n, null).map((x) => x * 0.6); // inside of the mouth: skin colour in shadow
+    if (fl === 9 || fl === 10) { // short buzz-cut hair over the skin
+      const c = tone(n, null), k = fl === 9 ? 0.5 : 0.25, H = [118, 92, 66];
+      return c.map((v, j) => v * (1 - k) + H[j] * k * (v / 200));
+    }
     if (fl === 8) return tone([0, 0, 1], null).map((x) => x * 0.72); // the cap under the neck: plain skin in soft shade
     if (fl === 3 || fl === 4) return [156, 162, 166]; // light blue-grey iris
     if (fl >= 6) return [84, 86, 90]; // pupil: grey
