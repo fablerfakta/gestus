@@ -1587,6 +1587,26 @@ const propChanged = () => {
   rebuild(); persist();
 };
 el.propSel.onchange = propChanged;
+// tapping Prop opens our own list (half-transparent, over the picture) instead of the phone's full-screen picker
+function openPickList(sel) {
+  const box = $('#pickList'); box.innerHTML = '';
+  const add = (o) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = o.textContent; b.className = o.value === sel.value ? 'on' : '';
+    b.onclick = () => { box.hidden = true; if (sel.value !== o.value) { sel.value = o.value; sel.dispatchEvent(new Event('change')); } };
+    box.appendChild(b);
+  };
+  for (const n of sel.children) {
+    if (n.tagName === 'OPTGROUP') { const h = document.createElement('div'); h.className = 'pl-group'; h.textContent = n.label; box.appendChild(h); [...n.children].forEach(add); }
+    else add(n);
+  }
+  box.hidden = false;
+  setTimeout(() => document.addEventListener('pointerdown', function off(e) { if (!box.contains(e.target)) { box.hidden = true; document.removeEventListener('pointerdown', off, true); } }, true));
+}
+for (const sel of [el.propSel, $('#camProp')]) {
+  // the select itself takes no taps (so the phone's picker never opens); its label opens our list
+  sel.style.pointerEvents = 'none'; sel.tabIndex = -1;
+  sel.closest('label').addEventListener('click', (e) => { e.preventDefault(); openPickList(sel); });
+}
 el.propHand.onchange = propChanged;
 async function rotoStill(file) {
   if (state.mode !== 'body' && state.mode !== 'upper') setMode('body');

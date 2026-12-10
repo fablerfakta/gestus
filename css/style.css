@@ -606,3 +606,16 @@ body[data-sheet="settings"] #propWrap > label:nth-child(2) { grid-column: 3; }
 .ss-row { align-items: center; gap: 8px; margin: 2px 0 4px; }
 .group-help { flex: 1 0 100%; margin: 2px 0 0; font-size: 0.78rem; line-height: 1.35; }
 .ss-row .ghost.on { border-color: var(--amber, #f2b84b); color: var(--amber, #f2b84b); }
+
+/* the prop list: our own list over the picture and the settings, like the ••• menu */
+.pick-list { position: fixed; z-index: 60; left: 9vw; width: 70vw; max-width: 420px; top: 26vh; max-height: 56vh; overflow-y: auto;
+  padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: rgba(16, 33, 38, 0.74);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 10px 24px rgba(0,0,0,0.45); }
+.pick-list.solid { background: rgb(16, 33, 38); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.pick-list[hidden] { display: none; }
+.pick-list .pl-group { padding: 8px 12px 2px; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted, #9fb3b5); }
+.pick-list button { display: block; width: 100%; text-align: left; background: transparent; border: 0; color: var(--text); font-weight: 600; font-size: 0.95rem; padding: 9px 12px; border-radius: 10px; min-height: 0; }
+.pick-list button.on { color: var(--amber, #f2b84b); }
+.pick-list button:active { background: rgba(95,195,214,0.14); }
+/* menus over the picture: more see-through */
+.stage .more-menu, .more-menu, .pick-list { background: rgba(16, 33, 38, 0.55) !important; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
