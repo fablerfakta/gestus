@@ -101,7 +101,8 @@ function eyeTris(m, V, look) {
     const E = m.eyes[side]; if (!E) continue;
     const L = (n) => (V ? V(n + side) || 0 : 0);
     const [lx, ly] = look ? look(side) : [0, 0];
-    const yaw = lx * 0.45, pitch = ly * 0.3, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const yaw = lx * 0.45, pitch = ly * 0.3 - 0.15, // at rest the iris sits a little high, its top under the upper lid
+      cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     const turn = ([x, y, z]) => { const y1 = y * cp - z * sp, z1 = y * sp + z * cp; return [x * cy + z1 * sy, y1, -x * sy + z1 * cy]; };
     const at = (u, r) => [E.c[0] + u[0] * r, E.c[1] + u[1] * r, E.c[2] + u[2] * r];
     // the ball: rings by angle from its front (pupil, iris, white)
