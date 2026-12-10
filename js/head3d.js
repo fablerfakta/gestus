@@ -120,29 +120,39 @@ function eyeTris(m, V, look) {
     const blink = Math.min(1, L('eyeBlink')), wide = L('eyeWide'), squint = L('eyeSquint');
     let up = 17 + 12 * wide - 8 * squint, lo = -17 + 8 * squint + 4 * L('cheekSquint');
     up = up + (lo + 1 - up) * blink; if (up < lo + 1) up = lo + 1;
-    const R = E.r * 1.12, AZ = 80, NAZ = 14;
+    const R = E.r * 1.12, AZ = 80, NAZ = 24;
     const u = (e, a) => [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)];
     const quad = (A, B, C, Dd, nA, nB, nC, nD, kind) => { out.push([[A, B, C], [nA, nB, nC], kind]); out.push([[A, C, Dd], [nA, nC, nD], kind]); };
-    const lid = (e0, e1) => {
-      const NE = 6, dir = Math.sign(e1 - e0);
+    // the lids are fastened in the inner and outer corner: their edges curve from corner to corner
+    // (the upper lid is highest a little towards the nose, the lower lid lowest a little towards the ear)
+    const nasal = E.c[0] > 0 ? -1 : 1, AC = 63, cIn = -3, cOut = 3;
+    const corner = (a) => { const t = (a * nasal + AC) / (2 * AC); return cIn + (cOut - cIn) * Math.min(1, Math.max(0, t)); };
+    const arch = (a, peak) => { const x = (a - peak * nasal) / (AC + Math.abs(peak)); return Math.abs(x) >= 1 ? 0 : Math.pow(Math.cos(x * Math.PI / 2), 0.75); };
+    const edgeOf = (a, upper) => {
+      const c = corner(a), lo2 = c + (lo - c) * arch(a, -8), up2 = c + (up - c) * arch(a, 8);
+      return upper ? Math.max(up2, lo2 + 0.6) : lo2;
+    };
+    const lid = (upper) => {
+      const NE = 6, dir = upper ? 1 : -1, e1 = 85 * dir;
       for (let k = 0; k < NAZ; k++) {
-        const aa = (-AZ + (2 * AZ * k) / NAZ) * D2R, ab = (-AZ + (2 * AZ * (k + 1)) / NAZ) * D2R;
+        const A0 = -AZ + (2 * AZ * k) / NAZ, A1 = -AZ + (2 * AZ * (k + 1)) / NAZ;
+        const aa = A0 * D2R, ab = A1 * D2R, ea0 = edgeOf(A0, upper), eb0 = edgeOf(A1, upper);
         // the lid's skin, a shell in front of the ball
         for (let j = 0; j < NE; j++) {
-          const ea = (e0 + ((e1 - e0) * j) / NE) * D2R, eb = (e0 + ((e1 - e0) * (j + 1)) / NE) * D2R;
-          const p00 = u(ea, aa), p01 = u(ea, ab), p10 = u(eb, aa), p11 = u(eb, ab);
+          const f0 = j / NE, f1 = (j + 1) / NE;
+          const p00 = u((ea0 + (e1 - ea0) * f0) * D2R, aa), p01 = u((eb0 + (e1 - eb0) * f0) * D2R, ab);
+          const p10 = u((ea0 + (e1 - ea0) * f1) * D2R, aa), p11 = u((eb0 + (e1 - eb0) * f1) * D2R, ab);
           quad(at(p00, R), at(p10, R), at(p11, R), at(p01, R), p00, p10, p11, p01, 'lid');
         }
         // the lid margin: its thick rounded edge turns in towards the ball, with the lash line on it
-        const e = e0 * D2R, ei = (e0 - dir * 1.5) * D2R;
-        const o0 = u(e, aa), o1 = u(e, ab), i0 = u(ei, aa), i1 = u(ei, ab);
-        const down = [0, -dir, 0], dn = (p) => v3n([p[0] + down[0] * 0.8, p[1] + down[1] * 0.8, p[2]]);
+        const o0 = u(ea0 * D2R, aa), o1 = u(eb0 * D2R, ab), i0 = u((ea0 - dir * 1.5) * D2R, aa), i1 = u((eb0 - dir * 1.5) * D2R, ab);
+        const dn = (p) => v3n([p[0], p[1] - dir * 0.8, p[2]]);
         quad(at(o0, R), at(i0, E.r * 1.01), at(i1, E.r * 1.01), at(o1, R), dn(o0), dn(i0), dn(i1), dn(o1), [92, 62, 50]);
-        quad(at(o0, R * 1.003), at(u(e + dir * 1.2 * D2R, aa), R * 1.003), at(u(e + dir * 1.2 * D2R, ab), R * 1.003), at(o1, R * 1.003), o0, o0, o1, o1, [55, 36, 28]);
+        quad(at(o0, R * 1.003), at(u((ea0 + dir * 1.2) * D2R, aa), R * 1.003), at(u((eb0 + dir * 1.2) * D2R, ab), R * 1.003), at(o1, R * 1.003), o0, o0, o1, o1, [55, 36, 28]);
       }
     };
-    lid(up, 85);   // upper lid, from its edge up into the head
-    lid(lo, -85);  // lower lid, from its edge down
+    lid(true);   // upper lid, from its edge up into the head
+    lid(false);  // lower lid, from its edge down
   }
   return out;
 }
