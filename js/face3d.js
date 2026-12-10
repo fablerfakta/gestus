@@ -219,6 +219,8 @@ export function drawPlanarHead(ctx, W, H, V, yawDeg, pitchDeg, rollDeg, look, ma
         (n, kind) => toneRGB(n, kind), meshSmooth());
       if (ok) return;
     }
+    // the chosen face is still loading: show nothing rather than the old low-poly head
+    if (/^rb/.test(meshOf())) return;
   }
   const P = shape(V, marks);
   const yaw = yawDeg * Math.PI / 180, pitch = pitchDeg * Math.PI / 180, roll = rollDeg * Math.PI / 180;

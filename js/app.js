@@ -11,7 +11,8 @@ import { mergeSideView } from './twocam.js';
 import { makeThrowRaw, makeUpperRaw, makeHandSignsRaw, makeFaceShowRaw, makeRotoRaw } from './samples.js';
 import { saveTake, getTake, deleteTake, listTakes, saveChar, getChar, deleteChar } from './store.js';
 import { loadCharacter, worldMatrices, exportAnimatedGLB } from './glb.js';
-import { faceDetail, setFaceDetail } from './face3d.js';
+import { faceDetail, setFaceDetail, meshOf } from './face3d.js';
+import { loadMeshHead } from './head3d.js';
 import { prepareRig, poseCharacter, charJoints, RIG_BONES } from './charrig.js';
 import { CharView } from './charview.js';
 import { parseCommand, runCommand, TIMING_OPS } from './principles.js';
@@ -1020,6 +1021,8 @@ $('#faceKind [data-rb]').onclick = (e) => { e.preventDefault(); e.stopPropagatio
 $('#rbSel').onchange = () => { setFaceDetail(+$('#rbSel').value); syncFaceKind(); viewer.draw(); refresh(); };
 document.querySelectorAll('#faceKind [data-fd]').forEach((b) => { b.onclick = () => { setFaceDetail(+b.dataset.fd); syncFaceKind(); viewer.draw(); refresh(); }; });
 syncFaceKind();
+// fetch the chosen face early, so it is ready when face mode opens
+loadMeshHead(meshOf());
 addEventListener('gestus-head-ready', () => { viewer.draw(); refresh(); });
 // hands with fingers on the rig (a general setting, kept between visits)
 {
