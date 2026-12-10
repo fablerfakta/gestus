@@ -310,7 +310,9 @@ export function makeFaceShowRaw(fps = 30) {
     const glance = hold(t, 0.8, 0.92, 99, 100); // his eyes stay on what he found, also when the head turns back
     const look = glance * (1 - 0.55 * turn);      // as the head turns, the eyes need to turn less
     set(vals, 'eyeLookOutRight', look); set(vals, 'eyeLookInLeft', look);
-    both(vals, 'eyeLookUp', 0.8 * down * (1 - hold(t, 4.4, 4.55, BACK, END)));   // looking up from under the lowered head
+    // looking up from under the lowered head; when he opens his eyes again he looks up at it once more
+    const reopen = hold(t, 6.5, 6.8, 99, 100);
+    both(vals, 'eyeLookUp', Math.max(0.8 * down * (1 - hold(t, 4.4, 4.55, 6.4, 6.7)), reopen * (0.35 + 0.6 * down)));
     // discovery: one brow up, the other down
     const disc = hold(t, 1.0, 1.3, 2.9, 3.3);
     set(vals, 'browOuterUpRight', disc); set(vals, 'browInnerUp', disc * 0.35); set(vals, 'browDownLeft', disc * 0.8);
