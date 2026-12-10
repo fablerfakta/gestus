@@ -25,7 +25,7 @@ export function loadMeshHead(name = 'real') {
 
 function build(buf) {
   const dv = new DataView(buf), jl = dv.getUint32(0, true);
-  const HANDLES = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, jl))).handles;
+  const META = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, jl))), HANDLES = META.handles;
   let o = 4 + jl;
   const nv = dv.getUint32(o, true), nt = dv.getUint32(o + 4, true);
   o += 8;
@@ -58,7 +58,7 @@ function build(buf) {
     const top = c.slice(0, 6), sum = top.reduce((a, [, w]) => a + w, 0), k = sum > 1 ? 1 / sum : 1;
     top.forEach(([h, w], j) => { WI[i * 6 + j] = h; WW[i * 6 + j] = w * k; });
   }
-  return { nv, nt, P, I, region, flag, names, H, WI, WW, rest: headShape(() => 0, null) };
+  return { nv, nt, P, I, region, flag, names, H, WI, WW, eyes: META.eyes || null, rest: headShape(() => 0, null) };
 }
 
 // deformed vertex positions for an expression
@@ -67,7 +67,8 @@ function deform(m, V, marks, look) {
   const D = m.names.map((n) => {
     const a = cur[n], b = m.rest[n];
     if (!a || !b) return [0, 0, 0];
-    const f = GROUP(base(n))[1];
+    let f = GROUP(base(n))[1];
+    if (m.eyes && /^lid/.test(base(n))) f *= 0.25;
     return [(a[0] - b[0]) * f, (a[1] - b[1]) * f, (a[2] - b[2]) * f];
   });
   const out = new Float32Array(m.nv * 3);
@@ -85,6 +86,63 @@ function deform(m, V, marks, look) {
     const fl = m.flag[i];
     if (fl >= 3) { const [lx, ly] = lk[fl] || [0, 0]; x += lx * 0.045; y -= ly * 0.02; }
     out[i * 3] = x; out[i * 3 + 1] = y; out[i * 3 + 2] = z;
+  }
+  return out;
+}
+
+// ---------- eyes: a white ball with iris and pupil that turns with the look, and lids outside it ----------
+const D2R = Math.PI / 180;
+const v3n = (p) => { const l = Math.hypot(p[0], p[1], p[2]) || 1; return [p[0] / l, p[1] / l, p[2] / l]; };
+// triangles in head space: [[p0,p1,p2],[n0,n1,n2],[c0,c1,c2] (kind or rgb)]
+function eyeTris(m, V, look) {
+  const out = [];
+  if (!m.eyes) return out;
+  for (const side of ['Left', 'Right']) {
+    const E = m.eyes[side]; if (!E) continue;
+    const L = (n) => (V ? V(n + side) || 0 : 0);
+    const [lx, ly] = look ? look(side) : [0, 0];
+    const yaw = lx * 0.45, pitch = ly * 0.3, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const turn = ([x, y, z]) => { const y1 = y * cp - z * sp, z1 = y * sp + z * cp; return [x * cy + z1 * sy, y1, -x * sy + z1 * cy]; };
+    const at = (u, r) => [E.c[0] + u[0] * r, E.c[1] + u[1] * r, E.c[2] + u[2] * r];
+    // the ball: rings by angle from its front (pupil, iris, white)
+    const TH = [0, 0.13, 0.135, 0.36, 0.365, 0.6, 0.9, 1.25, 1.6, 2.0], NA = 20;
+    const ring = (th) => { const r = []; for (let k = 0; k < NA; k++) { const a = (2 * Math.PI * k) / NA; r.push(turn([Math.sin(th) * Math.cos(a), Math.sin(th) * Math.sin(a), Math.cos(th)])); } return r; };
+    const rings = TH.map(ring);
+    for (let i = 0; i < TH.length - 1; i++) {
+      const mid = (TH[i] + TH[i + 1]) / 2, kind = mid < 0.13 ? [58, 34, 22] : mid < 0.135 ? [30, 24, 20] : mid < 0.36 ? [74, 78, 82] : mid < 0.365 ? [40, 44, 48] : 'eyeball';
+      for (let k = 0; k < NA; k++) {
+        const a0 = rings[i][k], a1 = rings[i][(k + 1) % NA], b0 = rings[i + 1][k], b1 = rings[i + 1][(k + 1) % NA];
+        out.push([[at(a0, E.r), at(b0, E.r), at(b1, E.r)], [a0, b0, b1], kind]);
+        if (i > 0) out.push([[at(a0, E.r), at(b1, E.r), at(a1, E.r)], [a0, b1, a1], kind]);
+      }
+    }
+    // lids: shells just outside the ball; the edge is where the lid stops (degrees above / below the middle)
+    const blink = Math.min(1, L('eyeBlink')), wide = L('eyeWide'), squint = L('eyeSquint');
+    let up = 17 + 12 * wide - 8 * squint, lo = -17 + 8 * squint + 4 * L('cheekSquint');
+    up = up + (lo + 1 - up) * blink; if (up < lo + 1) up = lo + 1;
+    const R = E.r * 1.12, AZ = 80, NAZ = 14;
+    const u = (e, a) => [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)];
+    const quad = (A, B, C, Dd, nA, nB, nC, nD, kind) => { out.push([[A, B, C], [nA, nB, nC], kind]); out.push([[A, C, Dd], [nA, nC, nD], kind]); };
+    const lid = (e0, e1) => {
+      const NE = 6, dir = Math.sign(e1 - e0);
+      for (let k = 0; k < NAZ; k++) {
+        const aa = (-AZ + (2 * AZ * k) / NAZ) * D2R, ab = (-AZ + (2 * AZ * (k + 1)) / NAZ) * D2R;
+        // the lid's skin, a shell in front of the ball
+        for (let j = 0; j < NE; j++) {
+          const ea = (e0 + ((e1 - e0) * j) / NE) * D2R, eb = (e0 + ((e1 - e0) * (j + 1)) / NE) * D2R;
+          const p00 = u(ea, aa), p01 = u(ea, ab), p10 = u(eb, aa), p11 = u(eb, ab);
+          quad(at(p00, R), at(p10, R), at(p11, R), at(p01, R), p00, p10, p11, p01, 'lid');
+        }
+        // the lid margin: its thick rounded edge turns in towards the ball, with the lash line on it
+        const e = e0 * D2R, ei = (e0 - dir * 1.5) * D2R;
+        const o0 = u(e, aa), o1 = u(e, ab), i0 = u(ei, aa), i1 = u(ei, ab);
+        const down = [0, -dir, 0], dn = (p) => v3n([p[0] + down[0] * 0.8, p[1] + down[1] * 0.8, p[2]]);
+        quad(at(o0, R), at(i0, E.r * 1.01), at(i1, E.r * 1.01), at(o1, R), dn(o0), dn(i0), dn(i1), dn(o1), [92, 62, 50]);
+        quad(at(o0, R * 1.003), at(u(e + dir * 1.2 * D2R, aa), R * 1.003), at(u(e + dir * 1.2 * D2R, ab), R * 1.003), at(o1, R * 1.003), o0, o0, o1, o1, [55, 36, 28]);
+      }
+    };
+    lid(up, 85);   // upper lid, from its edge up into the head
+    lid(lo, -85);  // lower lid, from its edge down
   }
   return out;
 }
@@ -140,17 +198,17 @@ export function drawMeshHead(name, ctx, V, marks, look, place, project, tone, sm
   }
   const colorOf = (i, n) => {
     const fl = m.flag[i];
-    if (fl === 2) return [96, 52, 50]; // inside of the mouth: a soft dark red, not black
+    if (fl === 2) return tone(n, null).map((x) => x * 0.6); // inside of the mouth: skin colour in shadow
     if (fl === 3 || fl === 4) return [74, 78, 82]; // dark grey iris
     if (fl >= 6) return [58, 34, 22]; // pupil: dark brown
-    const kind = m.region[i] === 5 ? 'eyeball' : null;
+    const kind = m.region[i] === 5 && !m.eyes ? 'eyeball' : null;
     let c = tone(n, kind);
-    if (fl === 1) c = c.map((v, k) => v * LIP[k]);
     return c;
   };
   const W = ctx.canvas.width, Hh = ctx.canvas.height;
   if (glCanvas.width !== W || glCanvas.height !== Hh) { glCanvas.width = W; glCanvas.height = Hh; }
-  const need = nt * 3 * 6;
+  const ET = eyeTris(m, V, look);
+  const need = (nt + ET.length) * 3 * 6;
   if (!data || data.length < need) data = new Float32Array(need);
   const zr = zmax - zmin || 1;
   let o = 0;
@@ -165,6 +223,20 @@ export function drawMeshHead(name, ctx, V, marks, look, place, project, tone, sm
       data[o++] = c[0] / 255; data[o++] = c[1] / 255; data[o++] = c[2] / 255;
     }
   }
+  // the eyes: placed like the rest of the head, shaded by the ball / lid normals
+  for (const [pts, nrm, kind] of ET) {
+    for (let k = 0; k < 3; k++) {
+      const q = place(pts[k]), q2 = place([pts[k][0] + nrm[k][0] * 0.05, pts[k][1] + nrm[k][1] * 0.05, pts[k][2] + nrm[k][2] * 0.05]);
+      let n = [q2[0] - q[0], q2[1] - q[1], q2[2] - q[2]]; const l = Math.hypot(n[0], n[1], n[2]) || 1; n = n.map((x) => x / l);
+      let c;
+      if (Array.isArray(kind)) { const t = tone(n, 'eyeball'); const sh = Math.min(1, (t[0] + t[1] + t[2]) / 600); c = kind.map((v) => v * (0.75 + 0.35 * sh)); }
+      else c = tone(n, kind === 'eyeball' ? 'eyeball' : null);
+      const sc = project(q);
+      data[o++] = sc[0]; data[o++] = sc[1]; data[o++] = Math.max(-1, Math.min(1, 0.98 - 1.9 * (sc[2] - zmin) / zr));
+      data[o++] = c[0] / 255; data[o++] = c[1] / 255; data[o++] = c[2] / 255;
+    }
+  }
+
   gl.viewport(0, 0, W, Hh);
   gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
@@ -174,7 +246,7 @@ export function drawMeshHead(name, ctx, V, marks, look, place, project, tone, sm
   gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 3, gl.FLOAT, false, 24, 0);
   gl.enableVertexAttribArray(cl); gl.vertexAttribPointer(cl, 3, gl.FLOAT, false, 24, 12);
   gl.uniform2f(gl.getUniformLocation(prog, 's'), W, Hh);
-  gl.drawArrays(gl.TRIANGLES, 0, nt * 3);
+  gl.drawArrays(gl.TRIANGLES, 0, (nt + ET.length) * 3);
   ctx.drawImage(glCanvas, 0, 0);
   return true;
 }
