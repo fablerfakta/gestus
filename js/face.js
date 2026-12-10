@@ -210,8 +210,6 @@ export function makeFaceSampleRaw(seconds = 5, fps = 30) {
   for (let i = 0; i < n; i++) {
     const t = i / fps;
     const v = new Float32Array(NF);
-    const blink = Math.max(bump(t, 0.9, 1.0, 1.05, 1.15), bump(t, 3.4, 3.5, 3.55, 3.65));
-    v[FACE_INDEX.eyeBlinkLeft] = v[FACE_INDEX.eyeBlinkRight] = blink;
     const smile = bump(t, 1.4, 1.9, 2.6, 3.0);
     v[FACE_INDEX.mouthSmileLeft] = v[FACE_INDEX.mouthSmileRight] = smile * 0.9;
     v[FACE_INDEX.cheekSquintLeft] = v[FACE_INDEX.cheekSquintRight] = smile * 0.5;
