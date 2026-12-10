@@ -298,10 +298,20 @@ export function makeFaceShowRaw(fps = 30) {
     const ang = bump(t, 4.3, 4.6, 5.1, 5.4);
     both(vals, 'browDown', ang); both(vals, 'noseSneer', ang * 0.6); both(vals, 'mouthPress', ang * 0.6);
     both(vals, 'mouthFrown', ang * 0.5); both(vals, 'eyeSquint', ang * 0.5);
-    // the eyes lead the head: they glance the way he is about to turn before the head follows
-    const yawAt = (u) => 0.2 * Math.sin(u * 0.9);
-    const yaw = yawAt(t), ahead = yawAt(t + 0.35);
-    const look = Math.max(-1, Math.min(1, (ahead - yaw) * 11)) * 0.75;
+    // the eyes lead the head: a clear glance to the side first, then the head turns after them,
+    // and the eyes come back to the middle once the head has arrived (both ways)
+    const ease = (u) => { const c = Math.min(1, Math.max(0, u)); return c * c * (3 - 2 * c); };
+    const TURNS = [[1.1, 0.7, 0.28], [2.9, 0.8, -0.28], [4.6, 0.6, 0]]; // start, length, new head yaw
+    let yaw = 0, prev = 0, look = 0;
+    for (const [t0, len, to] of TURNS) {
+      yaw = prev + (to - prev) * ease((t - t0) / len);
+      if (t >= t0 - 0.45 && t < t0 + len + 0.35) {
+        const dir = Math.sign(to - prev);
+        look = dir * (ease((t - (t0 - 0.45)) / 0.18) - ease((t - (t0 + len * 0.55)) / 0.4));
+      }
+      if (t < t0 + len) break;
+      prev = to;
+    }
     set(vals, 'eyeLookOutLeft', Math.max(0, look)); set(vals, 'eyeLookInRight', Math.max(0, look));
     set(vals, 'eyeLookInLeft', Math.max(0, -look)); set(vals, 'eyeLookOutRight', Math.max(0, -look));
     const head = q.mul(q.axisAngle([0, 1, 0], yaw), q.axisAngle([1, 0, 0], 0.1 * ang));
