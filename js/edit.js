@@ -3,7 +3,7 @@
 import { q, v, fk, twoBoneIK, LEGS, HUMAN, skelOf, makeSkel } from './solver.js';
 
 const DEG = Math.PI / 180;
-const BACKWARD = new Set(['sword', 'katana', 'rapier', 'racket', 'badminton', 'pingpong', 'golf', 'bat', 'axe']);
+const BACKWARD = new Set(['sword', 'katana', 'rapier', 'golf', 'bat', 'axe']);
 export const EASES = ['linear', 'in', 'out', 'inout'];
 const EASE = {
   linear: (u) => u,
@@ -525,8 +525,8 @@ export const PROPS = { stick: 1.4, sword: 0.95, katana: 1.0, dagger: 0.42, rapie
 // holds it with both hands (fraction of its length from the first hand, minus = towards the butt)
 export const PROP_HOLD = {
   stick: { two: -0.1 }, sword: { two: -0.11 }, katana: { two: -0.2 }, dagger: { two: -0.25 }, rapier: { tilt: 55, index: [30, 35, 20], two: -0.1 },
-  golf: { two: -0.09, both: true }, bat: { two: -0.11 }, racket: { tilt: 45, two: -0.14 }, badminton: { tilt: 45, two: -0.13 },
-  pingpong: { tilt: 40, index: [4, 4, 2], two: -0.3 }, hockey: { two: 0.35 }, axe: { two: -0.13 }, spear: { two: 0.3 },
+  golf: { two: -0.09, both: true }, bat: { two: -0.11 }, racket: { tilt: 72, two: -0.14 }, badminton: { tilt: 72, two: -0.13 },
+  pingpong: { tilt: 65, index: [4, 4, 2], two: -0.3 }, hockey: { two: 0.35 }, axe: { two: -0.13 }, spear: { two: 0.3 },
 };
 // fingers closed round a handle (left hand, degrees; the right hand is the mirror image)
 const GRIP = { Index: [64, 81, 39], Middle: [73, 92, 44], Ring: [61, 87, 40], Pinky: [33, 62, 33] };
@@ -584,7 +584,7 @@ export function addProp(S, prop) {
   const I = skel.index, hi = I[hand];
   const handLen = (S.measures && S.measures.hand) || 0.08;
   // swords, rackets, clubs, bats and axes point backwards out of the hand; knives, staffs and spears forwards
-  let tilt = q.axisAngle([0, 1, 0], -sgn * (hold.tilt || 0) * DEG);
+  let tilt = q.axisAngle([0, 1, 0], sgn * (hold.tilt || 0) * DEG); // leans towards the fingers
   if (BACKWARD.has(prop.kind)) tilt = q.mul(q.axisAngle([1, 0, 0], Math.PI), tilt);
   // the prop's side (axe blade, hockey blade, club face …) faces the way the knuckles point, i.e. where you strike
   if (!left) tilt = q.mul(tilt, q.axisAngle([0, 0, 1], Math.PI));
