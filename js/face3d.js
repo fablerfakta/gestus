@@ -77,19 +77,21 @@ function shape(V, marks) {
       if (n === 'browMid') { d[1] += 0.05 * V('browInnerUp') + 0.07 * L('browOuterUp') - 0.055 * L('browDown'); }
       if (n === 'browOut') { d[1] += 0.09 * L('browOuterUp') - 0.05 * L('browDown'); }
       if (n === 'lidUp') { d[1] += -0.135 * L('eyeBlink') + 0.04 * L('eyeWide') - 0.035 * L('eyeSquint'); d[2] += 0.01 * L('eyeBlink'); }
-      if (n === 'lidLo') { d[1] += 0.035 * L('eyeSquint') + 0.03 * L('cheekSquint'); }
-      if (n === 'cheekHi' || n === 'cheekIn') { d[1] += 0.04 * L('cheekSquint') + 0.03 * L('mouthSmile'); }
+      if (n === 'lidLo') { d[1] += 0.035 * L('eyeSquint') + 0.03 * L('cheekSquint') + 0.02 * L('mouthSmile'); }
+      if (n === 'cheekHi' || n === 'cheekIn') { d[1] += 0.04 * L('cheekSquint') + 0.065 * L('mouthSmile'); d[2] += 0.025 * L('mouthSmile'); }
+      // a smile bunches the cheeks up into round apples
+      if (n === 'cheekLo') { d[0] += 0.015 * L('mouthSmile'); d[1] += 0.04 * L('mouthSmile'); d[2] += 0.02 * L('mouthSmile'); }
       if (n === 'cheekLo' || n === 'cheekIn') { d[0] += 0.07 * V('cheekPuff'); d[2] += 0.05 * V('cheekPuff'); }
       if (n === 'wing' || n === 'nostril') { d[1] += 0.04 * L('noseSneer'); }
       if (n === 'corner') {
-        d[0] += 0.06 * L('mouthSmile') + 0.06 * L('mouthStretch') + 0.03 * L('mouthDimple') - 0.09 * Math.max(V('mouthPucker'), V('mouthFunnel'));
-        d[1] += 0.08 * L('mouthSmile') - 0.08 * L('mouthFrown') - 0.02 * L('mouthStretch');
-        d[2] += -0.04 * L('mouthSmile') + 0.04 * V('mouthPucker');
+        d[0] += 0.05 * L('mouthSmile') + 0.06 * L('mouthStretch') + 0.03 * L('mouthDimple') - 0.09 * Math.max(V('mouthPucker'), V('mouthFunnel'));
+        d[1] += 0.06 * L('mouthSmile') - 0.08 * L('mouthFrown') - 0.02 * L('mouthStretch');
+        d[2] += -0.02 * L('mouthSmile') + 0.04 * V('mouthPucker');
       }
       if (n === 'lipPeak' || n === 'lipUpEdge') { d[1] += 0.05 * L('mouthUpperUp'); d[2] += 0.05 * Math.max(V('mouthPucker'), V('mouthFunnel')); d[0] -= 0.03 * V('mouthPucker'); }
-      if (n === 'lipUpOut') { d[0] += 0.03 * L('mouthSmile') - 0.05 * V('mouthPucker'); d[1] += 0.04 * L('mouthSmile') + 0.03 * L('mouthUpperUp'); }
-      if (n === 'lipLoOut') { d[0] += 0.03 * L('mouthSmile') - 0.05 * V('mouthPucker'); d[1] += 0.03 * L('mouthSmile') - 0.04 * L('mouthLowerDown'); }
-      if (n === 'lipLoEdge' || n === 'lipLoB') { d[1] -= 0.05 * L('mouthLowerDown'); d[2] += 0.05 * Math.max(V('mouthPucker'), V('mouthFunnel')); d[0] -= 0.03 * V('mouthPucker'); }
+      if (n === 'lipUpOut') { d[0] += 0.035 * L('mouthSmile') - 0.05 * V('mouthPucker'); d[1] += 0.04 * L('mouthSmile') + 0.03 * L('mouthUpperUp'); }
+      if (n === 'lipLoOut') { d[0] += 0.035 * L('mouthSmile') - 0.05 * V('mouthPucker'); d[1] += 0.042 * L('mouthSmile') - 0.04 * L('mouthLowerDown'); }
+      if (n === 'lipLoEdge' || n === 'lipLoB') { d[1] += 0.012 * L('mouthSmile') - 0.05 * L('mouthLowerDown'); d[2] += 0.05 * Math.max(V('mouthPucker'), V('mouthFunnel')); d[0] -= 0.03 * V('mouthPucker'); }
       x += sx * d[0]; y += d[1]; z += d[2];
       P[n + side] = [sx * x, y, z];
     }
