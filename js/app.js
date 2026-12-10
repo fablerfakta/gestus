@@ -1894,10 +1894,11 @@ function squashStretch(f) {
   const s = curSource(), len = Math.min(3, Math.max(0.2, ED.lenAt(c.edits, lb, s) * f));
   ED.setLenKey(c.edits, lb, s, Math.round(len * 100) / 100, +el.falloff.value);
   persist(); refresh(); syncJointSliders();
-  toast(`${jointLabel(lb)}: ${Math.round(len * 100)} %`);
+  toast(`${jointLabel(state.jointId || lb)}: ${Math.round(len * 100)} %`);
 }
 el.squashBtn.onclick = () => squashStretch(0.85);
 el.stretchBtn.onclick = () => squashStretch(1 / 0.85);
+$('#squashBtn2').onclick = el.squashBtn.onclick; $('#stretchBtn2').onclick = el.stretchBtn.onclick;
 el.lenSl.addEventListener('input', () => {
   const c = state.current, lb = stretchBone(state.jointId); if (!c?.edits || !lb) return;
   if (!sliderUndo) { pushUndo(); sliderUndo = true; }
