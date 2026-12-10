@@ -111,6 +111,8 @@ function show(mode) { // 'intro' | 'cam' | 'view'
 }
 function setMode(m) {
   if (state.recording) return;
+  // face mode always opens with the low-poly face
+  if (m === 'face' && state.mode !== 'face') { setFaceDetail(5); try { syncFaceKind(); } catch {} }
   state.mode = m;
   for (const [k, b] of [['body', el.modeBody], ['face', el.modeFace]]) {
     b.classList.toggle('on', m === k); b.setAttribute('aria-pressed', m === k);
@@ -1023,7 +1025,8 @@ addEventListener('gestus-head-ready', () => { viewer.draw(); refresh(); });
   try { sel.value = localStorage.getItem('gestus.camProp') || ''; hand.value = localStorage.getItem('gestus.camPropHand') || 'R'; } catch {}
   if (sel.selectedIndex < 0) sel.value = '';
   const save = () => { try { localStorage.setItem('gestus.camProp', sel.value); localStorage.setItem('gestus.camPropHand', hand.value); } catch {} };
-  sel.onchange = hand.onchange = save;
+  sel.onchange = () => { bothFor(sel, hand); save(); };
+  hand.onchange = save;
   sel.addEventListener('focus', fill); // language may have changed
 }
 $('#mocapStart').onclick = () => { if (state.mode !== 'body' && state.mode !== 'upper' && state.mode !== 'face') setMode('body'); el.camBtn.click(); };
@@ -1586,13 +1589,18 @@ const propChanged = () => {
   if (state.jointId && state.jointId.includes('Prop')) selectJoint('');
   rebuild(); persist();
 };
-el.propSel.onchange = propChanged;
+// a golf club is held with both hands
+const bothFor = (sel, hand) => { if (ED.PROP_HOLD[sel.value]?.both) hand.value = 'B'; };
+el.propSel.onchange = () => { bothFor(el.propSel, el.propHand); propChanged(); };
 // tapping Prop opens our own list (half-transparent, over the picture) instead of the phone's full-screen picker
 function openPickList(sel) {
-  const box = $('#pickList'); box.innerHTML = '';
+  const box = $('#pickList');
+  // tapping the same button again closes the list
+  if (box._sel === sel && (!box.hidden || Date.now() - (box._closedAt || 0) < 500)) { box.hidden = true; box._closedAt = 0; return; }
+  box._sel = sel; box.innerHTML = '';
   const add = (o) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = o.textContent; b.className = o.value === sel.value ? 'on' : '';
-    b.onclick = () => { box.hidden = true; if (sel.value !== o.value) { sel.value = o.value; sel.dispatchEvent(new Event('change')); } };
+    b.onclick = () => { box.hidden = true; box._sel = null; if (sel.value !== o.value) { sel.value = o.value; sel.dispatchEvent(new Event('change')); } };
     box.appendChild(b);
   };
   for (const n of sel.children) {
@@ -1600,7 +1608,7 @@ function openPickList(sel) {
     else add(n);
   }
   box.hidden = false;
-  setTimeout(() => document.addEventListener('pointerdown', function off(e) { if (!box.contains(e.target)) { box.hidden = true; document.removeEventListener('pointerdown', off, true); } }, true));
+  setTimeout(() => document.addEventListener('pointerdown', function off(e) { if (!box.contains(e.target)) { if (!box.hidden) box._closedAt = Date.now(); box.hidden = true; document.removeEventListener('pointerdown', off, true); } }, true));
 }
 for (const sel of [el.propSel, $('#camProp')]) {
   // the select itself takes no taps (so the phone's picker never opens); its label opens our list

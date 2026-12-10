@@ -1,5 +1,6 @@
 // Gestus – lightweight 3D skeleton viewer on a 2D canvas (no libraries).
 import { fk, q, v, skelOf, isFinger } from './solver.js';
+import { PROP_HOLD } from './edit.js';
 import { HAND_LINKS, handPoints } from './hands.js';
 import { headMesh, headShape, planeTone, faceDetail, fillDetailed, SMOOTH_KIND, cornerNormal, toneRGB, meshOf, meshSmooth } from './face3d.js';
 import { drawMeshHead, meshHeadReady, loadMeshHead } from './head3d.js';
@@ -520,6 +521,9 @@ export class Viewer {
     return { z: (g[2] + t[2]) / 2 + 0.005, draw: () => {
       const metal = hi ? '#ffffff' : '#cfd6dc', wood = hi ? '#ffffff' : '#a9794a', dark = '#3a3128', gold = '#b8963e', red = hi ? '#ffffff' : '#c8553d';
       ctx.lineCap = 'round';
+      // with both hands the grip is long enough for the second hand
+      const two = S.prop?.hand === 'B' ? (PROP_HOLD[kind]?.two ?? -0.1) : 0;
+      if (two < 0) line(at(two - 0.045), at(0), kind === 'pingpong' || kind === 'stick' || kind === 'axe' || kind === 'spear' || kind === 'hockey' ? 0.032 : 0.03, kind === 'bat' || kind === 'pingpong' || kind === 'stick' || kind === 'axe' ? wood : dark);
       switch (kind) {
         case 'sword': // long sword: cross guard, broad straight blade
           line(at(-0.12), at(0.02), 0.035, dark); guard(0.02, 0.09, gold);

@@ -2,7 +2,7 @@
 // Pure functions. Frames: "o" = output frame (after retime), "s" = source frame (in the processed take).
 import { q, v, fk, twoBoneIK, LEGS, HUMAN, skelOf, makeSkel } from './solver.js';
 
-const D = Math.PI / 180;
+const DEG = Math.PI / 180;
 export const EASES = ['linear', 'in', 'out', 'inout'];
 const EASE = {
   linear: (u) => u,
@@ -108,7 +108,7 @@ export function rescaleEdits(e, ratio) {
 }
 
 // ---------- joint keys (additive layer on top of the capture) ----------
-const eulerQ = ([x, y, z]) => q.mul(q.mul(q.axisAngle([0, 1, 0], y * D), q.axisAngle([1, 0, 0], x * D)), q.axisAngle([0, 0, 1], z * D));
+const eulerQ = ([x, y, z]) => q.mul(q.mul(q.axisAngle([0, 1, 0], y * DEG), q.axisAngle([1, 0, 0], x * DEG)), q.axisAngle([0, 0, 1], z * DEG));
 export function quatToEulerYXZ(a) {
   const [x, y, z, w] = a;
   const m13 = 2 * (x * z + y * w), m23 = 2 * (y * z - x * w), m33 = 1 - 2 * (x * x + y * y);
@@ -289,6 +289,7 @@ export function applyEdits(S, e) {
       sk.desc[chain.end].forEach((n, k) => { W[I[n]] = q.slerp(W[I[n]], endRots[k], ww); });
     }
   }
+  holdProp(S, world, roots);
   let hands = null;
   if (S.hands) {
     hands = new Float32Array(M * 126);
@@ -518,23 +519,85 @@ export function jointWorld(S, o, id) {
 // ---------- props (stick, sword, golf club …) held in one hand ----------
 export const PROPS = { stick: 1.4, sword: 0.95, katana: 1.0, dagger: 0.42, rapier: 1.1, golf: 1.05, bat: 0.85, racket: 0.68, badminton: 0.66, pingpong: 0.26, hockey: 1.5, axe: 0.75, spear: 2.0 };
 // Adds a 'Prop' bone to the hand: it follows the hand, and its tip can be dragged like any joint.
+// how each prop is held: tilt = degrees the prop leans from the thumb side towards the fingers
+// (0 = fist grip like a sword; a racket lies in a handshake grip), two = where the second hand
+// holds it with both hands (fraction of its length from the first hand, minus = towards the butt)
+export const PROP_HOLD = {
+  stick: { two: -0.1 }, sword: { two: -0.11 }, katana: { two: -0.2 }, dagger: { two: -0.25 }, rapier: { tilt: 55, index: [30, 35, 20], two: -0.1 },
+  golf: { two: -0.09, both: true }, bat: { two: -0.11 }, racket: { tilt: 45, two: -0.14 }, badminton: { tilt: 45, two: -0.13 },
+  pingpong: { tilt: 40, index: [4, 4, 2], two: -0.3 }, hockey: { two: 0.35 }, axe: { two: -0.13 }, spear: { two: 0.3 },
+};
+// fingers closed round a handle (left hand, degrees; the right hand is the mirror image)
+const GRIP = { Index: [64, 81, 39], Middle: [73, 92, 44], Ring: [61, 87, 40], Pinky: [33, 62, 33] };
+const GRIP_THUMB = [[13, 22, -24], [-12, 0, -3], [0, 2, -6]];
+// the handle's centre line in the hand: near the base of the fingers, a little under the palm (in hand lengths)
+const GRIP_AT = [0.978, -0.289, 0];
+function gripFingers(W, I, side, hold) {
+  const m = side === 'Left' ? 1 : -1;
+  const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
+  for (const fg of ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky']) {
+    let parent = W[I[side + 'Hand']];
+    for (let j = 0; j < 3; j++) {
+      let local;
+      if (fg === 'Thumb') { const [ay, ax, az] = GRIP_THUMB[j]; local = q.mul(q.mul(q.axisAngle(Y, m * ay * DEG), q.axisAngle(X, ax * DEG)), q.axisAngle(Z, m * az * DEG)); }
+      else { const a = (fg === 'Index' && hold.index ? hold.index : GRIP[fg])[j]; local = q.axisAngle(Z, -m * a * DEG); }
+      const b = I[`${side}Hand${fg}${j + 1}`]; if (b === undefined) break;
+      parent = W[b] = q.mul(parent, local);
+    }
+  }
+}
+// both hands: the other hand closes round the prop further along it (the arm follows with IK)
+function secondHand(sk, W, offsets, root, prop) {
+  const I = sk.index, hold = PROP_HOLD[prop.kind] || {};
+  const h = prop.handLen, R2 = q.mul(W[I.RightHand], q.axisAngle([0, 0, 1], Math.PI));
+  const along = [0, 0, (hold.two ?? -0.1) * prop.len], g2 = [GRIP_AT[0] * h, GRIP_AT[1] * h, 0];
+  let pos = fk(W, offsets, root, null, sk);
+  let wrist = v.sub(v.add(pos[I.Prop], q.rotate(W[I.Prop], along)), q.rotate(R2, g2));
+  // too far for the other arm: the holding hand comes in towards it, so both hands are on the prop
+  const reach = 0.97 * (v.len(offsets.LeftForeArm) + v.len(offsets.LeftHand));
+  const toW = v.sub(wrist, pos[I.LeftArm]), far = v.len(toW) - reach;
+  if (far > 0) {
+    const shift = v.scale(v.norm(toW), -far);
+    twoBoneIK(W, offsets, root, ARMS.R, v.add(pos[I.RightHand], shift), q.rotate(W[I[sk.root]], [0, 0, -1]), sk);
+    pos = fk(W, offsets, root, null, sk);
+    wrist = v.sub(v.add(pos[I.Prop], q.rotate(W[I.Prop], along)), q.rotate(R2, g2));
+  }
+  twoBoneIK(W, offsets, root, ARMS.L, wrist, q.rotate(W[I[sk.root]], [0, 0, -1]), sk);
+  W[I.LeftHand] = R2;
+  gripFingers(W, I, 'Left', {});
+}
+export function holdProp(S, world, roots) {
+  if (!S.prop || S.prop.hand !== 'B') return;
+  const sk = skelOf(S);
+  world.forEach((W, o) => secondHand(sk, W, S.offsets, roots[o], S.prop));
+}
 export function addProp(S, prop) {
   if (!prop || !PROPS[prop.kind] || skelOf(S) !== HUMAN) return S;
-  const hand = prop.hand === 'L' ? 'LeftHand' : 'RightHand', sgn = prop.hand === 'L' ? 1 : -1;
+  const left = prop.hand === 'L', side = left ? 'Left' : 'Right', hand = side + 'Hand', sgn = left ? 1 : -1;
+  const hold = PROP_HOLD[prop.kind] || {};
   const len = PROPS[prop.kind] * (prop.scale || 1);
   const skel = makeSkel([...HUMAN.bones, ['Prop', hand]], {
     id: 'human+prop', human: true,
-    rig: { ...HUMAN_RIG, drag: { ...HUMAN_DRAG, Prop: { end: prop.hand === 'L' ? 'LA' : 'RA' } } },
+    rig: { ...HUMAN_RIG, drag: { ...HUMAN_DRAG, Prop: { end: left ? 'LA' : 'RA' } } },
   });
-  const hi = HUMAN.index[hand];
+  const I = skel.index, hi = I[hand];
   const handLen = (S.measures && S.measures.hand) || 0.08;
-  return {
+  const tilt = q.axisAngle([0, 1, 0], -sgn * (hold.tilt || 0) * DEG);
+  const P = { ...prop, len, handLen };
+  const out = {
     ...S, skel,
-    offsets: { ...S.offsets, Prop: [sgn * handLen * 0.45, -0.01, 0.01] },
+    offsets: { ...S.offsets, Prop: [sgn * GRIP_AT[0] * handLen, GRIP_AT[1] * handLen, 0] },
     ends: { ...S.ends, Prop: [0, 0, len] },
-    world: S.world.map((W) => [...W, W[hi]]),
-    prop: { ...prop, len },
+    prop: P,
   };
+  out.world = S.world.map((W0, o) => {
+    const W = [...W0, null];
+    gripFingers(W, I, side, hold);
+    W[I.Prop] = q.mul(W[hi], tilt);
+    if (prop.hand === 'B') secondHand(skel, W, out.offsets, S.roots[o], P);
+    return W;
+  });
+  return out;
 }
 
 // ---------- moving, copying and pasting whole poses ----------

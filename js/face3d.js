@@ -6,8 +6,8 @@ import { drawMeshHead, meshHeadReady, loadMeshHead } from './head3d.js';
 const MID = {
   top: [0, 1.12, 0.05], fhTop: [0, 0.92, 0.52], glab: [0, 0.42, 0.74], bridge: [0, 0.2, 0.78], tip: [0, -0.1, 0.98],
   nbase: [0, -0.2, 0.86], lipTop: [0, -0.29, 0.86], lipUpMid: [0, -0.385, 0.87], lipLoMid: [0, -0.395, 0.86], lipLoBot: [0, -0.5, 0.82],
-  chinTop: [0, -0.6, 0.79], chinBot: [0, -0.8, 0.7], chinUnder: [0, -0.9, 0.45], neckF: [0, -1.5, 0.32],
-  backTop: [0, 0.85, -0.62], back: [0, 0.15, -0.72], backLow: [0, -0.35, -0.52], neckB: [0, -1.5, -0.3],
+  chinTop: [0, -0.6, 0.79], chinBot: [0, -0.8, 0.7], chinUnder: [0, -0.9, 0.45], neckF: [0, -1.08, 0.32],
+  backTop: [0, 0.85, -0.62], back: [0, 0.15, -0.72], backLow: [0, -0.35, -0.52], neckB: [0, -1.08, -0.3],
 };
 const SIDE = {
   crown: [0.46, 1.06, 0.02], fhSide: [0.44, 0.86, 0.46], temple1: [0.64, 0.7, 0.12], temple2: [0.66, 0.36, 0.2],
@@ -18,7 +18,7 @@ const SIDE = {
   lipPeak: [0.09, -0.29, 0.855], lipUpOut: [0.18, -0.335, 0.8], lipLoOut: [0.19, -0.455, 0.77], corner: [0.25, -0.395, 0.74], lipUpEdge: [0.11, -0.38, 0.85], lipLoEdge: [0.11, -0.4, 0.84], lipLoB: [0.13, -0.5, 0.8],
   chinSide: [0.2, -0.78, 0.62], jawMid: [0.42, -0.64, 0.36], jawAng: [0.6, -0.38, 0.0],
   ear1: [0.67, 0.2, 0.0], ear2: [0.78, 0.18, -0.08], ear3: [0.77, -0.08, -0.1], ear4: [0.67, -0.17, -0.04],
-  backSide: [0.55, 0.55, -0.5], backSideLow: [0.5, -0.05, -0.5], neckS: [0.36, -0.72, -0.2], neckSL: [0.34, -1.5, -0.05], neckSF: [0.3, -1.5, 0.22], neckFU: [0.2, -0.95, 0.3],
+  backSide: [0.55, 0.55, -0.5], backSideLow: [0.5, -0.05, -0.5], neckS: [0.36, -0.72, -0.2], neckSL: [0.34, -1.08, -0.05], neckSF: [0.3, -1.08, 0.22], neckFU: [0.2, -0.95, 0.3],
 };
 // polygons of one half: [vertex names, kind]
 const FACES = [
@@ -156,7 +156,6 @@ export const meshOf = (d = DETAIL) => (d === 2 ? 'real' : null);
 export const meshSmooth = (d = DETAIL) => d === 2;
 // low poly is the default; the choice is remembered
 let DETAIL = 5;
-try { const v = localStorage.getItem('gestus.faceDetail2'); if (v === '2') DETAIL = 2; } catch {}
 export const faceDetail = () => DETAIL;
 export function setFaceDetail(n) { DETAIL = (n | 0) === 2 ? 2 : 5; try { localStorage.setItem('gestus.faceDetail2', String(DETAIL)); } catch {} }
 const SUB = [0, 2, 3, 5];
@@ -214,8 +213,9 @@ export function drawPlanarHead(ctx, W, H, V, yawDeg, pitchDeg, rollDeg, look, ma
   const P = shape(V, marks);
   const yaw = yawDeg * Math.PI / 180, pitch = pitchDeg * Math.PI / 180, roll = rollDeg * Math.PI / 180;
   // a little smaller and lower, so the buttons along the top of the picture never cover the head
-  const s = Math.min(W / 3.1, H / 4.8);
-  const cx = W / 2, cy = H * 0.42;
+  // same size and place as the realistic head, so both faces sit centred alike
+  const s = Math.min(W / 3.1, H / 4.4);
+  const cx = W / 2, cy = H * 0.5 + 0.14 * s;
   const R = {};
   for (const [n, p] of Object.entries(P)) {
     const k = NECK.has(n.replace(/(Left|Right)$/, '')) ? 0.25 : 1;
