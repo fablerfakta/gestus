@@ -586,6 +586,8 @@ export function addProp(S, prop) {
   // swords, rackets, clubs, bats and axes point backwards out of the hand; knives, staffs and spears forwards
   let tilt = q.axisAngle([0, 1, 0], -sgn * (hold.tilt || 0) * DEG);
   if (BACKWARD.has(prop.kind)) tilt = q.mul(q.axisAngle([1, 0, 0], Math.PI), tilt);
+  // the prop's side (axe blade, hockey blade, club face …) faces the way the knuckles point, i.e. where you strike
+  if (!left) tilt = q.mul(tilt, q.axisAngle([0, 0, 1], Math.PI));
   const P = { ...prop, len, handLen };
   const out = {
     ...S, skel,
