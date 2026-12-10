@@ -109,7 +109,7 @@ function eyeTris(m, V, look) {
     const ring = (th) => { const r = []; for (let k = 0; k < NA; k++) { const a = (2 * Math.PI * k) / NA; r.push(turn([Math.sin(th) * Math.cos(a), Math.sin(th) * Math.sin(a), Math.cos(th)])); } return r; };
     const rings = TH.map(ring);
     for (let i = 0; i < TH.length - 1; i++) {
-      const mid = (TH[i] + TH[i + 1]) / 2, kind = mid < 0.13 ? [58, 34, 22] : mid < 0.135 ? [30, 24, 20] : mid < 0.36 ? [126, 165, 196] : mid < 0.365 ? [70, 98, 122] : 'eyeball';
+      const mid = (TH[i] + TH[i + 1]) / 2, kind = mid < 0.13 ? [84, 86, 90] : mid < 0.135 ? [70, 72, 76] : mid < 0.36 ? [143, 162, 176] : mid < 0.365 ? [88, 102, 112] : 'eyeball';
       for (let k = 0; k < NA; k++) {
         const a0 = rings[i][k], a1 = rings[i][(k + 1) % NA], b0 = rings[i + 1][k], b1 = rings[i + 1][(k + 1) % NA];
         out.push([[at(a0, E.r), at(b0, E.r), at(b1, E.r)], [a0, b0, b1], kind]);
@@ -209,8 +209,8 @@ export function drawMeshHead(name, ctx, V, marks, look, place, project, tone, sm
   const colorOf = (i, n) => {
     const fl = m.flag[i];
     if (fl === 2) return tone(n, null).map((x) => x * 0.6); // inside of the mouth: skin colour in shadow
-    if (fl === 3 || fl === 4) return [126, 165, 196]; // light blue iris
-    if (fl >= 6) return [58, 34, 22]; // pupil: dark brown
+    if (fl === 3 || fl === 4) return [143, 162, 176]; // light blue-grey iris
+    if (fl >= 6) return [84, 86, 90]; // pupil: grey
     const kind = m.region[i] === 5 && !m.eyes ? 'eyeball' : null;
     let c = tone(n, kind);
     return c;
