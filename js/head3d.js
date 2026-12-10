@@ -169,8 +169,9 @@ function initGL() {
   glCanvas = document.createElement('canvas');
   gl = glCanvas.getContext('webgl', { antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true, alpha: true });
   if (!gl) return null;
-  const vs = 'attribute vec3 p; attribute vec3 c; uniform vec2 s; varying vec3 vc; void main(){ vc = c; gl_Position = vec4(p.x / s.x * 2.0 - 1.0, 1.0 - p.y / s.y * 2.0, p.z, 1.0); }';
-  const fs = 'precision mediump float; varying vec3 vc; void main(){ gl_FragColor = vec4(vc, 1.0); }';
+  const vs = 'attribute vec3 p; attribute vec3 c; attribute float hh; uniform vec2 s; varying vec3 vc; varying float vh; void main(){ vc = c; vh = hh; gl_Position = vec4(p.x / s.x * 2.0 - 1.0, 1.0 - p.y / s.y * 2.0, p.z, 1.0); }';
+  // hair: shaved stubble, a darker tint with fine dark dots
+  const fs = 'precision mediump float; varying vec3 vc; varying float vh; float hs(vec2 q){ return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); } void main(){ vec3 c = vc; float h = clamp(vh, 0.0, 1.0); if (h > 0.001) { float d = step(0.5, hs(floor(gl_FragCoord.xy / 1.5))); c = mix(c, c * vec3(0.84, 0.78, 0.72), h); c = mix(c, c * vec3(0.5, 0.38, 0.28), h * d * 0.75); } gl_FragColor = vec4(c, 1.0); }';
   const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); return x; };
   prog = gl.createProgram();
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
@@ -214,10 +215,6 @@ export function drawMeshHead(name, ctx, V, marks, look, place, project, tone, sm
   const colorOf = (i, n) => {
     const fl = m.flag[i];
     if (fl === 2) return tone(n, null).map((x) => x * 0.6); // inside of the mouth: skin colour in shadow
-    if (fl === 9 || fl === 10) { // short buzz-cut hair over the skin
-      const c = tone(n, null), k = fl === 9 ? 0.5 : 0.25, H = [118, 92, 66];
-      return c.map((v, j) => v * (1 - k) + H[j] * k * (v / 200));
-    }
     if (fl === 8) return tone([0, 0, 1], null).map((x) => x * 0.72); // the cap under the neck: plain skin in soft shade
     if (fl === 3 || fl === 4) return [156, 162, 166]; // light blue-grey iris
     if (fl >= 6) return [84, 86, 90]; // pupil: grey
@@ -228,7 +225,7 @@ export function drawMeshHead(name, ctx, V, marks, look, place, project, tone, sm
   const W = ctx.canvas.width, Hh = ctx.canvas.height;
   if (glCanvas.width !== W || glCanvas.height !== Hh) { glCanvas.width = W; glCanvas.height = Hh; }
   const ET = eyeTris(m, V, look);
-  const need = (nt + ET.length) * 3 * 6;
+  const need = (nt + ET.length) * 3 * 7;
   if (!data || data.length < need) data = new Float32Array(need);
   const zr = zmax - zmin || 1;
   let o = 0;
@@ -240,7 +237,9 @@ export function drawMeshHead(name, ctx, V, marks, look, place, project, tone, sm
       if (!c) { const l = Math.hypot(VN[i * 3], VN[i * 3 + 1], VN[i * 3 + 2]) || 1; c = colorOf(i, [VN[i * 3] / l, VN[i * 3 + 1] / l, VN[i * 3 + 2] / l]); }
       // the mouth inside and the irises sit a hair behind / in front, so the lips and lids decide
       data[o++] = S[i * 3]; data[o++] = S[i * 3 + 1]; data[o++] = 0.98 - 1.9 * (S[i * 3 + 2] - zmin) / zr;
+      const fl = m.flag[i];
       data[o++] = c[0] / 255; data[o++] = c[1] / 255; data[o++] = c[2] / 255;
+      data[o++] = fl === 9 ? 1 : fl === 10 ? 0.4 : 0; // how much hair
     }
   }
   // the eyes: placed like the rest of the head, shaded by the ball / lid normals
@@ -259,7 +258,7 @@ export function drawMeshHead(name, ctx, V, marks, look, place, project, tone, sm
       else c = tone(n, kind === 'eyeball' ? 'eyeball' : null);
       const sc = project(q);
       data[o++] = sc[0]; data[o++] = sc[1]; data[o++] = Math.max(-1, Math.min(1, 0.98 - 1.9 * (sc[2] - zmin) / zr));
-      data[o++] = c[0] / 255; data[o++] = c[1] / 255; data[o++] = c[2] / 255;
+      data[o++] = c[0] / 255; data[o++] = c[1] / 255; data[o++] = c[2] / 255; data[o++] = 0;
     }
   }
 
@@ -268,9 +267,10 @@ export function drawMeshHead(name, ctx, V, marks, look, place, project, tone, sm
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
   gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, need), gl.DYNAMIC_DRAW);
-  const pl = gl.getAttribLocation(prog, 'p'), cl = gl.getAttribLocation(prog, 'c');
-  gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 3, gl.FLOAT, false, 24, 0);
-  gl.enableVertexAttribArray(cl); gl.vertexAttribPointer(cl, 3, gl.FLOAT, false, 24, 12);
+  const pl = gl.getAttribLocation(prog, 'p'), cl = gl.getAttribLocation(prog, 'c'), hl = gl.getAttribLocation(prog, 'hh');
+  gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 3, gl.FLOAT, false, 28, 0);
+  gl.enableVertexAttribArray(cl); gl.vertexAttribPointer(cl, 3, gl.FLOAT, false, 28, 12);
+  if (hl >= 0) { gl.enableVertexAttribArray(hl); gl.vertexAttribPointer(hl, 1, gl.FLOAT, false, 28, 24); }
   gl.uniform2f(gl.getUniformLocation(prog, 's'), W, Hh);
   gl.drawArrays(gl.TRIANGLES, 0, (nt + ET.length) * 3);
   ctx.drawImage(glCanvas, 0, 0);
