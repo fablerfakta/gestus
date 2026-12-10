@@ -119,7 +119,7 @@ function eyeTris(m, V, look) {
     }
     // lids: shells just outside the ball; the edge is where the lid stops (degrees above / below the middle)
     const blink = Math.min(1, L('eyeBlink')), wide = L('eyeWide'), squint = L('eyeSquint');
-    let up = 23 + 12 * wide - 8 * squint, lo = -16 + 8 * squint + 4 * L('cheekSquint');
+    let up = 25 + 12 * wide - 8 * squint, lo = -18 + 8 * squint + 4 * L('cheekSquint');
     up = up + (lo + 1 - up) * blink; if (up < lo + 1) up = lo + 1;
     const R = E.r * 1.12, AZ = 80, NAZ = 24;
     const u = (e, a) => [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)];
