@@ -118,14 +118,14 @@ function eyeTris(m, V, look) {
     }
     // lids: shells just outside the ball; the edge is where the lid stops (degrees above / below the middle)
     const blink = Math.min(1, L('eyeBlink')), wide = L('eyeWide'), squint = L('eyeSquint');
-    let up = 17 + 12 * wide - 8 * squint, lo = -17 + 8 * squint + 4 * L('cheekSquint');
+    let up = 20 + 12 * wide - 8 * squint, lo = -16 + 8 * squint + 4 * L('cheekSquint');
     up = up + (lo + 1 - up) * blink; if (up < lo + 1) up = lo + 1;
     const R = E.r * 1.12, AZ = 80, NAZ = 24;
     const u = (e, a) => [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)];
     const quad = (A, B, C, Dd, nA, nB, nC, nD, kind) => { out.push([[A, B, C], [nA, nB, nC], kind]); out.push([[A, C, Dd], [nA, nC, nD], kind]); };
     // the lids are fastened in the inner and outer corner: their edges curve from corner to corner
     // (the upper lid is highest a little towards the nose, the lower lid lowest a little towards the ear)
-    const nasal = E.c[0] > 0 ? -1 : 1, AC = 63, cIn = -3, cOut = 3;
+    const nasal = E.c[0] > 0 ? -1 : 1, AC = 64, cIn = -1, cOut = -3; // his eyes: open, almond-shaped, outer corners a touch lower
     const corner = (a) => { const t = (a * nasal + AC) / (2 * AC); return cIn + (cOut - cIn) * Math.min(1, Math.max(0, t)); };
     const arch = (a, peak) => { const x = (a - peak * nasal) / (AC + Math.abs(peak)); return Math.abs(x) >= 1 ? 0 : Math.pow(Math.cos(x * Math.PI / 2), 0.75); };
     const edgeOf = (a, upper) => {
