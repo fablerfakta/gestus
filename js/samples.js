@@ -282,7 +282,7 @@ export function makeHandSignsRaw(fps = 30) {
   return { ...raw, hands: Float32Array.from(raw.hands), handsPresent: Float32Array.from(raw.handsPresent), handPos };
 }
 
-// ---------- Face Mode: surprise, anger ----------
+// ---------- Face Mode: anger, eyes leading the head ----------
 export function makeFaceShowRaw(fps = 30) {
   const seconds = 5.8;
   const raw = newFaceRaw();
@@ -293,20 +293,18 @@ export function makeFaceShowRaw(fps = 30) {
   for (let i = 0; i < seconds * fps; i++) {
     const t = i / fps;
     const vals = new Float32Array(NF);
-    // no blinks or winks in the example
-    // 3. surprise
-    const sur = bump(t, 3.1, 3.35, 3.9, 4.2);
-    set(vals, 'jawOpen', sur * 0.08); set(vals, 'browInnerUp', sur); both(vals, 'browOuterUp', sur * 0.9);
-    both(vals, 'eyeWide', sur * 0.8);
-    // 4. anger
+    // no blinks, winks or surprise in the example
+    // anger
     const ang = bump(t, 4.3, 4.6, 5.1, 5.4);
     both(vals, 'browDown', ang); both(vals, 'noseSneer', ang * 0.6); both(vals, 'mouthPress', ang * 0.6);
     both(vals, 'mouthFrown', ang * 0.5); both(vals, 'eyeSquint', ang * 0.5);
-    // eyes look around a little
-    const look = Math.sin(t * 1.3) * 0.5;
+    // the eyes lead the head: they glance the way he is about to turn before the head follows
+    const yawAt = (u) => 0.2 * Math.sin(u * 0.9);
+    const yaw = yawAt(t), ahead = yawAt(t + 0.35);
+    const look = Math.max(-1, Math.min(1, (ahead - yaw) * 11)) * 0.75;
     set(vals, 'eyeLookOutLeft', Math.max(0, look)); set(vals, 'eyeLookInRight', Math.max(0, look));
     set(vals, 'eyeLookInLeft', Math.max(0, -look)); set(vals, 'eyeLookOutRight', Math.max(0, -look));
-    const head = q.mul(q.mul(q.axisAngle([0, 1, 0], 0.2 * Math.sin(t * 0.9)), q.axisAngle([1, 0, 0], 0.1 * ang)), q.axisAngle([0, 0, 1], 0.12 * wink));
+    const head = q.mul(q.axisAngle([0, 1, 0], yaw), q.axisAngle([1, 0, 0], 0.1 * ang));
     pushFaceSample(raw, t * 1000, { vals, head });
   }
   return packFaceRaw(raw);
