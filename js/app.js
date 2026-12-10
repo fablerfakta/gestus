@@ -94,6 +94,7 @@ function show(mode) { // 'intro' | 'cam' | 'view'
   el.cam.hidden = mode !== 'cam';
   el.view.hidden = mode !== 'view' || face;
   el.faceView.hidden = mode !== 'view' || !face;
+  $('#faceKind').hidden = el.faceView.hidden;
   el.transport.hidden = mode !== 'view';
   el.timelineCv.hidden = mode !== 'view';
   el.stage.classList.toggle('editing', mode === 'view');
@@ -1000,8 +1001,12 @@ document.addEventListener('toggle', (e) => { if (document.body.dataset.sheet && 
 {
   const sel = $('#faceDetail');
   sel.value = String(faceDetail());
-  sel.onchange = () => { setFaceDetail(+sel.value); viewer.draw(); refresh(); };
+  sel.onchange = () => { setFaceDetail(+sel.value); syncFaceKind?.(); viewer.draw(); refresh(); };
 }
+// the two face buttons in face mode
+function syncFaceKind() { document.querySelectorAll('#faceKind [data-fd]').forEach((b) => b.classList.toggle('on', +b.dataset.fd === faceDetail())); $('#faceDetail').value = String(faceDetail()); }
+document.querySelectorAll('#faceKind [data-fd]').forEach((b) => { b.onclick = () => { setFaceDetail(+b.dataset.fd); syncFaceKind(); viewer.draw(); refresh(); }; });
+syncFaceKind();
 addEventListener('gestus-head-ready', () => { viewer.draw(); refresh(); });
 // hands with fingers on the rig (a general setting, kept between visits)
 {
