@@ -284,8 +284,8 @@ export function makeHandSignsRaw(fps = 30) {
 
 // ---------- Face Mode: a glance, a discovery, anger and a resigned head shake ----------
 // He holds his head still, the eyes dart to the left, one brow goes up and the other down and the head lifts;
-// then he turns his face to the left and looks at what he found, lowers his head and keeps glaring at it
-// with angry brows and pursed lips, closes his eyes and shakes his head, resigned, and returns to the start.
+// then he turns his face to the left and looks at what he found, lowers his head and keeps looking at it
+// from under raised brows with pursed lips, closes his eyes and shakes his head, resigned, and returns to the start.
 export function makeFaceShowRaw(fps = 30) {
   const seconds = 8;
   const raw = newFaceRaw();
@@ -310,13 +310,13 @@ export function makeFaceShowRaw(fps = 30) {
     const glance = hold(t, 0.8, 0.92, BACK - 0.3, END - 0.3);
     const look = glance * (1 - 0.55 * turn);      // as the head turns, the eyes need to turn less
     set(vals, 'eyeLookOutRight', look); set(vals, 'eyeLookInLeft', look);
-    both(vals, 'eyeLookUp', 0.35 * down * (1 - hold(t, 4.4, 4.55, BACK, END)));   // glaring up from a lowered head
+    both(vals, 'eyeLookUp', 0.8 * down * (1 - hold(t, 4.4, 4.55, BACK, END)));   // looking up from under the lowered head
     // discovery: one brow up, the other down
     const disc = hold(t, 1.0, 1.3, 2.9, 3.3);
     set(vals, 'browOuterUpRight', disc); set(vals, 'browInnerUp', disc * 0.35); set(vals, 'browDownLeft', disc * 0.8);
-    // anger: brows down, eyes narrowed, lips pursed
+    // head lowered: he looks up at it, so the brows go up and the forehead wrinkles; lips pursed
     const ang = hold(t, 3.1, 3.5, 4.35, 4.6);
-    both(vals, 'browDown', ang); both(vals, 'eyeSquint', ang * 0.5); both(vals, 'noseSneer', ang * 0.3);
+    set(vals, 'browInnerUp', ang * 0.85); both(vals, 'browOuterUp', ang * 0.7);
     set(vals, 'mouthPucker', ang * 0.85); both(vals, 'mouthPress', ang * 0.6); set(vals, 'mouthRollLower', ang * 0.3);
     // resigned: eyes closed, inner brows up, mouth corners down, while he shakes his head
     const res = hold(t, 4.4, 4.6, 6.0, 6.5);
