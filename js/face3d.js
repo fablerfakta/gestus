@@ -162,11 +162,12 @@ export const RB_HEADS = Object.keys(RB_FILES).map(Number);
 export const meshOf = (d = DETAIL) => (d === 2 ? 'real' : RB_FILES[d] || null);
 export const meshSmooth = (d = DETAIL) => d === 2 || d > 100;
 // low poly is the default; the choice is remembered
-let DETAIL = 5;
+let DETAIL = 101; // the first Rocketbox head
 export const faceDetail = () => DETAIL;
 // set to false to switch the realistic head off (low-poly head only)
 const REAL_HEAD = true;
-export function setFaceDetail(n) { n = n | 0; DETAIL = REAL_HEAD && (n === 2 || RB_HEADS.includes(n)) ? n : 5; try { localStorage.setItem('gestus.faceDetail2', String(DETAIL)); } catch {} }
+// only the Rocketbox heads are offered
+export function setFaceDetail(n) { n = n | 0; DETAIL = RB_HEADS.includes(n) ? n : 101; try { localStorage.setItem('gestus.faceDetail2', String(DETAIL)); } catch {} }
 const SUB = [0, 2, 3, 5];
 // how much the corners take the neighbours' normals (0 = flat planes, 1 = fully smooth)
 const BLEND = [0, 0.4, 0.7, 1];

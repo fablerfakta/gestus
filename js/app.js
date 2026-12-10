@@ -114,7 +114,7 @@ function show(mode) { // 'intro' | 'cam' | 'view'
 function setMode(m) {
   if (state.recording) return;
   // face mode always opens with the low-poly face
-  if (m === 'face' && state.mode !== 'face') { setFaceDetail(5); try { syncFaceKind(); } catch {} }
+  if (m === 'face' && state.mode !== 'face') { try { syncFaceKind(); } catch {} }
   state.mode = m;
   for (const [k, b] of [['body', el.modeBody], ['face', el.modeFace]]) {
     b.classList.toggle('on', m === k); b.setAttribute('aria-pressed', m === k);
@@ -1012,7 +1012,7 @@ function syncFaceKind() {
   document.querySelectorAll('#faceKind [data-fd]').forEach((b) => b.classList.toggle('on', +b.dataset.fd === faceDetail()));
   // the Rocketbox heads share one button that opens a list; it shows which man is chosen
   const rbOn = faceDetail() > 100, rbBtn = $('#faceKind [data-rb]');
-  rbBtn.classList.toggle('on', rbOn); rbBtn.textContent = rbOn ? `${t('rbh' + faceDetail())} ▾` : t('moreFaces');
+  rbBtn.classList.toggle('on', rbOn); rbBtn.textContent = `${t('rbh' + faceDetail())} ▾`;
   if (rbOn) $('#rbSel').value = String(faceDetail());
   $('#faceDetail').value = String(faceDetail());
 }
