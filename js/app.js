@@ -1012,7 +1012,7 @@ function syncFaceKind() {
   document.querySelectorAll('#faceKind [data-fd]').forEach((b) => b.classList.toggle('on', +b.dataset.fd === faceDetail()));
   // the Rocketbox heads share one button that opens a list; it shows which man is chosen
   const rbOn = faceDetail() > 100, rbBtn = $('#faceKind [data-rb]');
-  rbBtn.classList.toggle('on', rbOn); rbBtn.textContent = rbOn ? `Rocketbox ${faceDetail() - 100} ▾` : 'Rocketbox ▾';
+  rbBtn.classList.toggle('on', rbOn); rbBtn.textContent = rbOn ? `${t('rbh' + faceDetail())} ▾` : t('moreFaces');
   if (rbOn) $('#rbSel').value = String(faceDetail());
   $('#faceDetail').value = String(faceDetail());
 }
@@ -1157,7 +1157,7 @@ function fitTagline() {
 fitTagline(); document.fonts?.ready.then(fitTagline); addEventListener('load', fitTagline); addEventListener('resize', fitTagline);
 function chooseLang(l) {
   if (getLang() === l) return;
-  setLang(l); markLang(); fillCharOpts(); showCharInfo();
+  setLang(l); markLang(); fillCharOpts(); showCharInfo(); syncFaceKind();
   fillBones(); if (state.current) { fillLockParts(state.current.kind); drawTimeline(); }
   el.lockBtn.textContent = t(state.pendingLock === null ? 'lockFrom' : 'lockTo');
   renderLibrary(); fillPromptChips();
