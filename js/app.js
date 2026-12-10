@@ -895,7 +895,7 @@ async function showExample() {
     body: [makeThrowRaw, sv ? 'Exempel – kast' : 'Example – throw'],
     upper: [makeUpperRaw, sv ? 'Exempel – klappa, vinka, tummen upp' : 'Example – clap, wave, thumbs up'],
     hands: [makeHandSignsRaw, sv ? 'Exempel – spela i luften och forma ett hjärta' : 'Example – play in the air and make a heart'],
-    face: [makeFaceShowRaw, sv ? 'Exempel – blick och arg min' : 'Example – gaze and anger'],
+    face: [makeFaceShowRaw, sv ? 'Exempel – en upptäckt' : 'Example – a discovery'],
   }[state.mode];
   await createTake(ex[0](), ex[1]);
   state.current.example = true;
@@ -2089,4 +2089,4 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => { if (new URL(r.scope).pathname === '/') r.unregister(); })).catch(() => {});
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
-if (location.search.includes('debug')) window.__gestus = { viewer, state };
+if (location.search.includes('debug')) window.__gestus = { viewer, state, drawFrame };

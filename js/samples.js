@@ -282,39 +282,47 @@ export function makeHandSignsRaw(fps = 30) {
   return { ...raw, hands: Float32Array.from(raw.hands), handsPresent: Float32Array.from(raw.handsPresent), handPos };
 }
 
-// ---------- Face Mode: anger, eyes leading the head ----------
+// ---------- Face Mode: a glance, a discovery, anger and a resigned head shake ----------
+// He holds his head still, the eyes dart to the left, one brow goes up and the other down and the head lifts;
+// then he turns his face to the left and looks at what he found, lowers his head and keeps glaring at it
+// with angry brows and pursed lips, closes his eyes and shakes his head, resigned, and returns to the start.
 export function makeFaceShowRaw(fps = 30) {
-  const seconds = 5.8;
+  const seconds = 8;
   const raw = newFaceRaw();
   const NF = FACE_NAMES.length;
-  const bump = (t, a, b, c, d) => Math.min(1, Math.max(0, Math.min((t - a) / (b - a), (d - t) / (d - c))));
-  const set = (vals, name, x) => { vals[FACE_INDEX[name]] = Math.max(vals[FACE_INDEX[name]], x); };
+  const ease = (u) => { const c = Math.min(1, Math.max(0, u)); return c * c * (3 - 2 * c); };
+  // 0 before a, 1 from b to c, 0 again after d (soft in and out)
+  const hold = (t, a, b, c, d) => ease((t - a) / (b - a)) * (1 - ease((t - c) / (d - c)));
+  const set = (vals, name, x) => { vals[FACE_INDEX[name]] = Math.max(vals[FACE_INDEX[name]], Math.min(1, Math.max(0, x))); };
   const both = (vals, base, x) => { set(vals, base + 'Left', x); set(vals, base + 'Right', x); };
+  const BACK = 6.6, END = 7.4; // the face returns to where it started
   for (let i = 0; i < seconds * fps; i++) {
     const t = i / fps;
     const vals = new Float32Array(NF);
-    // no blinks, winks or surprise in the example
-    // anger
-    const ang = bump(t, 4.3, 4.6, 5.1, 5.4);
-    both(vals, 'browDown', ang); both(vals, 'noseSneer', ang * 0.6); both(vals, 'mouthPress', ang * 0.6);
-    both(vals, 'mouthFrown', ang * 0.5); both(vals, 'eyeSquint', ang * 0.5);
-    // the eyes lead the head: a clear glance to the side first, then the head turns after them,
-    // and the eyes come back to the middle once the head has arrived (both ways)
-    const ease = (u) => { const c = Math.min(1, Math.max(0, u)); return c * c * (3 - 2 * c); };
-    const TURNS = [[1.1, 0.7, 0.28], [2.9, 0.8, -0.28], [4.6, 0.6, 0]]; // start, length, new head yaw
-    let yaw = 0, prev = 0, look = 0;
-    for (const [t0, len, to] of TURNS) {
-      yaw = prev + (to - prev) * ease((t - t0) / len);
-      if (t >= t0 - 0.45 && t < t0 + len + 0.35) {
-        const dir = Math.sign(to - prev);
-        look = dir * (ease((t - (t0 - 0.45)) / 0.18) - ease((t - (t0 + len * 0.55)) / 0.4));
-      }
-      if (t < t0 + len) break;
-      prev = to;
-    }
-    set(vals, 'eyeLookOutLeft', Math.max(0, look)); set(vals, 'eyeLookInRight', Math.max(0, look));
-    set(vals, 'eyeLookInLeft', Math.max(0, -look)); set(vals, 'eyeLookOutRight', Math.max(0, -look));
-    const head = q.mul(q.axisAngle([0, 1, 0], yaw), q.axisAngle([1, 0, 0], 0.1 * ang));
+    // head: still, lifts a little (1.0), turns to the left (1.6), lowers (3.1), shakes (4.6–5.9), back to the start
+    const lift = hold(t, 1.0, 1.4, 2.9, 3.4);
+    const down = hold(t, 3.1, 3.6, BACK, END);
+    const turn = hold(t, 1.6, 2.3, BACK, END);
+    const shake = t > 4.6 && t < 6.0 ? Math.sin((t - 4.6) * Math.PI * 2 / 0.46) * hold(t, 4.6, 4.75, 5.7, 6.0) : 0;
+    const yaw = 0.42 * turn + 0.13 * shake;       // positive turns his face to the viewer's left
+    const pitch = -0.09 * lift + 0.14 * down;     // negative lifts the head
+    // the eyes: a quick glance to the left first (0.8), they stay on what he found while the head follows
+    const glance = hold(t, 0.8, 0.92, BACK - 0.3, END - 0.3);
+    const look = glance * (1 - 0.55 * turn);      // as the head turns, the eyes need to turn less
+    set(vals, 'eyeLookOutRight', look); set(vals, 'eyeLookInLeft', look);
+    both(vals, 'eyeLookUp', 0.35 * down * (1 - hold(t, 4.4, 4.55, BACK, END)));   // glaring up from a lowered head
+    // discovery: one brow up, the other down
+    const disc = hold(t, 1.0, 1.3, 2.9, 3.3);
+    set(vals, 'browOuterUpRight', disc); set(vals, 'browInnerUp', disc * 0.35); set(vals, 'browDownLeft', disc * 0.8);
+    // anger: brows down, eyes narrowed, lips pursed
+    const ang = hold(t, 3.1, 3.5, 4.35, 4.6);
+    both(vals, 'browDown', ang); both(vals, 'eyeSquint', ang * 0.5); both(vals, 'noseSneer', ang * 0.3);
+    set(vals, 'mouthPucker', ang * 0.85); both(vals, 'mouthPress', ang * 0.6); set(vals, 'mouthRollLower', ang * 0.3);
+    // resigned: eyes closed, inner brows up, mouth corners down, while he shakes his head
+    const res = hold(t, 4.4, 4.6, 6.0, 6.5);
+    both(vals, 'eyeBlink', res); set(vals, 'browInnerUp', res * 0.7); both(vals, 'mouthFrown', res * 0.55);
+    set(vals, 'mouthShrugUpper', res * 0.3); both(vals, 'mouthPress', res * 0.3);
+    const head = q.mul(q.axisAngle([0, 1, 0], -yaw), q.axisAngle([1, 0, 0], pitch));
     pushFaceSample(raw, t * 1000, { vals, head });
   }
   return packFaceRaw(raw);
