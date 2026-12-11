@@ -307,11 +307,14 @@ export function makeFaceShowRaw(fps = 30) {
     const yaw = 0.42 * turn + 0.13 * shake;       // positive turns his face to the viewer's left
     const pitch = -0.09 * lift + 0.14 * down;     // negative lifts the head
     // the eyes: a quick glance to the left first (0.8), they stay on what he found while the head follows
-    const glance = hold(t, 0.8, 0.92, 99, 100); // his eyes stay on what he found, also when the head turns back
+    // once the face is back where it started he blinks, and the eyes go back to the start while the lids are shut (no jump when the take loops)
+    const blinkEnd = hold(t, 7.95, 8.07, 8.15, 8.32);
+    const gazeBack = 1 - ease((t - 8.07) / 0.07);
+    const glance = hold(t, 0.8, 0.92, 99, 100) * gazeBack; // his eyes stay on what he found, also when the head turns back
     const look = glance * (1 - 0.55 * turn);      // as the head turns, the eyes need to turn less
     set(vals, 'eyeLookOutRight', look); set(vals, 'eyeLookInLeft', look);
     // looking up from under the lowered head; when he opens his eyes again he looks up at it once more
-    const reopen = hold(t, 6.5, 6.8, 99, 100);
+    const reopen = hold(t, 6.5, 6.8, 99, 100) * gazeBack;
     both(vals, 'eyeLookUp', Math.max(0.8 * down * (1 - hold(t, 4.4, 4.55, 6.4, 6.7)), reopen * (0.35 + 0.6 * down)));
     // discovery: one brow up, the other down
     const disc = hold(t, 1.0, 1.3, 2.9, 3.3);
@@ -325,6 +328,7 @@ export function makeFaceShowRaw(fps = 30) {
     // eyes closed, inner brows up, and the lips pressed together a little sourly
     both(vals, 'eyeBlink', res); both(vals, 'cheekSquint', res * 1.0); set(vals, 'browInnerUp', res * 0.6); both(vals, 'mouthFrown', res * 0.85);
     both(vals, 'mouthPress', res * 0.6); set(vals, 'mouthRollLower', res * 0.2); set(vals, 'mouthShrugUpper', res * 0.25);
+    both(vals, 'eyeBlink', blinkEnd);
     const head = q.mul(q.axisAngle([0, 1, 0], -yaw), q.axisAngle([1, 0, 0], pitch));
     pushFaceSample(raw, t * 1000, { vals, head });
   }
