@@ -972,7 +972,7 @@ function drawFrame(f) {
 el.scrub.oninput = () => { stopPlayback(); drawFrame(+el.scrub.value); updateTime(+el.scrub.value); syncJointSliders(); };
 el.resetViewBtn.onclick = () => viewer.resetView();
 // ••• on the timeline: the menu with everything that used to sit below the controls
-const SHEETS = { ai: 'mmAi', hands: 'mmHands', side: 'mmSide', export: 'mmExport', save: 'keepTake', settings: 'mmSettings', mocap: 'mmMocap', roto: 'mmRoto', rig: 'mmImportRig' };
+const SHEETS = { trim: 'mmTrim', ai: 'mmAi', hands: 'mmHands', side: 'mmSide', export: 'mmExport', save: 'keepTake', settings: 'mmSettings', mocap: 'mmMocap', roto: 'mmRoto', rig: 'mmImportRig' };
 function setSheet(p) {
   if (p) document.body.dataset.sheet = p; else delete document.body.dataset.sheet;
   $('#sheetHead').hidden = !p;
@@ -1303,6 +1303,7 @@ try { setAnimTab(localStorage.getItem('gestus.animTab') === 'prompt' ? 'prompt' 
 el.undoBtn.onclick = () => { const c = state.current; if (!c || !state.undo.length) return; c.edits = state.undo.pop(); refresh(); persist(); };
 el.trimInBtn.onclick = () => edit((e) => { ED.trimStart(e, curFrame()); el.scrub.value = 0; });
 el.trimOutBtn.onclick = () => edit((e) => ED.trimEnd(e, curFrame()));
+// (Trim take in the ••• menu: scrub to a frame, then cut away everything before or after it; ↶ undoes)
 el.addKeyBtn.onclick = () => edit((e) => { timeline.selected = ED.addTimeKey(e, curFrame()); });
 el.holdBtn.onclick = () => edit((e) => ED.addHold(e, curFrame(), +el.holdLen.value));
 el.slowerBtn.onclick = () => edit((e) => ED.scaleSpeed(e, 1.25));

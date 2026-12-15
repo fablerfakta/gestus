@@ -91,6 +91,7 @@
         <button type="button" role="menuitem" data-sheet="mocap" data-t="mmMocap"></button>
         <button type="button" role="menuitem" data-sheet="ai" data-t="mmAi"></button>
         <button type="button" role="menuitem" data-sheet="hands" data-t="mmHands"></button>
+        <button type="button" role="menuitem" data-sheet="trim" data-t="mmTrim"></button>
         <button type="button" role="menuitem" data-sheet="side" data-t="mmSide"></button>
         <button type="button" role="menuitem" data-sheet="rig" data-t="mmImportRig"></button>
         <button type="button" role="menuitem" data-sheet="export" data-t="mmExport"></button>
@@ -237,10 +238,6 @@
         <details open>
           <summary data-t="keyPositions"></summary>
           <p class="muted small" data-t="timingHint"></p>
-          <div class="row tight" hidden>
-            <button id="trimInBtn" class="ghost small" type="button" data-t="trimIn"></button>
-            <button id="trimOutBtn" class="ghost small" type="button" data-t="trimOut"></button>
-          </div>
           <div class="row tight">
             <button id="addKeyBtn" class="small" type="button" data-t="addKey"></button>
             <button id="holdBtn" class="ghost small" type="button" data-t="hold"></button>
@@ -379,6 +376,13 @@
       </div>
             </div>
       </details>
+      <div class="tp-trim">
+        <p class="muted small" data-t="trimHint"></p>
+        <div class="row tight">
+          <button id="trimInBtn" type="button" data-t="trimIn"></button>
+          <button id="trimOutBtn" type="button" data-t="trimOut"></button>
+        </div>
+      </div>
       <div class="row tp-export">
         <button id="expUnity" type="button" data-t="exportUnity"></button>
         <button id="expBvh" class="ghost" type="button" data-t="exportBvh"></button>
