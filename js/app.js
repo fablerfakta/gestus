@@ -153,7 +153,6 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 const safeName = (s) => (s || 'take').trim().replace(/[^\p{L}\p{N} _-]+/gu, '').replace(/\s+/g, '_') || 'take';
-const MAX_SECONDS = 60;
 const fmtTime = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
 
 // ---------- tracking ----------
@@ -381,8 +380,7 @@ function loop() {
   const next = () => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(loop) : requestAnimationFrame(loop));
   if (state.recording) {
     const secs = (performance.now() - state.recStart) / 1000;
-    el.recBadge.textContent = `REC ${fmtTime(secs).replace(/\.\d$/, '')} / 1:00`;
-    if (secs >= MAX_SECONDS) { toast(t('maxLen'), 3500); stopRecording(); }
+    el.recBadge.textContent = `REC ${fmtTime(secs).replace(/\.\d$/, '')}`;
   }
   if (v.readyState >= 2 && tracker()) {
     const now = performance.now();
@@ -476,8 +474,9 @@ async function importVideo(file, opts = {}) {
   el.overlay.width = v.videoWidth; el.overlay.height = v.videoHeight;
   const octx = el.overlay.getContext('2d');
   const seek = (time) => new Promise((res) => { v.onseeked = () => res(); v.currentTime = time; });
-  if (v.duration > MAX_SECONDS) toast(t('maxImport'), 3500);
-  const end = Math.min(v.duration, MAX_SECONDS);
+  // no length limit; some recorded videos report no duration until they have been seeked to the end
+  if (!isFinite(v.duration)) { await seek(1e7); await seek(0); }
+  const end = isFinite(v.duration) ? v.duration : v.currentTime || 0;
   for (let time = 0; time < end && !state.cancelImport; time += step) {
     await seek(time);
     const r = detectAny(v, step * 1000);
